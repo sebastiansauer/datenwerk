@@ -1,188 +1,27 @@
 ---
-date: 2025-5-12  # HEUTIGES DATUM EINTRAGEN
-draft: false   # ACHTUNG DRAFT STEHT AUF TRUE!
-title: tutorium-kausal  # ACHTUNG: HIER NAMEN DER AUFGABE ANGEBEN
-
-execute: 
-  echo: false
-  eval: true 
-  
-highlight-style: arrow 
+date: 2025-5-12
+draft: false
+title: tutorium-kausal
+highlight-style: arrow
 cache: true
-
-
-extype: string
-expoints: 1
-exsolution: ""
-exshuffle: no
 categories:
-- causal  # ENTER CATEGORIES HERE
+- causal
 - paper
-
 ---
 
+<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
+<!-- quelle: _index.qmd | stand: b2a1613604326b8b72c8885d164ff43c-f2b3b1077382 -->
 
-
-
-
-
-
-
-```{r global-knitr-options, include=FALSE}
-knitr::opts_chunk$set(fig.pos = 'H',
-                      fig.asp = 0.618,
-                      fig.width = 4,
-                      fig.cap = "", 
-                      fig.path = "",
-                      echo = FALSE, 
-                      message = FALSE,
-                      fig.show = "hold")
-
-library(dagitty)
-library(tidyverse)
-library(ggdag)
+```{r}
+#| include: false
+#| cache: false
+root <- Sys.getenv("QUARTO_PROJECT_DIR", unset = normalizePath("../.."))
+source(file.path(root, "specifics", "quiz.R"))
 ```
-
-
-
-
-
-
-
-## Aufgabe
-
-
-Sie untersuchen folgende Forschungsfrage:
-
-
->   Hat ein `Tutor`ium (im Fach Statistik, X) einen (kausalen) Effekt auf die `Note` (in der Statistikklausur), Y?
-
-
-
-Dabei gehen Sie von folgendem DAG aus.
-
 
 ```{r}
 #| echo: false
-#| label: fig-dag-tutor1
-#| fig-cap: "Der kausale Effekt eines Tutoriums auf die Note, konfundiert durch IQ"
-
-tutor_dag <-
-  dagitty("
-  dag {
-IQ -> Note
-IQ -> Tutor
-Tutor -> Note
-} 
-")
-
-
-dagify(Note ~ Tutor + IQ,
-       Tutor ~ IQ) |> 
-  ggdag() +
-  theme_dag()
+#| results: asis
+#| cache.extra: "b2a1613604326b8b72c8885d164ff43c-f2b3b1077382"
+quiz("_index.qmd", seed = 12452)
 ```
-
-
-*Aufgabe*: Geben Sie das minimale Adjustierungsset an, um den *direkten* kausalen Effekt von `Tutor` auf `Note` zu identifizieren.
-
-Hinweise:
-
-- Beachten Sie die [Standardhinweise des Datenwerks](https://sebastiansauer.github.io/datenwerk/Hinweise.html).
-
-
-</br>
-</br>
-</br>
-</br>
-</br>
-</br>
-</br>
-</br>
-</br>
-</br>
-
-## Lösung
-
-
-Man muss `IQ` adjustieren.
-
-```{r}
-adjustmentSets(tutor_dag,
-               exposure = "Tutor",
-               outcome = "Note")
-```
-
-
-Alternativ kann man `Tutor` *randomisieren.* Dadurch werden alle in `Tutor` *eingehenden* Pfeile "gelöscht".
-Das Resultat ist, dass es keine "Hintertür" von X zu Y mehr gibt.
-
-
-
-
-
-```{r}
-#| echo: false
-#| label: fig-dag-tutor2-rct
-#| fig-cap: "Der kausale Effekt eines Tutoriums auf die Note mit randomisiertem (R) Tutorium"
-
-tutor_dag_rand <-
-  dagitty("
-  dag {
-IQ -> Note
-R -> Tutor
-Tutor -> Note
-} 
-")
-
-
-dagify(Note ~ Tutor + IQ,
-       Tutor ~ R) |> 
-  ggdag() +
-  theme_dag()
-```
-
-
-
-Alternative Visualisierung:
-
-
-```{r}
-plot(tutor_dag_rand)
-```
-
-
-Natürlich müsste man -- realistischer -- davon ausgehen, dass es noch viele weitere *ungemessene* Ursachen für die Note gibt, z.B. Lernzeit (für die Klausur).
-
-Geht man aber davon aus, dass es keine gemeinsame Ursache von Lernzeit und (dem Besuch eines) Tutorium gibt,
-so gibt es keine Konfundierung und damit keine Verzerrung der Kausaleffekts,
-auch wenn man Lernzeit nicht misst.
-
-
-
-
-
-
-```{r}
-#| echo: false
-#| label: fig-dag-tutor2-rct-mult
-#| fig-cap: "Der kausale Effekt eines Tutoriums auf die Note mit randomisiertem (R) Tutorium plus weitere ungemessene (u) Einflüsse"
-
-tutor_dag_rand_mult <-
-  dagitty("
-  dag {
-IQ -> Note
-R -> Tutor
-Tutor -> Note
-u -> Note
-} 
-")
-
-plot(tutor_dag_rand_mult)
-```
-
-
-Aufgabenname: `tutorium-kausal`
-
-
-
