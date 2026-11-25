@@ -18,7 +18,8 @@
 # Aendert sich Aufgabe oder specifics/quiz.R, aendert sich der Stand im Wrapper
 # (Kommentar + cache.extra), damit freeze und knitr-Cache neu rechnen.
 #
-# Ausnahmen (bleiben unveraendert): quiz/ausnahmen.yml
+# Ausnahmen (bleiben unveraendert): quiz/ausnahmen.yml sowie alle Aufgaben mit
+# `execute: eval: false` im YAML-Kopf (quiz() fuehrt Code immer aus).
 
 stopifnot(file.exists("_quarto.yml"), dir.exists("posts"))
 marker <- "ERZEUGT von scripts/make-quiz-posts.R"
@@ -75,6 +76,17 @@ for (slug in slugs) {
   }
 
   kopf <- tryCatch(yaml::yaml.load(paste(yaml_kopf(x), collapse = "\n")), error = function(e) list())
+  # execute: eval: false -> Aufgabe soll ohne Ausfuehrung erscheinen; quiz() wuerde
+  # den Code ueber R/exams trotzdem ausfuehren -> klassisch lassen
+  if (isFALSE(kopf$execute$eval)) {
+    message("eval: false, zurueckbenannt: ", slug)
+    stats["uebersprungen"] <- stats["uebersprungen"] + 1
+    file.rename(pfad, file.path(dir, sub("^_", "", quelle)))
+    wrapper_alt <- file.path(dir, sub("^_(.*)\\.(rmd|Rmd|qmd)$", "\\1.qmd", quelle))
+    if (wrapper_alt != file.path(dir, sub("^_", "", quelle)) && file.exists(wrapper_alt) &&
+        ist_wrapper(wrapper_alt)) file.remove(wrapper_alt)
+    next
+  }
   kopf <- kopf[!grepl("^ex[a-z]+$", names(kopf))]
   if (is.null(kopf$title)) kopf$title <- slug
 
