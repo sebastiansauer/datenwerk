@@ -37,8 +37,10 @@ ausnahmen <- if (file.exists("quiz/ausnahmen.yml")) names(yaml::read_yaml("quiz/
 ist_wrapper <- function(f) any(grepl(marker, readLines(f, n = 40, warn = FALSE), fixed = TRUE))
 
 yaml_kopf <- function(x) {
-  ende <- which(x == "---")
-  if (length(ende) >= 2 && ende[1] == 1) x[2:(ende[2] - 1)] else character()
+  # fuehrende Leerzeilen vor dem ersten "---" tolerieren (z. B. adjustieren1b)
+  start <- which(nzchar(trimws(x)))[1]
+  ende <- which(trimws(x) == "---")
+  if (!is.na(start) && length(ende) >= 2 && ende[1] == start) x[(start + 1):(ende[2] - 1)] else character()
 }
 
 # YAML 1.2 (Quarto): Wahrheitswerte als true/false, nicht yes/no
