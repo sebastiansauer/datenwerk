@@ -12,9 +12,9 @@
 #   Rscript scripts/make-quiz-posts.R            # Posts aus quiz/auswahl.txt ("*" = alle)
 #   Rscript scripts/make-quiz-posts.R --alle     # alle Posts
 #
-# Nach jedem Lauf von sync_datenwerk.R (06_aufgabensammlung) erneut ausfuehren:
-# rsync stellt die Originaldatei wieder her und loescht Wrapper/_-Datei; das
-# Skript erzeugt beides identisch neu (gleicher Inhalt -> freeze rechnet nicht neu).
+# Wird von sync_datenwerk.R --apply (06_aufgabensammlung) automatisch aufgerufen.
+# Der Sync laesst Wrapper und _-Datei in Ruhe und kopiert eine geaenderte Aufgabe
+# direkt nach _<name>; neue Posts kommen als Original und werden hier umgestellt.
 # Aendert sich Aufgabe oder specifics/quiz.R, aendert sich der Stand im Wrapper
 # (Kommentar + cache.extra), damit freeze und knitr-Cache neu rechnen.
 #
