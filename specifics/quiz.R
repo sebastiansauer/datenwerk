@@ -208,7 +208,7 @@ quiz_protokoll <- function(datei, modus) {
   if (nzchar(log))
     cat(basename(dirname(normalizePath(datei))), modus,
         gsub("[\t\n]+", " ", attr(modus, "grund") %||% ""),
-        sep = "\t", file = log, append = TRUE, fill = TRUE)
+        "\n", sep = "\t", file = log, append = TRUE)
   invisible(modus)
 }
 

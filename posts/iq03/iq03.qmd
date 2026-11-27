@@ -8,117 +8,21 @@ categories:
 date: '2023-11-08'
 slug: iq03
 title: iq03
-
 ---
 
-
-
-
-```{r global-knitr-options, include=FALSE}
-knitr::opts_chunk$set(fig.pos = 'H',
-                      fig.asp = 0.618,
-                      fig.width = 4,
-                      fig.cap = "", 
-                      fig.path = "",
-                      echo = TRUE, 
-                      message = FALSE,
-                      fig.show = "hold")
-```
-
-
-
-
-Question
-========
-
-Intelligenz wird häufig mittels einem *IQ-Test* ermittelt.
-
-Personen mit einem Testwert von höchstens 100 Punkten kann man als "nicht überdurchschnittlich intelligent" bezeichnen.
-
-Definieren wir also das Ereignis "nicht überdurchschnittlich intelligent" als "die nächste Person, die Sie treffen, hat einen IQ von höchstens 100 Punkten".
-
-
-*Wie groß ist die Wahrscheinlichkeit, dass die nächste Person, die Sie treffen, nicht überdurchschnittlich intelligent ist?*
-
-Hinweise:
-
-- Nutzen Sie Simulationsmethoden.
-- Gehen Sie von folgender IQ-Verteilung aus: $IQ \sim N(100,15)$.
-- Geben Sie Anteile oder Wahrscheinlichkeiten stets mit zwei Dezimalstellen an (sofern nicht anders verlangt).
-- Simulieren Sie $n=10^3$ Stichproben.
-- Nutzen Sie die Zahl 42 als Startwert für Ihre Zufallszahlen (um die Reproduzierbarkeit zu gewährleisten).
-- Geben Sie keine Prozentzahlen, sondern stets Anteile an.
-
-
-
-
-Solution
-========
-
+<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
+<!-- quelle: _iq03.qmd | stand: e7f97fb08281787e1eaf50591633aee9-07d63c4ad80a -->
 
 ```{r}
-library(tidyverse)
+#| include: false
+#| cache: false
+root <- Sys.getenv("QUARTO_PROJECT_DIR", unset = normalizePath("../.."))
+source(file.path(root, "specifics", "quiz.R"))
 ```
-
-Wir simulieren die Daten:
 
 ```{r}
-set.seed(42)
-d <- tibble(
-  id = 1:10^3,
-  iq = rnorm(n = 10^3, mean = 100, sd= 15))
+#| echo: false
+#| results: asis
+#| cache.extra: "e7f97fb08281787e1eaf50591633aee9-07d63c4ad80a"
+quiz("_iq03.qmd", seed = 679)
 ```
-
-
-Da $\sigma=15$, filtern wir bis höchstens 100:
-
-
-```{r}
-solution_d <- 
-  d %>% 
-  count(iq <= 100) %>% 
-  mutate(prop = n / sum(n))
-
-solution_d
-```
-
-
-
-```{r echo = FALSE}
-sol <- 
-  solution_d %>% 
-  pull(prop) %>% 
-  magrittr::extract(2) %>% 
-  round(2)
-```
-
-
-Lösung: Die Wahrscheinlichkeit für "nicht überdurchschnittlich intelligent" beträgt ca. `r  sol`.
-
-Das Ereignis  "nicht überdurchschnittlich intelligent" kann man vielleicht einfacher - und auf jeden Fall präziser benennen mit $iq \le 100$.
-
-
-Aufgabenname: `iq03`
-
-
-
-
-Meta-information
-================
-exname: iq03
-extype: num
-expoints: 1
-exsolution: `r sol`
-extol: 0.03
-exshuffle: false
-
-
----
-
-Categories: 
-
-- probability
-- simulation
-- normal-distribution
-- num
-

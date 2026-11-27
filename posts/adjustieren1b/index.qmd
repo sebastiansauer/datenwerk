@@ -1,141 +1,20 @@
-
 ---
-extype: string
-exsolution: NA
-exname: adjustieren1b
-expoints: 1
-categories:
-- regression
-- string
-- qm2
-- penguins
-date: '2025-10-08'
-slug: adjustieren1b
 title: adjustieren1b
-
 ---
 
-
-
-
-
-```{r global-knitr-options, include=FALSE}
-knitr::opts_chunk$set(fig.pos = 'H',
-                      fig.asp = 0.618,
-                      fig.width = 4,
-                      fig.cap = "", 
-                      fig.path = "",
-                      echo = TRUE,
-                      cache = TRUE)
-```
-
-
-
-
-
-## Aufgabe
-
-
-
-Betrachten Sie folgendes Modell, 
-das den Zusammenhang von Flossenlänge und Körpergewicht bei Pinguinen untersucht (Datensatz `penguins`).
-
-
-Aber zuerst zentrieren wir den metrischen Prädiktor `flipper_length_mm`, um den Achsenabschnitt besser interpretieren zu können. 
+<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
+<!-- quelle: _index.qmd | stand: 680660db85ee758f806b61c92b0b98de-07d63c4ad80a -->
 
 ```{r}
-library(tidyverse)
-library(easystats)
-data(penguins, package = "palmerpenguins")
-
-penguins <-
-  penguins %>% 
-  mutate(flipper_length_mm_z = flipper_length_mm - mean(flipper_length_mm, na.rm = TRUE))
+#| include: false
+#| cache: false
+root <- Sys.getenv("QUARTO_PROJECT_DIR", unset = normalizePath("../.."))
+source(file.path(root, "specifics", "quiz.R"))
 ```
-
 
 ```{r}
-lm1 <- lm(body_mass_g ~ flipper_length_mm_z, data = penguins)
-parameters(lm1)
+#| echo: false
+#| results: asis
+#| cache.extra: "680660db85ee758f806b61c92b0b98de-07d63c4ad80a"
+quiz("_index.qmd", seed = 9005)
 ```
-
-
-Jetzt können wir aus dem Achsenabschnitt (Intercept) herauslesen, 
-dass ein Pinguin mit `flipper_length_mm_z = 0` - also mit mittlerer Flossenlänge - etwa 4,2 kg wiegt.
-
-Zur Verdeutlichung ein Diagramm zum Modell:
-
-```{r}
-estimate_relation(lm1) |> plot() +
-    geom_point2(aes(y = body_mass_g, x = flipper_length_mm_z), alpha = 0.5, data = penguins) 
-```
-
-
-
-
-Adjustieren Sie im Modell die Flossenlänge um die Geschlecht des Tieresn, so dass das neue Modell den statistischen Effekt (nicht notwendig auch kausal) der Flossenlänge bereinigt bzw. unabhängig vom Geschlecht widerspiegelt!
-
-*Geben Sie den Punktschätzer für den Effekt von `flipper_length_mm_z` in diesem Modell an!*
-
-Hinweise:
-
-
-- Wir gehen davon aus, dass der Regressionseffekt gleich stark ist auf allen (beiden) Stufen der UV wirkt: Es wird also kein Interaktionseffekt modelliert.
-- Beachten Sie die üblichen Hinweise des Datenwerks.
-- Nutzen Sie `lm`, um das Modell zu berechnen.
-
-
-</br>
-</br>
-</br>
-</br>
-</br>
-</br>
-</br>
-</br>
-</br>
-</br>
-
-## Lösung
-
-
-
-
-```{r}
-lm2 <- lm(body_mass_g ~ flipper_length_mm_z + sex, data = penguins)
-parameters(lm2)
-```
-
-
-
-
-Die Spalte `Coefficient` gibt den mittleren geschätzten Wert für den jeweiligen Koeffizienten an,
-also den Schätzwert zum Koeffizienten.
-
-Die Koeffizienten zeigen, dass der Achsenabschnitt für männliche Pinguine um etwa 350 g höher ist als für weibliche: Ein männlicher Pinguin mit mittlerer Flossenlänge wiegt also etwa 350 g mehr als ein weiblicher, glaubt unser Modell.
-
-
-```{r}
-estimate_relation(lm2) |> plot() +
-    geom_point2(aes(y = body_mass_g, x = flipper_length_mm_z), alpha = 0.5, data = penguins) 
-```
-
-
-
-*Lösung:*
-
-
-```{r}
-coef(lm2)["flipper_length_mm_z"]
-```
-
-Man könnte hier noch einen Interaktionseffekt ergänzen.
-
-
-Aufgabenname: `adjustieren1b`
-
-
-
-
----
-

@@ -1,9 +1,4 @@
 ---
-extype: num
-expoints: 1
-exsolution: 3.38
-exname: mtcars-post_paper
-extol: 0.5
 categories:
 - bayes
 - post
@@ -15,148 +10,21 @@ categories:
 date: '2024-11-11'
 slug: mtcars-post_paper
 title: mtcars-post_paper
-
 ---
 
-
-
-
-
-```{r global-knitr-options, include=FALSE, message=FALSE}
-knitr::opts_chunk$set(fig.pos = 'H',
-                      fig.asp = 0.618,
-                      fig.width = 4,
-                      fig.cap = "", 
-                      fig.path = "",
-                      echo = TRUE,
-                      message = FALSE,
-                      fig.show = "hold")
-
-library(tidyverse)
-options(mc.cores = parallel::detectCores())
-```
-
-
-
-
-
-## Aufgabe
-
-
-
-Im Datensatz `mtcars`: 
-Berichten Sie die Breite eines Schätzintervalls (89%, HDI) zum mittleren Spritverbrauch!
-Nutzen Sie Methoden der Bayes-Statistik.
-
-
-
-
-[Hinweise](https://start-bayes.netlify.app/pruefung#bearbeitungshinweise)
-
-Dazu sei folgendes Modell gegeben.
-
-
-Setup:
-
-```{r message = FALSE}
-data(mtcars)
-library(tidyverse)
-library(rstanarm)  # für stan_glm
-library(easystats)
-library(ggpubr)
-```
-
-
-
-
-
-Modell berechnen:
-
-```{r m1-stan}
-m1 <- stan_glm(mpg ~ 1, 
-               data = mtcars,
-               seed = 42,  # optional
-               refresh = 0)  # unterdrückt Ausgabe
-```
-
-
-Dann gibt es verschiedene Einstellungen für die Funktion `parameters()`:
+<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
+<!-- quelle: _index.qmd | stand: ccda7c019af621c98c469b508f9565a9-07d63c4ad80a -->
 
 ```{r}
-parameters(m1, ci = .89, ci_method = "hdi")
+#| include: false
+#| cache: false
+root <- Sys.getenv("QUARTO_PROJECT_DIR", unset = normalizePath("../.."))
+source(file.path(root, "specifics", "quiz.R"))
 ```
-Im Standard wird ein 95%-ETI berichtet:
-
-
-```{r}
-parameters(m1)
-```
-
-
-
-
-
-</br>
-</br>
-</br>
-</br>
-</br>
-</br>
-</br>
-</br>
-</br>
-</br>
-
-## Lösung
-
-
-
-
-
-
-Im Standard wird ein 95%-Perzentilintervall berechnet, s. die Dokumentation zur Funktion [hier](https://easystats.github.io/parameters/reference/model_parameters.default.html).
-
-Daher müssen wir explizit das 89%-HDI anfordern.
-
-Die Lösung ist also aus der Tabelle oben ablesbar als Differenz der Größen des Schätzbereichs (Konfidenzintervalls, CI).
-
-
-
-
 
 ```{r}
 #| echo: false
-m1_params <- parameters(m1, ci = .89, ci_method = "hdi")
-
-breite <- m1_params$CI_high[m1_params$Parameter=="(Intercept)"] - m1_params$CI_low[m1_params$Parameter=="(Intercept)"] 
-breite
+#| results: asis
+#| cache.extra: "ccda7c019af621c98c469b508f9565a9-07d63c4ad80a"
+quiz("_index.qmd", seed = 16110)
 ```
-
-Eine Visualisierung der Stichproben-Post-Verteilung ist hilfreich:
-
-
-```{r}
-parameters(m1) |> plot(show_intercept = TRUE)
-```
-
-
-
-```{r}
-hdi(m1) |> plot(show_intercept = TRUE)
-```
-
-
-Aufgabenname: `mtcars-post_paper`
-
-
-
-
----
-
-Categories: 
-
-- bayes
-- post
-- estimation
-- exam-22
-

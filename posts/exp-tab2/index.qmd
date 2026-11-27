@@ -1,138 +1,34 @@
 ---
-# gleich diese Datei in einem Ordner mit Namen der Aufgabe abspeichern!
-date: 2024-11-27
-draft: FALSE   # ACHTUNG DRAFT STEHT AUF TRUE!
-title: exp-tab2  # HIER TITEL DES POSTS EINGEBEN.
-execute: 
-  
-  eval: true 
-highlight-style: arrow 
+date: '2024-11-27'
+draft: false
+title: exp-tab2
+highlight-style: arrow
 cache: true
 toc: true
 number-sections: true
-extype: string
-expoints: 1
-exsolution: ""
-exshuffle: no
 categories:
-- distributions  # ENTER CATEGORIES HERE
+- distributions
 - probability
 - paper
-
-bibliography: "../../library-ses.bib"
-
+bibliography: ../../library-ses.bib
 knitr:
   opts_chunk:
-    out.width: "75%"
-
+    out.width: 75%
 ---
 
-
+<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
+<!-- quelle: _index.qmd | stand: c3c12aa15f78bcb5cb175422cd7761e9-07d63c4ad80a -->
 
 ```{r}
-#| echo: false
 #| include: false
-
-lambda <- 1
-q <- 95
-
-library(tidyverse)
-library(ggpubr)
+#| cache: false
+root <- Sys.getenv("QUARTO_PROJECT_DIR", unset = normalizePath("../.."))
+source(file.path(root, "specifics", "quiz.R"))
 ```
-
-
-
-
-
-## Aufgabe 
-
-Gegeben sei
-
-$x \sim \text{Exp}(`r lambda`)$.
-
-Gesucht ist folgendes ETI: `r q` %.
-
-Nutzen Sie die Tabelle der Exponentialverteilung, um das Quantil zu bestimmen.
-
-
 
 ```{r}
 #| echo: false
-# Define the quantiles
-probs <- c(0.025, 0.05, 0.5, 0.95, 0.975)
-
-# Define the rate parameters
-rates <- c(1, 2, 4, 8, 1/2, 1/4, 1/8)
-
-# Create a matrix to store the results
-quantiles <- matrix(nrow = length(rates), ncol = length(probs))
-rownames(quantiles) <- paste("rate =", rates)
-colnames(quantiles) <- paste(probs * 100, "%")
-
-# Calculate the quantiles for each rate parameter
-for (i in 1:length(rates)) {
-  quantiles[i, ] <- qexp(probs, rate = rates[i])
-}
-
-quantiles_df <- 
-  as.data.frame(quantiles) |> 
-  rownames_to_column(var = "rate")  |> 
-  mutate(rate = rates)
-
-quantiles_df_rounded <-
-  quantiles_df |>
-  round(2)
-
-# Print the table of quantiles
-quantiles_df_rounded
+#| results: asis
+#| cache.extra: "c3c12aa15f78bcb5cb175422cd7761e9-07d63c4ad80a"
+quiz("_index.qmd", seed = 3105)
 ```
-
-Die gleiche Tabelle als Bild:
-
-```{r}
-#| echo: false
-ggtexttable(quantiles_df_rounded)
-```
-
-
-</br>
-</br>
-</br>
-
-</br>
-</br>
-</br>
-
-</br>
-</br>
-</br>
-
-</br>
-</br>
-</br>
-
-
-
-
-
-
-
-
-
-
-
-## Lösung 
-
-ETI steht für *Equal Tail Interval*, eine spezielle von Konfidenzintervall bei einer Bayes-Analyse.
-
-
-Untere Grenze: `r quantiles_df_rounded[quantiles_df_rounded$rate == lambda, 2]`
-
-
-  Obere Grenze: `r quantiles_df_rounded[quantiles_df_rounded$rate == lambda, 6]`
-
-
-Aufgabenname: `exp-tab2`
-
-
-

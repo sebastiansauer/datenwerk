@@ -9,7 +9,7 @@
 # Die Ausgabe bleibt posts/<slug>/<name>.html -> URLs aendern sich nicht.
 #
 # Aufruf (vom Projektroot):
-#   Rscript scripts/make-quiz-posts.R            # Posts aus quiz/auswahl.txt
+#   Rscript scripts/make-quiz-posts.R            # Posts aus quiz/auswahl.txt ("*" = alle)
 #   Rscript scripts/make-quiz-posts.R --alle     # alle Posts
 #
 # Nach jedem Lauf von sync_datenwerk.R (06_aufgabensammlung) erneut ausfuehren:
@@ -29,7 +29,8 @@ slugs <- if (alle) {
   list.dirs("posts", full.names = FALSE, recursive = FALSE)
 } else {
   s <- trimws(readLines("quiz/auswahl.txt", encoding = "UTF-8", warn = FALSE))
-  s[nzchar(s) & !startsWith(s, "#")]
+  s <- s[nzchar(s) & !startsWith(s, "#")]
+  if ("*" %in% s) list.dirs("posts", full.names = FALSE, recursive = FALSE) else s
 }
 ausnahmen <- if (file.exists("quiz/ausnahmen.yml")) names(yaml::read_yaml("quiz/ausnahmen.yml")) else character()
 

@@ -1,157 +1,30 @@
 ---
-date: 2024-12-10
-draft: FALSE   # ACHTUNG DRAFT STEHT AUF TRUE!
+date: '2024-12-10'
+draft: false
 title: wskt-mtcars-5meilen
-
-execute: 
-  eval: true 
-  
-highlight-style: arrow 
+highlight-style: arrow
 cache: true
-
-
-extype: string
-expoints: 1
-exsolution: ""
-exshuffle: no
 categories:
-- post  # ENTER CATEGORIES HERE
+- post
 - bayes
 - regression
 - mtcars
 - paper
 ---
 
-
-
-
-
-
-
-
-```{r global-knitr-options, include=FALSE}
-knitr::opts_chunk$set(fig.pos = 'H',
-                      fig.asp = 0.618,
-                      fig.width = 4,
-                      fig.cap = "", 
-                      fig.path = "",
-                      echo = TRUE, 
-                      message = FALSE,
-                      fig.show = "hold")
-```
-
-
-
-
-
-
-
-## Aufgabe
-
-
-Es soll die Wahrscheinlichkeit folgender Hypothese geprüft werden:
-
->    Ein Auto mit manueller Schaltung hat pro Gallone Sprit mind. 5 Meilen mehr Reichweite als ein Auto mit Automatikschaltung (ceteris paribus).
-
-
-
-Aufgabe: **Geben Sie Sie die Wahrscheinlichkeit der Hypothese an!**
-
-Nutzen Sie zur Lösung folgende Analyse.
-
-
-
-### Setup
+<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
+<!-- quelle: _index.qmd | stand: 60f5dfe794ae3165574c6dc35658881e-07d63c4ad80a -->
 
 ```{r}
-library(rstanarm)
-library(easystats)
-library(tidyverse)
-
-data(mtcars)
+#| include: false
+#| cache: false
+root <- Sys.getenv("QUARTO_PROJECT_DIR", unset = normalizePath("../.."))
+source(file.path(root, "specifics", "quiz.R"))
 ```
-
-
-### Modell
-
-Die Hypothese kann man wie folgt formalisieren:
-
-1. Die Wahrscheinlichkeit, dass Manuellschalter eine höhere Reichweite haben, ist größer als die Wahrscheinlichkeit, dass Automatikschalter eine höhere Reichweite haben:
-
-$$Pr(mpg_M > mpg_A) > Pr(mpg_M <= mpg_A)$$
-
-2. Oder anders gesagt: Die Wahrscheinlichkeit, dass Automatikschalter eine höhere Reichweite haben (pro Gallone Sprit und im Vergleich zu Automatikschalter) ist größer als 50%.
-
-$$Pr(mpg_M > mpg_A) > 1/2$$
-3. Möchte man noch hinzufügen, dass sich diese Behauptung auf ein bestimmtes, nämlich unser Regressionsmodell bezieht, kann man schreiben:
-
-
-$$Pr(mpg_M > mpg_A \quad | \beta_0, \beta_1, \sigma)$$
-
-### Modell berechnen
-
-```{r}
-m <- stan_glm(mpg ~ am,
-              data = mtcars,
-              refresh = 0,
-              seed = 42)
-```
-
-
-```{r}
-parameters(m)
-```
-
-
-
-
-### Post-Verteilung auslesen
-
-```{r}
-m_post <-
-  m |>
-  as_tibble()
-
-prop <- 
-m_post |> 
-  count(am >= 5) |> 
-  mutate(prop = n/sum(n))
-
-prop
-```
-
-
-
-Hinweise:
-
-
-- Nutzen Sie die Bayes-Statistik mit `Stan`. 
-- Beachten Sie die [Standardhinweise des Datenwerks](https://sebastiansauer.github.io/datenwerk/Hinweise.html).
-- Verwenden Sie den Datensatz `mtcars`.
-
-
-</br>
-</br>
-</br>
-</br>
-</br>
-</br>
-</br>
-</br>
-</br>
-</br>
-
-
-
-### Antwort
-
-
 
 ```{r}
 #| echo: false
-sol <- prop |> filter(`am >= 5` == TRUE) |> pull(prop) |> round(2)
+#| results: asis
+#| cache.extra: "60f5dfe794ae3165574c6dc35658881e-07d63c4ad80a"
+quiz("_index.qmd", seed = 18589)
 ```
-
-
-
-Laut unserem Modell beträgt die Wahrscheinlichkeit für obige Hypothese `r sol`.

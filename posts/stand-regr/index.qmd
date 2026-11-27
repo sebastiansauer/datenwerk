@@ -1,115 +1,32 @@
 ---
-# gleich diese Datei in einem Ordner mit Namen der Aufgabe abspeichern!
-date: 2024-07-02
-draft: true   # ACHTUNG DRAFT STEHT AUF TRUE!
-title: stand-reg  # HIER TITEL DES POSTS EINGEBEN.
-execute: 
-  eval: true 
-highlight-style: arrow 
+date: '2024-07-02'
+draft: true
+title: stand-reg
+highlight-style: arrow
 cache: true
 toc: true
 number-sections: true
-
-
 categories:
-- regression  # ENTER CATEGORIES HERE
+- regression
 - paper
-
-
-
 knitr:
   opts_chunk:
-    out.width: "75%"
-
+    out.width: 75%
 ---
 
-
-
-Question
-========
-
-
-Gegeben sei das folgende lineare Modell.
-
+<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
+<!-- quelle: _index.qmd | stand: fac9e7c5264c2b4eda06073ec36859f2-07d63c4ad80a -->
 
 ```{r}
-library(tidyverse)
-library(easystats)
-library(rstanarm)
-data(mariokart, package = "openintro")
-
-mariokart_z <-
-  mariokart |>
-  select(total_pr, wheels) |> 
-  standardise()
-
-model1 <- stan_glm(total_pr ~ wheels, data = mariokart_z)
+#| include: false
+#| cache: false
+root <- Sys.getenv("QUARTO_PROJECT_DIR", unset = normalizePath("../.."))
+source(file.path(root, "specifics", "quiz.R"))
 ```
-
-
-Hier sind die Ergebnisse des Modells:
 
 ```{r}
-parameters(model1)
-plot(parameters(model1))
+#| echo: false
+#| results: asis
+#| cache.extra: "fac9e7c5264c2b4eda06073ec36859f2-07d63c4ad80a"
+quiz("_index.qmd", seed = 5521)
 ```
-
-
-**Welche Aussage zum Modell `model1` ist korrekt?**
-
-
-Hinweise:
-
-
-- Beachten Sie die üblichen [Hinweise](https://sebastiansauer.github.io/datenwerk/Hinweise.html) des Datenwerks.
-
-
-Answerlist
-----------
-
-* Für eine Einheit Unterschied in `wheels` ändert sich `total_pr` um etwa `r round(coef(model1)[1], 2)` Einheiten.
-* Für eine Einheit Unterschied in `wheels` ändert sich `total_pr` um etwa `r round(coef(model1)[2], 2)` Einheiten.
-* Für eine SD-Einheit Unterschied in `wheels` ändert sich `total_pr` um etwa `r round(coef(model1)[1], 2)` Einheiten.
-* Für eine SD-Einheit Unterschied in `wheels` ändert sich `total_pr` um etwa `r round(coef(model1)[2], 2)` SD-Einheiten.
-* Für eine SD-Einheit Unterschied in `total_pr` ändert sich `wheels` um etwa `r round(coef(model1)[1], 2)` SD-Einheiten.
-
-
-Solution
-========
-
-
-
-**D**
-
-Da beide variablen, die UV und die AV, z-standardisiert sind, bedeutet das, dass die statistischen Effekte (Regressionsgewichte) als Unterschiede in z-Werten zu verstehen sind.
-
-
-Hinweis: Es gibt viele Möglichkeiten, die Variablen zu (z-)standardisieren. Hier ist eine andere Option:
-
-```{r}
-model2 <- stan_glm(scale(total_pr) ~  scale(wheels), data = mariokart)
-parameters(model2)
-```
-
-
-Aufgabenname: `stand-regr`
-
-
-
-Answerlist
-----------
-
-* Falsch
-* Falsch
-* Falsch
-* Richtig
-* Falsch
-
-
-Meta-information
-================
-exname: stand-regr
-extype: schoice
-expoints: 1
-exsolution: 00010
-exshuffle: FALSE
