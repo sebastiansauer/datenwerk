@@ -65,7 +65,7 @@ Welche Aussage dazu passt (am besten)?
 Answerlist
 ----------
 * Es wird für (genau) einen Parameter eine Priori-Verteilung definiert.
-* Für das Regressionsgewicht $\beta_1$ sind negative Werte *apriori* plausibel.
+* Für das Regressionsgewicht $\beta_1$ sind negative Werte *apriori* praktisch ausgeschlossen.
 * Mit `prior = normal()` werden Gruppenmittelwerte definiert.
 * Alle Parameter des Modells sind normalverteilt.
 
@@ -73,52 +73,15 @@ Answerlist
 Solution
 ========
 
-Probieren geht über Studieren:
+Mit `prior = normal(location = c(100, 100, 100, 100), scale = c(10, 10, 10, 10))` bekommt jedes der vier Regressionsgewichte (die Dummy-Variablen von `cut`) die Priori-Verteilung $\beta_i \sim \mathcal{N}(100, 10)$.
 
-```{r}
-#| message: false
-library(rstanarm)
-library(tidyverse)
-library(easystats)
+Der Wert 0 liegt damit 10 Standardabweichungen unter dem Mittelwert der Priori-Verteilung. Die Priori-Wahrscheinlichkeit für einen negativen Wert von $\beta_1$ ist also praktisch null (nach der 68-95-99,7-Regel liegen schon 99,7 % der Priori-Masse zwischen 70 und 130). Negative Werte von $\beta_1$ sind *apriori* praktisch ausgeschlossen.
 
-diamonds_path <- "https://vincentarelbundock.github.io/Rdatasets/csv/ggplot2/diamonds.csv"
+Die anderen Aussagen sind falsch:
 
-d <- data_read(diamonds_path)
-```
-
-
-```{r}
-m1 <- stan_glm(price ~ cut,
-               seed = 42,
-               refresh = 0,
-               data = d)
-```
-
-
-Die Prioris, die Stan gewählt hat, kann man sich so anschauen:
-
-```{r}
-prior_summary(m1)
-```
-
-
-
-Da gilt: $\forall i: \beta_i \sim \mathcal{N}(0, 2.5)$ (alle betas sind normalverteilt mit Mittelwert 0 und Streuung 2.5), liegt die Wahrscheinlichkeit (apriori) bei 50%,
-dass der Wert von \beta_i$ negativ ist.
-Anders gesagt: Wir glauben zu 50%, dass der Parameter einen negativen Wert hat.
-
-
-Hier sind die Modellparameter:
-
-```{r}
-parameters(m1)
-```
-
-Wie man sieht, sind negative Werte auch *aposteriori* plausibel für $\beta_1$, `cutGood`:
-
-```{r}
-plot(hdi(m1), data = m1)
-```
+- Es werden Prioris für mehrere Parameter festgelegt: für die vier Regressionsgewichte und mit `prior_intercept` für den Achsenabschnitt.
+- `prior = normal()` legt die Prioris der Regressionsgewichte fest, also der Unterschiede zur Referenzgruppe, nicht die Gruppenmittelwerte.
+- Für $\sigma$ wird kein Prior angegeben; dann gilt die Voreinstellung von `stan_glm()`, eine Exponentialverteilung. Nicht alle Parameter sind also normalverteilt.
 
 
 Aufgabenname: `stan_glm_prioriwerte`
@@ -132,9 +95,9 @@ Answerlist
 ----------
 
 
-* Falsch. Es gibt mehrere Parameter im Modell (Achsenabschnitt, 4 Prädiktoren, sigma)
-* Wahr. Für `cutGood` sind negative Werte plausibel.
-* Falsch. `prior = normal()` werden Regressionskoeffizienten in ihren Prioris definiert.
+* Falsch. Es werden Prioris für mehrere Parameter festgelegt (Achsenabschnitt und 4 Regressionsgewichte).
+* Wahr. Bei $\mathcal{N}(100, 10)$ liegt 0 zehn Standardabweichungen unter dem Mittelwert.
+* Falsch. Mit `prior = normal()` werden die Prioris der Regressionsgewichte definiert, nicht die Gruppenmittelwerte.
 * Falsch. sigma ist in Stans Voreinstellung exponentialverteilt.
 
 
