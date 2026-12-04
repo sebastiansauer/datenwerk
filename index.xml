@@ -10,7 +10,150 @@
 <atom:link href="https://sebastiansauer.github.io/datenwerk/index.xml" rel="self" type="application/rss+xml"/>
 <description></description>
 <generator>quarto-1.11.9</generator>
-<lastBuildDate>Thu, 26 Nov 2026 23:00:00 GMT</lastBuildDate>
+<lastBuildDate>Thu, 03 Dec 2026 23:00:00 GMT</lastBuildDate>
+<item>
+  <title>balkendiagramm-verteilung</title>
+  <link>https://sebastiansauer.github.io/datenwerk/posts/balkendiagramm-verteilung/balkendiagramm-verteilung.html</link>
+  <description><![CDATA[ 
+
+
+
+
+<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
+<!-- quelle: _balkendiagramm-verteilung.rmd | stand: c43844a0bc8bb8c9247f0f8ae51c84de-125b796b2b1d -->
+<div class="cell" data-cache.extra="c43844a0bc8bb8c9247f0f8ae51c84de-125b796b2b1d">
+<div class="webex-question">
+<div class="webex-check webex-box">
+<p>Zwei Gruppen haben (fast) denselben Mittelwert und dieselbe Streuung, aber sehr unterschiedliche Verteilungen. Ein Balkendiagramm mit Fehlerbalken verschweigt das.</p>
+<p>Erzeugen Sie zuerst die Daten:</p>
+<pre><code>library(tidyverse)
+
+set.seed(666)
+gruppe1 &lt;- rnorm(n = 100, mean = 1, sd = 1)
+gruppe2 &lt;- rlnorm(n = 100,
+                  meanlog = log(1 / sqrt(2)),
+                  sdlog = sqrt(log(2)))</code></pre>
+<p><code>gruppe1</code> stammt aus einer Normalverteilung, <code>gruppe2</code> aus einer Lognormalverteilung. Beide Verteilungen haben den Mittelwert 1 und die Standardabweichung 1.</p>
+<p>Bearbeiten Sie folgende Aufgaben:</p>
+<ol type="1">
+<li>Bringen Sie die Daten in das “lange” Format: ein Datensatz <code>d</code> mit zwei Spalten, <code>gruppe</code> und <code>wert</code>, und 200 Zeilen.</li>
+<li>Berechnen Sie pro Gruppe Mittelwert, Standardabweichung, Median und Interquartilsabstand (IQR).</li>
+<li>Erstellen Sie ein Balkendiagramm der Mittelwerte pro Gruppe, mit Fehlerbalken von <img src="https://latex.codecogs.com/png.latex?%5Cpm%201"> Standardfehler.</li>
+<li>Erstellen Sie ein Boxplot der Werte pro Gruppe.</li>
+<li>Erstellen Sie ein Diagramm, das alle Einzelwerte zeigt (Punktdiagramm mit <code>geom_jitter()</code>).</li>
+<li>Vergleichen Sie die drei Diagramme: Welche Unterschiede zwischen den Gruppen sind jeweils zu sehen, welche nicht? Warum ist das Balkendiagramm hier irreführend?</li>
+</ol>
+<p>Hinweis: Das Beispiel stammt von <a href="https://github.com/cxli233/FriendsDontLetFriends">Chenxin Li, <em>Friends Don’t Let Friends</em></a>.</p>
+<p><br> <br> <br> <br> <br> <br> <br> <br> <br> <br></p>
+<p><input class="webex-solveme ignorecase nospaces" id="webex-c2aa1ce25c37ed68dffcf6b56a966148" size="20" data-answer="OBAPABM+"></p>
+</div>
+<div class="webex-solution">
+<p>Ad 1.</p>
+<pre><code>d &lt;- tibble(
+  gruppe = rep(c("gruppe1", "gruppe2"), each = 100),
+  wert = c(gruppe1, gruppe2))
+
+nrow(d)</code></pre>
+<pre><code>## [1] 200</code></pre>
+<p>Alternativ: <code>bind_rows()</code> oder <code>pivot_longer()</code> auf einem Datensatz mit zwei Spalten.</p>
+<p>Ad 2.</p>
+<pre><code>kennwerte &lt;- d %&gt;%
+  group_by(gruppe) %&gt;%
+  summarise(
+    mw = mean(wert),
+    sd = sd(wert),
+    md = median(wert),
+    iqr = IQR(wert),
+    se = sd(wert) / sqrt(n()))
+
+kennwerte</code></pre>
+<div class="kable-table">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">gruppe</th>
+<th style="text-align: right;">mw</th>
+<th style="text-align: right;">sd</th>
+<th style="text-align: right;">md</th>
+<th style="text-align: right;">iqr</th>
+<th style="text-align: right;">se</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">gruppe1</td>
+<td style="text-align: right;">0.9333316</td>
+<td style="text-align: right;">1.0293765</td>
+<td style="text-align: right;">0.9479093</td>
+<td style="text-align: right;">1.4581956</td>
+<td style="text-align: right;">0.1029377</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">gruppe2</td>
+<td style="text-align: right;">0.9763980</td>
+<td style="text-align: right;">0.9349873</td>
+<td style="text-align: right;">0.6203760</td>
+<td style="text-align: right;">0.9991013</td>
+<td style="text-align: right;">0.0934987</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Mittelwerte und Standardabweichungen sind fast gleich. Median und IQR unterscheiden sich deutlich: Der Median von <code>gruppe2</code> ist kleiner, weil die Verteilung rechtsschief ist.</p>
+<p>Ad 3.</p>
+<pre><code>farben &lt;- c(gruppe1 = "#E69F00", gruppe2 = "#0072B2")
+
+ggplot(kennwerte, aes(x = gruppe, y = mw, fill = gruppe)) +
+  geom_col(width = 0.7) +
+  geom_errorbar(aes(ymin = mw - se, ymax = mw + se), width = 0.1) +
+  scale_fill_manual(values = farben, guide = "none") +
+  labs(x = "Gruppe", y = "Mittelwert ± 1 Standardfehler") +
+  theme_minimal()</code></pre>
+<p><img src="https://sebastiansauer.github.io/datenwerk/posts/balkendiagramm-verteilung/vorschau-92be2975.png" alt="" width="100%" style="display: block; margin: auto;"></p>
+<p>Alternativ ohne Vorberechnung: <code>geom_bar(stat = "summary", fun = mean)</code> plus <code>stat_summary(geom = "errorbar", fun.data = mean_se)</code>.</p>
+<p>Ad 4.</p>
+<pre><code>ggplot(d, aes(x = gruppe, y = wert, fill = gruppe)) +
+  geom_boxplot(width = 0.7) +
+  scale_fill_manual(values = farben, guide = "none") +
+  labs(x = "Gruppe", y = "Wert") +
+  theme_minimal()</code></pre>
+<p><img src="https://sebastiansauer.github.io/datenwerk/posts/balkendiagramm-verteilung/vorschau-4248dffe.png" alt="" width="100%" style="display: block; margin: auto;"></p>
+<p>Ad 5.</p>
+<pre><code>ggplot(d, aes(x = gruppe, y = wert, color = gruppe)) +
+  geom_jitter(width = 0.15, height = 0, size = 2) +
+  scale_color_manual(values = farben, guide = "none") +
+  labs(x = "Gruppe", y = "Wert") +
+  theme_minimal()</code></pre>
+<p><img src="https://sebastiansauer.github.io/datenwerk/posts/balkendiagramm-verteilung/vorschau-46c807e7.png" alt="" width="100%" style="display: block; margin: auto;"></p>
+<p>Ad 6.</p>
+<p>Das Balkendiagramm zeigt zwei fast gleich hohe Balken mit überlappenden Fehlerbalken: Die Gruppen wirken “gleich”. Das Boxplot zeigt, dass <code>gruppe2</code> einen niedrigeren Median, eine schmalere Box und einige hohe Ausreißer hat. Das Punktdiagramm macht die Form sichtbar: <code>gruppe1</code> ist symmetrisch verteilt, <code>gruppe2</code> ist rechtsschief, die meisten Werte liegen nahe 0.5, wenige sind sehr groß.</p>
+<p>Der Mittelwert und der Standardfehler fassen eine Verteilung zu stark zusammen. Zwei Gruppen mit gleichem Mittelwert können sehr verschieden aussehen. Darum: möglichst die Rohdaten zeigen, mindestens aber ein Boxplot.</p>
+<p>Aufgabenname: <code>balkendiagramm-verteilung</code></p>
+<hr>
+<p>Categories:</p>
+<ul>
+<li>vis</li>
+<li>eda</li>
+<li>ggplot</li>
+<li>string</li>
+</ul>
+</div>
+</div>
+</div>
+
+
+<!-- -->
+
+
+ ]]></description>
+  <category>vis</category>
+  <category>eda</category>
+  <category>ggplot</category>
+  <category>string</category>
+  <category>computer</category>
+  <guid>https://sebastiansauer.github.io/datenwerk/posts/balkendiagramm-verteilung/balkendiagramm-verteilung.html</guid>
+  <pubDate>Thu, 03 Dec 2026 23:00:00 GMT</pubDate>
+</item>
 <item>
   <title>anscombe-kennwerte-schoice</title>
   <link>https://sebastiansauer.github.io/datenwerk/posts/anscombe-kennwerte-schoice/anscombe-kennwerte-schoice.html</link>
@@ -20,13 +163,13 @@
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _anscombe-kennwerte-schoice.rmd | stand: 7219f0e84ab68b6c3fe78c930d16e568-07d63c4ad80a -->
-<div class="cell" data-cache.extra="7219f0e84ab68b6c3fe78c930d16e568-07d63c4ad80a">
+<!-- quelle: _anscombe-kennwerte-schoice.rmd | stand: 7219f0e84ab68b6c3fe78c930d16e568-125b796b2b1d -->
+<div class="cell" data-cache.extra="7219f0e84ab68b6c3fe78c930d16e568-125b796b2b1d">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>Der Statistiker Francis Anscombe veröffentlichte 1973 vier kleine Datensätze mit jeweils 11 Wertepaaren <img src="https://latex.codecogs.com/png.latex?(x,%20y)">, heute bekannt als <em>Anscombes Quartett</em>. Sie sind in R als <code>datasets::anscombe</code> verfügbar.</p>
 <p>Welche Aussage beschreibt zutreffend, was die vier Datensätze gemeinsam haben und warum sie berühmt sind?</p>
-<div class="webex-radiogroup" id="webex-51e80924dd784f1507302d8644b21860" data-answer="bgFJCBwJHgVIVGo="><label><input type="radio" autocomplete="off" name="51e80924dd784f1507302d8644b21860"><span>Die Mittelwerte von $x$ und $y$ sind gleich, die Korrelationen reichen aber von nahe 0 bis nahe 1.</span></label><label><input type="radio" autocomplete="off" name="51e80924dd784f1507302d8644b21860"><span>Alle vier Datensätze haben denselben, schwach linearen Zusammenhang; deshalb ist eine Regressionsgerade in allen vier Fällen ein angemessenes Modell.</span></label><label><input type="radio" autocomplete="off" name="51e80924dd784f1507302d8644b21860"><span>Die Streudiagramme der vier Datensätze sehen gleich aus, aber ihre Mittelwerte, Streuungen und Korrelationen unterscheiden sich deutlich.</span></label><label><input type="radio" autocomplete="off" name="51e80924dd784f1507302d8644b21860"><span>Mittelwerte und Standardabweichungen von $x$ und $y$, die Korrelation (etwa $r = 0.82$) und die Regressionsgerade (etwa $\hat{y} = 3 + 0.5 \cdot x$) sind nahezu identisch – die Streudiagramme sehen aber völlig verschieden aus.</span></label><label><input type="radio" autocomplete="off" name="51e80924dd784f1507302d8644b21860"><span>Die vier Datensätze bestehen aus denselben 11 Wertepaaren, nur in jeweils anderer Reihenfolge.</span></label></div>
+<div class="webex-radiogroup" id="webex-8d9b6197b593e56c057fa663c7291e3e" data-answer="Y1QVUhoBFQZOBWQ="><label><input type="radio" autocomplete="off" name="8d9b6197b593e56c057fa663c7291e3e"><span>Die Mittelwerte von \(x\) und \(y\) sind gleich, die Korrelationen reichen aber von nahe 0 bis nahe 1.</span></label><label><input type="radio" autocomplete="off" name="8d9b6197b593e56c057fa663c7291e3e"><span>Alle vier Datensätze haben denselben, schwach linearen Zusammenhang; deshalb ist eine Regressionsgerade in allen vier Fällen ein angemessenes Modell.</span></label><label><input type="radio" autocomplete="off" name="8d9b6197b593e56c057fa663c7291e3e"><span>Die Streudiagramme der vier Datensätze sehen gleich aus, aber ihre Mittelwerte, Streuungen und Korrelationen unterscheiden sich deutlich.</span></label><label><input type="radio" autocomplete="off" name="8d9b6197b593e56c057fa663c7291e3e"><span>Mittelwerte und Standardabweichungen von \(x\) und \(y\), die Korrelation (etwa \(r = 0.82\)) und die Regressionsgerade (etwa \(\hat{y} = 3 + 0.5 \cdot x\)) sind nahezu identisch – die Streudiagramme sehen aber völlig verschieden aus.</span></label><label><input type="radio" autocomplete="off" name="8d9b6197b593e56c057fa663c7291e3e"><span>Die vier Datensätze bestehen aus denselben 11 Wertepaaren, nur in jeweils anderer Reihenfolge.</span></label></div>
 </div>
 <div class="webex-solution">
 <p>Die Kennwerte der vier Datensätze (Datensatz I / II / III / IV):</p>
@@ -81,8 +224,8 @@
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _anscombe-panel-schoice.rmd | stand: 606ea9bb414dc39564de3ee5dfaf9834-07d63c4ad80a -->
-<div class="cell" data-cache.extra="606ea9bb414dc39564de3ee5dfaf9834-07d63c4ad80a">
+<!-- quelle: _anscombe-panel-schoice.rmd | stand: 606ea9bb414dc39564de3ee5dfaf9834-125b796b2b1d -->
+<div class="cell" data-cache.extra="606ea9bb414dc39564de3ee5dfaf9834-125b796b2b1d">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>Die Abbildung zeigt die vier Datensätze aus <em>Anscombes Quartett</em> (<code>datasets::anscombe</code>) in zufälliger Reihenfolge, jeweils mit der Regressionsgeraden nach der Methode der kleinsten Quadrate. In allen vier Panels ergibt sich etwa dieselbe Gerade <img src="https://latex.codecogs.com/png.latex?%5Chat%7By%7D%20=%203%20+%200.5%20%5Ccdot%20x"> und dieselbe Korrelation <img src="https://latex.codecogs.com/png.latex?r%20%5Capprox%200.82">.</p>
@@ -93,7 +236,7 @@ plot of chunk anscombe-panels
 </p>
 </div>
 <p>In welchem Panel ist der Zusammenhang zwischen <img src="https://latex.codecogs.com/png.latex?x"> und <img src="https://latex.codecogs.com/png.latex?y"> <strong>gekrümmt</strong> (nichtlinear), sodass eine Gerade das Muster grundsätzlich nicht trifft?</p>
-<div class="webex-radiogroup" id="webex-5f7e7986189cd0df038aa06f20869913" data-answer="blYbVBsJFAYdCGQ="><label><input type="radio" autocomplete="off" name="5f7e7986189cd0df038aa06f20869913"><span>Panel A</span></label><label><input type="radio" autocomplete="off" name="5f7e7986189cd0df038aa06f20869913"><span>Panel B</span></label><label><input type="radio" autocomplete="off" name="5f7e7986189cd0df038aa06f20869913"><span>Panel C</span></label><label><input type="radio" autocomplete="off" name="5f7e7986189cd0df038aa06f20869913"><span>Panel D</span></label><label><input type="radio" autocomplete="off" name="5f7e7986189cd0df038aa06f20869913"><span>In keinem Panel – alle vier haben dieselbe Korrelation von etwa 0.82, also ist der Zusammenhang überall linear.</span></label></div>
+<div class="webex-radiogroup" id="webex-a2df1abfbcf309cc39b777e8e2b87d84" data-answer="OgJIVx1RTlZOUzs="><label><input type="radio" autocomplete="off" name="a2df1abfbcf309cc39b777e8e2b87d84"><span>Panel A</span></label><label><input type="radio" autocomplete="off" name="a2df1abfbcf309cc39b777e8e2b87d84"><span>Panel B</span></label><label><input type="radio" autocomplete="off" name="a2df1abfbcf309cc39b777e8e2b87d84"><span>Panel C</span></label><label><input type="radio" autocomplete="off" name="a2df1abfbcf309cc39b777e8e2b87d84"><span>Panel D</span></label><label><input type="radio" autocomplete="off" name="a2df1abfbcf309cc39b777e8e2b87d84"><span>In keinem Panel – alle vier haben dieselbe Korrelation von etwa 0.82, also ist der Zusammenhang überall linear.</span></label></div>
 </div>
 <div class="webex-solution">
 <p>Gesucht ist Panel <strong>B</strong>: Es enthält Datensatz II des Quartetts mit einem gekrümmten Verlauf.</p>
@@ -132,8 +275,8 @@ plot of chunk anscombe-panels
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _anscombe-r-einzelpunkt-schoice.rmd | stand: f50963202414d96c636683bdbb1f60cf-07d63c4ad80a -->
-<div class="cell" data-cache.extra="f50963202414d96c636683bdbb1f60cf-07d63c4ad80a">
+<!-- quelle: _anscombe-r-einzelpunkt-schoice.rmd | stand: f50963202414d96c636683bdbb1f60cf-125b796b2b1d -->
+<div class="cell" data-cache.extra="f50963202414d96c636683bdbb1f60cf-125b796b2b1d">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>Die Abbildung zeigt Datensatz IV aus <em>Anscombes Quartett</em> (<code>datasets::anscombe</code>, Spalten <code>x4</code> und <code>y4</code>). Die Korrelation beträgt <img src="https://latex.codecogs.com/png.latex?r%20=%200.82">.</p>
@@ -144,7 +287,7 @@ plot of chunk plot-d4
 </p>
 </div>
 <p>Welche Aussage zu diesem Korrelationswert ist richtig?</p>
-<div class="webex-radiogroup" id="webex-434245e07dc2f5d6708822d4d06d588f" data-answer="bwMYAhgFSQAbVT4="><label><input type="radio" autocomplete="off" name="434245e07dc2f5d6708822d4d06d588f"><span>Der Punkt rechts ist ein Ausreißer, der die Korrelation senkt; ohne ihn läge $r$ nahe 1.</span></label><label><input type="radio" autocomplete="off" name="434245e07dc2f5d6708822d4d06d588f"><span>$r = 0.82$ bedeutet, dass 82 % der Streuung von $y$ durch $x$ erklärt werden.</span></label><label><input type="radio" autocomplete="off" name="434245e07dc2f5d6708822d4d06d588f"><span>Da $r = 0.82$ ist, liegt ein starker linearer Zusammenhang vor, und die Regressionsgerade beschreibt die Daten gut.</span></label><label><input type="radio" autocomplete="off" name="434245e07dc2f5d6708822d4d06d588f"><span>Der Korrelationskoeffizient ist robust gegenüber einzelnen Extremwerten; ohne den Punkt rechts bliebe $r$ also etwa gleich.</span></label><label><input type="radio" autocomplete="off" name="434245e07dc2f5d6708822d4d06d588f"><span>Der Wert von $r$ beruht praktisch allein auf dem einen Punkt rechts: Ohne ihn haben alle übrigen Punkte denselben $x$-Wert, und $r$ wäre gar nicht berechenbar.</span></label></div>
+<div class="webex-radiogroup" id="webex-0b0390bba30d19bb71df510c937d8b0d" data-answer="a1IcAxUATlJNAm0="><label><input type="radio" autocomplete="off" name="0b0390bba30d19bb71df510c937d8b0d"><span>Der Punkt rechts ist ein Ausreißer, der die Korrelation senkt; ohne ihn läge \(r\) nahe 1.</span></label><label><input type="radio" autocomplete="off" name="0b0390bba30d19bb71df510c937d8b0d"><span>\(r = 0.82\) bedeutet, dass 82 % der Streuung von \(y\) durch \(x\) erklärt werden.</span></label><label><input type="radio" autocomplete="off" name="0b0390bba30d19bb71df510c937d8b0d"><span>Da \(r = 0.82\) ist, liegt ein starker linearer Zusammenhang vor, und die Regressionsgerade beschreibt die Daten gut.</span></label><label><input type="radio" autocomplete="off" name="0b0390bba30d19bb71df510c937d8b0d"><span>Der Korrelationskoeffizient ist robust gegenüber einzelnen Extremwerten; ohne den Punkt rechts bliebe \(r\) also etwa gleich.</span></label><label><input type="radio" autocomplete="off" name="0b0390bba30d19bb71df510c937d8b0d"><span>Der Wert von \(r\) beruht praktisch allein auf dem einen Punkt rechts: Ohne ihn haben alle übrigen Punkte denselben \(x\)-Wert, und \(r\) wäre gar nicht berechenbar.</span></label></div>
 </div>
 <div class="webex-solution">
 <p>Zehn der elf Punkte liegen alle bei <img src="https://latex.codecogs.com/png.latex?x%20=%208">; nur ein Punkt liegt bei <img src="https://latex.codecogs.com/png.latex?x%20=%2019">. Lässt man diesen Punkt weg, ist die Standardabweichung von <img src="https://latex.codecogs.com/png.latex?x"> gleich <img src="https://latex.codecogs.com/png.latex?0">. Da <img src="https://latex.codecogs.com/png.latex?r%20=%20%5Cdfrac%7Bs_%7Bxy%7D%7D%7Bs_x%20%5Ccdot%20s_y%7D">, müsste man durch 0 teilen: <img src="https://latex.codecogs.com/png.latex?r"> ist dann nicht definiert (in R liefert <code>cor()</code> den Wert <code>NA</code> samt Warnung). Die ganze „Korrelation“ von <img src="https://latex.codecogs.com/png.latex?0.82"> entsteht also durch einen einzigen Punkt. Innerhalb der übrigen Punkte gibt es überhaupt keine Information darüber, wie <img src="https://latex.codecogs.com/png.latex?y"> von <img src="https://latex.codecogs.com/png.latex?x"> abhängt.</p>
@@ -188,12 +331,12 @@ plot of chunk plot-d4
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _cles_interpretation.rmd | stand: e8e7873752c670a62cd8d34ce67df2df-07d63c4ad80a -->
-<div class="cell" data-cache.extra="e8e7873752c670a62cd8d34ce67df2df-07d63c4ad80a">
+<!-- quelle: _cles_interpretation.rmd | stand: e8e7873752c670a62cd8d34ce67df2df-125b796b2b1d -->
+<div class="cell" data-cache.extra="e8e7873752c670a62cd8d34ce67df2df-125b796b2b1d">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>Ein Vergleich der Verkaufspreise neuer und gebrauchter Spiele ergibt eine Common Language Effect Size (CLES) von 0.86 zugunsten der neuen Spiele. Welche Interpretation ist richtig?</p>
-<div class="webex-radiogroup" id="webex-2e248bd075c23aa4205b36966d9d9236" data-answer="aVQeBBRSSAAbBT4="><label><input type="radio" autocomplete="off" name="2e248bd075c23aa4205b36966d9d9236"><span>Zieht man zufällig ein neues und ein gebrauchtes Spiel, so ist in etwa 86 von 100 Fällen das neue Spiel das teurere.</span></label><label><input type="radio" autocomplete="off" name="2e248bd075c23aa4205b36966d9d9236"><span>Die Mittelwerte der beiden Gruppen liegen 0.86 Standardabweichungen auseinander.</span></label><label><input type="radio" autocomplete="off" name="2e248bd075c23aa4205b36966d9d9236"><span>Neue Spiele sind im Mittel 86 % teurer als gebrauchte Spiele.</span></label><label><input type="radio" autocomplete="off" name="2e248bd075c23aa4205b36966d9d9236"><span>86 % der neuen Spiele sind teurer als der Mittelwert der gebrauchten Spiele.</span></label><label><input type="radio" autocomplete="off" name="2e248bd075c23aa4205b36966d9d9236"><span>Die Preise der beiden Gruppen überlappen zu 86 %.</span></label></div>
+<div class="webex-radiogroup" id="webex-9142d5afe6661fb7e3a8c49dbfabeae3" data-answer="YgAYAkgFTVZJBms="><label><input type="radio" autocomplete="off" name="9142d5afe6661fb7e3a8c49dbfabeae3"><span>Zieht man zufällig ein neues und ein gebrauchtes Spiel, so ist in etwa 86 von 100 Fällen das neue Spiel das teurere.</span></label><label><input type="radio" autocomplete="off" name="9142d5afe6661fb7e3a8c49dbfabeae3"><span>Die Mittelwerte der beiden Gruppen liegen 0.86 Standardabweichungen auseinander.</span></label><label><input type="radio" autocomplete="off" name="9142d5afe6661fb7e3a8c49dbfabeae3"><span>Neue Spiele sind im Mittel 86 % teurer als gebrauchte Spiele.</span></label><label><input type="radio" autocomplete="off" name="9142d5afe6661fb7e3a8c49dbfabeae3"><span>86 % der neuen Spiele sind teurer als der Mittelwert der gebrauchten Spiele.</span></label><label><input type="radio" autocomplete="off" name="9142d5afe6661fb7e3a8c49dbfabeae3"><span>Die Preise der beiden Gruppen überlappen zu 86 %.</span></label></div>
 </div>
 <div class="webex-solution">
 <p>Die CLES ist die Wahrscheinlichkeit, dass ein zufällig gezogener Wert aus der einen Gruppe größer ist als ein zufällig gezogener Wert aus der anderen Gruppe. Ein Wert von 0.5 hieße: kein Unterschied; ein Wert von 1 hieße: jedes neue Spiel ist teurer als jedes gebrauchte. Die Aussage über Standardabweichungen beschreibt dagegen Cohens <em>d</em>.</p>
@@ -230,8 +373,8 @@ plot of chunk plot-d4
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _cles_paare_zaehlen.rmd | stand: 10f26157a830f93c6498d7707ef69b9e-07d63c4ad80a -->
-<div class="cell" data-cache.extra="10f26157a830f93c6498d7707ef69b9e-07d63c4ad80a">
+<!-- quelle: _cles_paare_zaehlen.rmd | stand: 10f26157a830f93c6498d7707ef69b9e-125b796b2b1d -->
+<div class="cell" data-cache.extra="10f26157a830f93c6498d7707ef69b9e-125b796b2b1d">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>Gegeben sind die Verkaufspreise (in Dollar) zweier kleiner Gruppen:</p>
@@ -240,7 +383,7 @@ plot of chunk plot-d4
 <li>Gruppe B: 35, 40</li>
 </ul>
 <p>Berechnen Sie die Common Language Effect Size (CLES), also die Wahrscheinlichkeit, dass ein zufälliger Preis aus A größer ist als ein zufälliger Preis aus B, indem Sie alle Paare vergleichen.</p>
-<div class="webex-radiogroup" id="webex-9f44bc599a27f1a8bf26aec265ccf318" data-answer="YlYYBE5TGQgVUW8="><label><input type="radio" autocomplete="off" name="9f44bc599a27f1a8bf26aec265ccf318"><span>0.75</span></label><label><input type="radio" autocomplete="off" name="9f44bc599a27f1a8bf26aec265ccf318"><span>0.25</span></label><label><input type="radio" autocomplete="off" name="9f44bc599a27f1a8bf26aec265ccf318"><span>1</span></label><label><input type="radio" autocomplete="off" name="9f44bc599a27f1a8bf26aec265ccf318"><span>0.5</span></label><label><input type="radio" autocomplete="off" name="9f44bc599a27f1a8bf26aec265ccf318"><span>0</span></label></div>
+<div class="webex-radiogroup" id="webex-1f2cc39d15c292aeb216d754f9f07b7e" data-answer="alYeU08DFVUdBT4="><label><input type="radio" autocomplete="off" name="1f2cc39d15c292aeb216d754f9f07b7e"><span>0.75</span></label><label><input type="radio" autocomplete="off" name="1f2cc39d15c292aeb216d754f9f07b7e"><span>0.25</span></label><label><input type="radio" autocomplete="off" name="1f2cc39d15c292aeb216d754f9f07b7e"><span>1</span></label><label><input type="radio" autocomplete="off" name="1f2cc39d15c292aeb216d754f9f07b7e"><span>0.5</span></label><label><input type="radio" autocomplete="off" name="1f2cc39d15c292aeb216d754f9f07b7e"><span>0</span></label></div>
 </div>
 <div class="webex-solution">
 <p>Es gibt <img src="https://latex.codecogs.com/png.latex?2%20%5Ccdot%202%20=%204"> Paare: 30 vs.&nbsp;35 (nein), 30 vs.&nbsp;40 (nein), 45 vs.&nbsp;35 (ja), 45 vs.&nbsp;40 (ja). In 2 von 4 Paaren ist der Preis aus A größer, also ist <img src="https://latex.codecogs.com/png.latex?%5Ctext%7BCLES%7D%20=%202/4%20=%200.5">. Keine der beiden Gruppen ist also “überlegen” – passend dazu haben beide Gruppen denselben Mittelwert (37.5).</p>
@@ -277,12 +420,12 @@ plot of chunk plot-d4
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _cohens_d_berechnen.rmd | stand: 67318cebfe70307b446a7e6e0d3a67ec-07d63c4ad80a -->
-<div class="cell" data-cache.extra="67318cebfe70307b446a7e6e0d3a67ec-07d63c4ad80a">
+<!-- quelle: _cohens_d_berechnen.rmd | stand: 67318cebfe70307b446a7e6e0d3a67ec-125b796b2b1d -->
+<div class="cell" data-cache.extra="67318cebfe70307b446a7e6e0d3a67ec-125b796b2b1d">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>In einer Studie wird die Lernzeit pro Woche (in Stunden) von zwei Gruppen verglichen. Gruppe A hat einen Mittelwert von 12 Stunden, Gruppe B einen Mittelwert von 10 Stunden. Die Standardabweichung innerhalb der beiden Gruppen beträgt jeweils 4 Stunden. Wie groß ist Cohens <em>d</em>?</p>
-<div class="webex-radiogroup" id="webex-d9041bf16cdfd9d2c68703237146621b" data-answer="PwkcBR1SSgEaUzk="><label><input type="radio" autocomplete="off" name="d9041bf16cdfd9d2c68703237146621b"><span>2</span></label><label><input type="radio" autocomplete="off" name="d9041bf16cdfd9d2c68703237146621b"><span>0.5</span></label><label><input type="radio" autocomplete="off" name="d9041bf16cdfd9d2c68703237146621b"><span>0.2</span></label><label><input type="radio" autocomplete="off" name="d9041bf16cdfd9d2c68703237146621b"><span>8</span></label><label><input type="radio" autocomplete="off" name="d9041bf16cdfd9d2c68703237146621b"><span>0.33</span></label></div>
+<div class="webex-radiogroup" id="webex-60a6d72c61d511de36e2b1c9254e448a" data-answer="bQBNB0gHHlMaATk="><label><input type="radio" autocomplete="off" name="60a6d72c61d511de36e2b1c9254e448a"><span>2</span></label><label><input type="radio" autocomplete="off" name="60a6d72c61d511de36e2b1c9254e448a"><span>0.5</span></label><label><input type="radio" autocomplete="off" name="60a6d72c61d511de36e2b1c9254e448a"><span>0.2</span></label><label><input type="radio" autocomplete="off" name="60a6d72c61d511de36e2b1c9254e448a"><span>8</span></label><label><input type="radio" autocomplete="off" name="60a6d72c61d511de36e2b1c9254e448a"><span>0.33</span></label></div>
 </div>
 <div class="webex-solution">
 <p>Cohens <em>d</em> ist der Mittelwertsunterschied in Einheiten der Standardabweichung: <img src="https://latex.codecogs.com/png.latex?d%20=%20(12%20-%2010)%20/%204%20=%200.5">. Nach den groben Richtlinien von Cohen ist das ein mittlerer Effekt.</p>
@@ -319,12 +462,12 @@ plot of chunk plot-d4
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _diagramm_gestaltung.rmd | stand: 4d0ba86ff5a1ab2720139d8c6c108a7b-07d63c4ad80a -->
-<div class="cell" data-cache.extra="4d0ba86ff5a1ab2720139d8c6c108a7b-07d63c4ad80a">
+<!-- quelle: _diagramm_gestaltung.rmd | stand: 4d0ba86ff5a1ab2720139d8c6c108a7b-125b796b2b1d -->
+<div class="cell" data-cache.extra="4d0ba86ff5a1ab2720139d8c6c108a7b-125b796b2b1d">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>Eine Kollegin zeigt Ihnen ein Liniendiagramm mit drei Gruppen. Die Gruppen sind nur über eine Legende am Rand zu erkennen, der Hintergrund ist grau, und dichte schwarze Gitterlinien durchziehen das Diagramm. Welche Änderung macht das Diagramm <em>nicht</em> besser lesbar?</p>
-<div class="webex-radiogroup" id="webex-350e150bd5807bd60fcb543974fa31f7" data-answer="aAQcVR0FHFJIBWU="><label><input type="radio" autocomplete="off" name="350e150bd5807bd60fcb543974fa31f7"><span>Den Linien einen 3D-Effekt mit Schatten geben, damit sie stärker hervortreten.</span></label><label><input type="radio" autocomplete="off" name="350e150bd5807bd60fcb543974fa31f7"><span>Die Gruppen zusätzlich zur Farbe durch unterschiedliche Linienarten oder Punktformen unterscheiden.</span></label><label><input type="radio" autocomplete="off" name="350e150bd5807bd60fcb543974fa31f7"><span>Die Legende entfernen und jede Linie direkt an ihrem Ende beschriften.</span></label><label><input type="radio" autocomplete="off" name="350e150bd5807bd60fcb543974fa31f7"><span>Den grauen Hintergrund entfernen und die Gitterlinien hellgrau zeichnen.</span></label><label><input type="radio" autocomplete="off" name="350e150bd5807bd60fcb543974fa31f7"><span>Die Achsen mit einem verständlichen Namen und der Einheit beschriften.</span></label></div>
+<div class="webex-radiogroup" id="webex-306fe9a7cdf8a51aacae296b56cc85f6" data-answer="aAEaVkkJTQdPVDs="><label><input type="radio" autocomplete="off" name="306fe9a7cdf8a51aacae296b56cc85f6"><span>Den Linien einen 3D-Effekt mit Schatten geben, damit sie stärker hervortreten.</span></label><label><input type="radio" autocomplete="off" name="306fe9a7cdf8a51aacae296b56cc85f6"><span>Die Gruppen zusätzlich zur Farbe durch unterschiedliche Linienarten oder Punktformen unterscheiden.</span></label><label><input type="radio" autocomplete="off" name="306fe9a7cdf8a51aacae296b56cc85f6"><span>Die Legende entfernen und jede Linie direkt an ihrem Ende beschriften.</span></label><label><input type="radio" autocomplete="off" name="306fe9a7cdf8a51aacae296b56cc85f6"><span>Den grauen Hintergrund entfernen und die Gitterlinien hellgrau zeichnen.</span></label><label><input type="radio" autocomplete="off" name="306fe9a7cdf8a51aacae296b56cc85f6"><span>Die Achsen mit einem verständlichen Namen und der Einheit beschriften.</span></label></div>
 </div>
 <div class="webex-solution">
 <p>3D-Effekte und Schatten tragen keine Information; sie lenken ab und erschweren das Ablesen der Werte (Faustregel „Weniger ist mehr“). Alle anderen Änderungen machen das Diagramm lesbarer: direkt beschriften statt Legende, weniger Schnickschnack, verständliche Achsen, und Gruppen bleiben auch in Graustufen unterscheidbar.</p>
@@ -361,8 +504,8 @@ plot of chunk plot-d4
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _fallstudie-umfrage-aufraeumen.qmd | stand: 1bf16ccac3e60f59fdc1d132198da3ad-07d63c4ad80a -->
-<div class="cell" data-cache.extra="1bf16ccac3e60f59fdc1d132198da3ad-07d63c4ad80a">
+<!-- quelle: _fallstudie-umfrage-aufraeumen.qmd | stand: 1bf16ccac3e60f59fdc1d132198da3ad-125b796b2b1d -->
+<div class="cell" data-cache.extra="1bf16ccac3e60f59fdc1d132198da3ad-125b796b2b1d">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>Ein Kommilitone hat eine Umfrage unter Studierenden durchgeführt: Alter, Studiengang, Pendelweg, Verkehrsmittel, Schlafdauer und Zufriedenheit mit dem Studium. Die Ergebnisse hat er aus zwei Excel-Listen zusammengeführt und als CSV-Datei exportiert. Seine Frage an Sie:</p>
@@ -1168,12 +1311,12 @@ map_dfr(names(sauber)[-1], \(v) tibble(
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _ki_code_pruefen.rmd | stand: 6d4c4e43d5d622f414de77d8188c5f96-07d63c4ad80a -->
-<div class="cell" data-cache.extra="6d4c4e43d5d622f414de77d8188c5f96-07d63c4ad80a">
+<!-- quelle: _ki_code_pruefen.rmd | stand: 6d4c4e43d5d622f414de77d8188c5f96-125b796b2b1d -->
+<div class="cell" data-cache.extra="6d4c4e43d5d622f414de77d8188c5f96-125b796b2b1d">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>Eine KI hat Ihnen Code geschrieben, der den mittleren Preis getrennt nach Zustand (<code>cond</code>) berechnet. Der Code läuft ohne Fehlermeldung. Sie vermuten, dass <code>cond</code> in den Rohdaten uneinheitlich geschrieben ist (z. B. <code>new</code>, <code>New</code>, <code>gebraucht</code>). Welche Prüfung deckt dieses Problem am direktesten auf?</p>
-<div class="webex-radiogroup" id="webex-fac6c1f6c041e6834b40691e33a72d3a" data-answer="PVBPBk8BSgZPAGk="><label><input type="radio" autocomplete="off" name="fac6c1f6c041e6834b40691e33a72d3a"><span>Die Häufigkeiten der Kategorien ansehen, z. B. mit `count(cond)` oder `n = n()` in der Zusammenfassung.</span></label><label><input type="radio" autocomplete="off" name="fac6c1f6c041e6834b40691e33a72d3a"><span>Die Daten absteigend nach Preis sortieren.</span></label><label><input type="radio" autocomplete="off" name="fac6c1f6c041e6834b40691e33a72d3a"><span>Die KI fragen, ob ihr Code korrekt ist.</span></label><label><input type="radio" autocomplete="off" name="fac6c1f6c041e6834b40691e33a72d3a"><span>Prüfen, ob der Code ohne Fehlermeldung durchläuft.</span></label><label><input type="radio" autocomplete="off" name="fac6c1f6c041e6834b40691e33a72d3a"><span>Den Gesamtmittelwert des Preises mit `mean(total_pr)` berechnen.</span></label></div>
+<div class="webex-radiogroup" id="webex-24af7b6a9e5d86d7240566a44ae062f0" data-answer="aQVNVhtSGlEVVWg="><label><input type="radio" autocomplete="off" name="24af7b6a9e5d86d7240566a44ae062f0"><span>Die Häufigkeiten der Kategorien ansehen, z. B. mit <code>count(cond)</code> oder <code>n = n()</code> in der Zusammenfassung.</span></label><label><input type="radio" autocomplete="off" name="24af7b6a9e5d86d7240566a44ae062f0"><span>Die Daten absteigend nach Preis sortieren.</span></label><label><input type="radio" autocomplete="off" name="24af7b6a9e5d86d7240566a44ae062f0"><span>Die KI fragen, ob ihr Code korrekt ist.</span></label><label><input type="radio" autocomplete="off" name="24af7b6a9e5d86d7240566a44ae062f0"><span>Prüfen, ob der Code ohne Fehlermeldung durchläuft.</span></label><label><input type="radio" autocomplete="off" name="24af7b6a9e5d86d7240566a44ae062f0"><span>Den Gesamtmittelwert des Preises mit <code>mean(total_pr)</code> berechnen.</span></label></div>
 </div>
 <div class="webex-solution">
 <p>Uneinheitliche Kodierung zeigt sich daran, dass mehr Kategorien auftauchen als erwartet, oft mit sehr kleinen Häufigkeiten. <code>count(cond)</code> zeigt das sofort; ebenso <code>n = n()</code> in der gruppierten Zusammenfassung, das darum in fast jede Zusammenfassung gehört.</p>
@@ -1216,8 +1359,8 @@ map_dfr(names(sauber)[-1], \(v) tibble(
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _ki_filter_reihenfolge.rmd | stand: 0142ffa64ac5a72b611c21964cb0b5fe-07d63c4ad80a -->
-<div class="cell" data-cache.extra="0142ffa64ac5a72b611c21964cb0b5fe-07d63c4ad80a">
+<!-- quelle: _ki_filter_reihenfolge.rmd | stand: 0142ffa64ac5a72b611c21964cb0b5fe-125b796b2b1d -->
+<div class="cell" data-cache.extra="0142ffa64ac5a72b611c21964cb0b5fe-125b796b2b1d">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>Sie wollen den mittleren Preis neuer und gebrauchter Spiele berechnen und dabei alle <em>Auktionen</em> ab 100 Dollar ausschließen. Eine KI liefert folgenden Code:</p>
@@ -1226,7 +1369,7 @@ map_dfr(names(sauber)[-1], \(v) tibble(
   summarise(preis_mw = mean(total_pr)) |&gt;
   filter(preis_mw &lt; 100)</code></pre>
 <p>Beide Gruppenmittelwerte liegen unter 100 Dollar. Was tut der Code tatsächlich?</p>
-<div class="webex-radiogroup" id="webex-a673059a3b23061bc851025063b57183" data-answer="OgYbAxwFFVAfUm8="><label><input type="radio" autocomplete="off" name="a673059a3b23061bc851025063b57183"><span>Er entfernt nur die gebrauchten Spiele, weil diese im Schnitt teurer sind.</span></label><label><input type="radio" autocomplete="off" name="a673059a3b23061bc851025063b57183"><span>Er bricht mit einer Fehlermeldung ab, weil `filter` nach `summarise` nicht erlaubt ist.</span></label><label><input type="radio" autocomplete="off" name="a673059a3b23061bc851025063b57183"><span>Er schließt zuerst die Auktionen ab 100 Dollar aus und berechnet dann die Mittelwerte, also genau das Gewünschte.</span></label><label><input type="radio" autocomplete="off" name="a673059a3b23061bc851025063b57183"><span>Er filtert die Gruppenmittelwerte statt der Auktionen; die teuren Auktionen gehen weiterhin in die Mittelwerte ein.</span></label><label><input type="radio" autocomplete="off" name="a673059a3b23061bc851025063b57183"><span>Er liefert eine leere Tabelle, weil nach `summarise` keine Spalte `total_pr` mehr existiert.</span></label></div>
+<div class="webex-radiogroup" id="webex-bbf1566f1e792c64c902600b0aa1d7c7" data-answer="OVJKARkGGlcdVWo="><label><input type="radio" autocomplete="off" name="bbf1566f1e792c64c902600b0aa1d7c7"><span>Er entfernt nur die gebrauchten Spiele, weil diese im Schnitt teurer sind.</span></label><label><input type="radio" autocomplete="off" name="bbf1566f1e792c64c902600b0aa1d7c7"><span>Er bricht mit einer Fehlermeldung ab, weil <code>filter</code> nach <code>summarise</code> nicht erlaubt ist.</span></label><label><input type="radio" autocomplete="off" name="bbf1566f1e792c64c902600b0aa1d7c7"><span>Er schließt zuerst die Auktionen ab 100 Dollar aus und berechnet dann die Mittelwerte, also genau das Gewünschte.</span></label><label><input type="radio" autocomplete="off" name="bbf1566f1e792c64c902600b0aa1d7c7"><span>Er filtert die Gruppenmittelwerte statt der Auktionen; die teuren Auktionen gehen weiterhin in die Mittelwerte ein.</span></label><label><input type="radio" autocomplete="off" name="bbf1566f1e792c64c902600b0aa1d7c7"><span>Er liefert eine leere Tabelle, weil nach <code>summarise</code> keine Spalte <code>total_pr</code> mehr existiert.</span></label></div>
 </div>
 <div class="webex-solution">
 <p>Liest man die Pfeife als “und dann”, wird erst je Gruppe der Mittelwert berechnet, <em>und dann</em> gefiltert. Zu diesem Zeitpunkt besteht die Tabelle nur noch aus den Mittelwerten, also wird nach <code>preis_mw</code> gefiltert. Da beide Mittelwerte unter 100 liegen, wird nichts entfernt; die teuren Auktionen stecken weiter in den Mittelwerten. Richtig wäre, <code>filter(total_pr &lt; 100)</code> <em>vor</em> <code>group_by</code> zu setzen.</p>
@@ -1269,12 +1412,12 @@ map_dfr(names(sauber)[-1], \(v) tibble(
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _rohdaten_drop_na.rmd | stand: 9fc8fce57ecc7cdd2e3b6f8124a846cd-07d63c4ad80a -->
-<div class="cell" data-cache.extra="9fc8fce57ecc7cdd2e3b6f8124a846cd-07d63c4ad80a">
+<!-- quelle: _rohdaten_drop_na.rmd | stand: 9fc8fce57ecc7cdd2e3b6f8124a846cd-125b796b2b1d -->
+<div class="cell" data-cache.extra="9fc8fce57ecc7cdd2e3b6f8124a846cd-125b796b2b1d">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>Sie möchten den mittleren Verkaufspreis berechnen. Im Datensatz fehlen bei 2 Auktionen der Preis und bei 7 weiteren Auktionen nur die Bewertung des Verkäufers. Eine KI schlägt vor, zuerst <code>drop_na()</code> ohne weitere Angaben auf den ganzen Datensatz anzuwenden. Was ist das Problem daran?</p>
-<div class="webex-radiogroup" id="webex-e3c131fd4f9459c380f44dd2814870b8" data-answer="PgNPAB8BSlQYVmQ="><label><input type="radio" autocomplete="off" name="e3c131fd4f9459c380f44dd2814870b8"><span>Es gibt kein Problem, weil `mean()` fehlende Werte ohnehin automatisch ignoriert.</span></label><label><input type="radio" autocomplete="off" name="e3c131fd4f9459c380f44dd2814870b8"><span>Es werden auch die 7 Auktionen gelöscht, deren Preis vollständig vorliegt.</span></label><label><input type="radio" autocomplete="off" name="e3c131fd4f9459c380f44dd2814870b8"><span>`drop_na()` löscht ganze Spalten, in denen mindestens ein Wert fehlt.</span></label><label><input type="radio" autocomplete="off" name="e3c131fd4f9459c380f44dd2814870b8"><span>`drop_na()` ersetzt fehlende Werte durch 0 und verzerrt so den Mittelwert nach unten.</span></label><label><input type="radio" autocomplete="off" name="e3c131fd4f9459c380f44dd2814870b8"><span>Es werden nur die 2 Auktionen ohne Preis gelöscht, das ist genau richtig.</span></label></div>
+<div class="webex-radiogroup" id="webex-f1c46ada73f184afb95aee08c2063c77" data-answer="PQFPBRpRSFEbAzs="><label><input type="radio" autocomplete="off" name="f1c46ada73f184afb95aee08c2063c77"><span>Es gibt kein Problem, weil <code>mean()</code> fehlende Werte ohnehin automatisch ignoriert.</span></label><label><input type="radio" autocomplete="off" name="f1c46ada73f184afb95aee08c2063c77"><span>Es werden auch die 7 Auktionen gelöscht, deren Preis vollständig vorliegt.</span></label><label><input type="radio" autocomplete="off" name="f1c46ada73f184afb95aee08c2063c77"><span><code>drop_na()</code> löscht ganze Spalten, in denen mindestens ein Wert fehlt.</span></label><label><input type="radio" autocomplete="off" name="f1c46ada73f184afb95aee08c2063c77"><span><code>drop_na()</code> ersetzt fehlende Werte durch 0 und verzerrt so den Mittelwert nach unten.</span></label><label><input type="radio" autocomplete="off" name="f1c46ada73f184afb95aee08c2063c77"><span>Es werden nur die 2 Auktionen ohne Preis gelöscht, das ist genau richtig.</span></label></div>
 </div>
 <div class="webex-solution">
 <p><code>drop_na()</code> ohne Angabe von Spalten löscht jede Zeile, in der <em>irgendein</em> Wert fehlt. Damit fallen hier 9 Auktionen weg, obwohl für die Frage nach dem Preis nur 2 davon unbrauchbar sind. Besser ist <code>mean(total_pr, na.rm = TRUE)</code> oder <code>drop_na(total_pr)</code>.</p>
@@ -1317,12 +1460,12 @@ map_dfr(names(sauber)[-1], \(v) tibble(
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _rohdaten_dublette.rmd | stand: 7ac7ac1f87138919ca46ed16517419c2-07d63c4ad80a -->
-<div class="cell" data-cache.extra="7ac7ac1f87138919ca46ed16517419c2-07d63c4ad80a">
+<!-- quelle: _rohdaten_dublette.rmd | stand: 7ac7ac1f87138919ca46ed16517419c2-125b796b2b1d -->
+<div class="cell" data-cache.extra="7ac7ac1f87138919ca46ed16517419c2-125b796b2b1d">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>Woran erkennt man in einem Datensatz von eBay-Auktionen am sichersten eine <em>Dublette</em>?</p>
-<div class="webex-radiogroup" id="webex-249d30140b73081945ba0d811650e093" data-answer="aQQVVR8AHQQcUmo="><label><input type="radio" autocomplete="off" name="249d30140b73081945ba0d811650e093"><span>Eine Zeile hat einen Verkaufspreis, der weit über allen anderen liegt.</span></label><label><input type="radio" autocomplete="off" name="249d30140b73081945ba0d811650e093"><span>Dieselbe Auktionsnummer (`id`) kommt in mehreren Zeilen vor.</span></label><label><input type="radio" autocomplete="off" name="249d30140b73081945ba0d811650e093"><span>Zwei Auktionen haben in den Spalten Zustand, Preis und Versandkosten dieselben Werte.</span></label><label><input type="radio" autocomplete="off" name="249d30140b73081945ba0d811650e093"><span>Zwei Auktionen haben denselben Verkaufspreis.</span></label><label><input type="radio" autocomplete="off" name="249d30140b73081945ba0d811650e093"><span>In einer Zeile fehlt ein Wert (`NA`).</span></label></div>
+<div class="webex-radiogroup" id="webex-786128164f63570cc99de637e463641e" data-answer="bAgaAB4IHQYYVms="><label><input type="radio" autocomplete="off" name="786128164f63570cc99de637e463641e"><span>Eine Zeile hat einen Verkaufspreis, der weit über allen anderen liegt.</span></label><label><input type="radio" autocomplete="off" name="786128164f63570cc99de637e463641e"><span>Dieselbe Auktionsnummer (<code>id</code>) kommt in mehreren Zeilen vor.</span></label><label><input type="radio" autocomplete="off" name="786128164f63570cc99de637e463641e"><span>Zwei Auktionen haben in den Spalten Zustand, Preis und Versandkosten dieselben Werte.</span></label><label><input type="radio" autocomplete="off" name="786128164f63570cc99de637e463641e"><span>Zwei Auktionen haben denselben Verkaufspreis.</span></label><label><input type="radio" autocomplete="off" name="786128164f63570cc99de637e463641e"><span>In einer Zeile fehlt ein Wert (<code>NA</code>).</span></label></div>
 </div>
 <div class="webex-solution">
 <p>Eine Dublette ist ein Fall, der versehentlich mehrfach im Datensatz steht. Am sichersten erkennt man sie an einer Spalte, die jeden Fall eindeutig kennzeichnen soll, etwa einer Auktions-, Kunden- oder Matrikelnummer. Kommt dieselbe Nummer mehrfach vor, stimmt etwas nicht, z. B. mit <code>count(id)</code> und <code>filter(n &gt; 1)</code>.</p>
@@ -1365,12 +1508,12 @@ map_dfr(names(sauber)[-1], \(v) tibble(
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _rohdaten_einlesen_skip.rmd | stand: af68e70b94a5ff0357d47125582e0c4a-07d63c4ad80a -->
-<div class="cell" data-cache.extra="af68e70b94a5ff0357d47125582e0c4a-07d63c4ad80a">
+<!-- quelle: _rohdaten_einlesen_skip.rmd | stand: af68e70b94a5ff0357d47125582e0c4a-125b796b2b1d -->
+<div class="cell" data-cache.extra="af68e70b94a5ff0357d47125582e0c4a-125b796b2b1d">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>Sie lesen eine CSV-Datei mit <code>read_csv()</code> ein. Der Datensatz hat danach 129 Zeilen, aber nur <em>eine</em> Spalte, und deren Name lautet <code>Umfrage Studierende WS 2026; Export aus Excel; Stand 12.10.2026</code>. Was ist die wahrscheinlichste Ursache, und was hilft?</p>
-<div class="webex-radiogroup" id="webex-cde2d3515fc57ca763a56f70f671cab3" data-answer="OFRJA0gDGQEZVj4="><label><input type="radio" autocomplete="off" name="cde2d3515fc57ca763a56f70f671cab3"><span>Die Datei ist kaputt und lässt sich in R nicht einlesen; man muss sie in Excel neu erstellen.</span></label><label><input type="radio" autocomplete="off" name="cde2d3515fc57ca763a56f70f671cab3"><span>Über der Kopfzeile steht eine Notizzeile; beim Einlesen `skip = 1` angeben.</span></label><label><input type="radio" autocomplete="off" name="cde2d3515fc57ca763a56f70f671cab3"><span>Die Spaltennamen enthalten Umlaute; man muss sie mit `rename()` umbenennen.</span></label><label><input type="radio" autocomplete="off" name="cde2d3515fc57ca763a56f70f671cab3"><span>In der Datei fehlen Werte; man muss `na = c("", "NA")` angeben.</span></label><label><input type="radio" autocomplete="off" name="cde2d3515fc57ca763a56f70f671cab3"><span>Die Datei hat doppelte Zeilen; man muss danach `distinct()` anwenden.</span></label></div>
+<div class="webex-radiogroup" id="webex-2a6ce6d9e0e1533b9fca16785a218b70" data-answer="aVEaUkkGSAlJADg="><label><input type="radio" autocomplete="off" name="2a6ce6d9e0e1533b9fca16785a218b70"><span>Die Datei ist kaputt und lässt sich in R nicht einlesen; man muss sie in Excel neu erstellen.</span></label><label><input type="radio" autocomplete="off" name="2a6ce6d9e0e1533b9fca16785a218b70"><span>Über der Kopfzeile steht eine Notizzeile; beim Einlesen <code>skip = 1</code> angeben.</span></label><label><input type="radio" autocomplete="off" name="2a6ce6d9e0e1533b9fca16785a218b70"><span>Die Spaltennamen enthalten Umlaute; man muss sie mit <code>rename()</code> umbenennen.</span></label><label><input type="radio" autocomplete="off" name="2a6ce6d9e0e1533b9fca16785a218b70"><span>In der Datei fehlen Werte; man muss <code>na = c("", "NA")</code> angeben.</span></label><label><input type="radio" autocomplete="off" name="2a6ce6d9e0e1533b9fca16785a218b70"><span>Die Datei hat doppelte Zeilen; man muss danach <code>distinct()</code> anwenden.</span></label></div>
 </div>
 <div class="webex-solution">
 <p><code>read_csv()</code> hält die erste Zeile der Datei für die Kopfzeile. Steht dort eine Notiz ohne Kommas, entsteht genau eine Spalte mit der Notiz als Namen. Mit <code>skip = 1</code> überspringt <code>read_csv()</code> die erste Zeile und liest die echte Kopfzeile.</p>
@@ -1413,12 +1556,12 @@ map_dfr(names(sauber)[-1], \(v) tibble(
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _rohdaten_extremwert_entscheidung.rmd | stand: 8cbed1a5357fb607dddf5b56a2dd9fe4-07d63c4ad80a -->
-<div class="cell" data-cache.extra="8cbed1a5357fb607dddf5b56a2dd9fe4-07d63c4ad80a">
+<!-- quelle: _rohdaten_extremwert_entscheidung.rmd | stand: 8cbed1a5357fb607dddf5b56a2dd9fe4-125b796b2b1d -->
+<div class="cell" data-cache.extra="8cbed1a5357fb607dddf5b56a2dd9fe4-125b796b2b1d">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>Im Mariokart-Datensatz kostet eine Auktion 327 Dollar, alle anderen (bis auf eine) liegen unter 80 Dollar. Ein Blick in den Titel zeigt: Verkauft wurde eine Wii-Konsole samt mehrerer Spiele. Ihre Forschungsfrage lautet: “Wie hoch ist der typische Preis <em>eines</em> Mariokart-Spiels?” Welches Vorgehen ist am besten begründet?</p>
-<div class="webex-radiogroup" id="webex-def370d3b8b0c12092a1d5e898edf02d" data-answer="P1VKAhsASANOCD8="><label><input type="radio" autocomplete="off" name="def370d3b8b0c12092a1d5e898edf02d"><span>Den Preis auf `NA` setzen, weil der Wert unplausibel ist.</span></label><label><input type="radio" autocomplete="off" name="def370d3b8b0c12092a1d5e898edf02d"><span>Die Auktion ausschließen, weil sie nicht zur Forschungsfrage gehört, und den Ausschluss im Skript dokumentieren.</span></label><label><input type="radio" autocomplete="off" name="def370d3b8b0c12092a1d5e898edf02d"><span>Die Auktion behalten, weil man echte Daten grundsätzlich nie verändern darf.</span></label><label><input type="radio" autocomplete="off" name="def370d3b8b0c12092a1d5e898edf02d"><span>Alle Auktionen ausschließen, die mehr als 1.5 Interquartilsabstände über dem dritten Quartil liegen.</span></label><label><input type="radio" autocomplete="off" name="def370d3b8b0c12092a1d5e898edf02d"><span>Die Auktion ausschließen, weil Extremwerte die Ergebnisse immer verfälschen.</span></label></div>
+<div class="webex-radiogroup" id="webex-a62f8cc67a3b3146fc111cd5551bcde4" data-answer="OgYeVxRTTwYbUW4="><label><input type="radio" autocomplete="off" name="a62f8cc67a3b3146fc111cd5551bcde4"><span>Den Preis auf <code>NA</code> setzen, weil der Wert unplausibel ist.</span></label><label><input type="radio" autocomplete="off" name="a62f8cc67a3b3146fc111cd5551bcde4"><span>Die Auktion ausschließen, weil sie nicht zur Forschungsfrage gehört, und den Ausschluss im Skript dokumentieren.</span></label><label><input type="radio" autocomplete="off" name="a62f8cc67a3b3146fc111cd5551bcde4"><span>Die Auktion behalten, weil man echte Daten grundsätzlich nie verändern darf.</span></label><label><input type="radio" autocomplete="off" name="a62f8cc67a3b3146fc111cd5551bcde4"><span>Alle Auktionen ausschließen, die mehr als 1.5 Interquartilsabstände über dem dritten Quartil liegen.</span></label><label><input type="radio" autocomplete="off" name="a62f8cc67a3b3146fc111cd5551bcde4"><span>Die Auktion ausschließen, weil Extremwerte die Ergebnisse immer verfälschen.</span></label></div>
 </div>
 <div class="webex-solution">
 <p>Die Leitfrage bei Extremwerten lautet: Gehört dieser Fall zu dem, worüber ich eine Aussage treffen will? Ein Bündel aus Konsole und mehreren Spielen ist ein anderes Produkt als ein einzelnes Spiel. Der Fall gehört also nicht zur Forschungsfrage und wird begründet und nachvollziehbar ausgeschlossen.</p>
@@ -1461,12 +1604,12 @@ map_dfr(names(sauber)[-1], \(v) tibble(
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _rohdaten_fehlcode.rmd | stand: 4176d1263ac5efbed33b32956609ad2f-07d63c4ad80a -->
-<div class="cell" data-cache.extra="4176d1263ac5efbed33b32956609ad2f-07d63c4ad80a">
+<!-- quelle: _rohdaten_fehlcode.rmd | stand: 4176d1263ac5efbed33b32956609ad2f-125b796b2b1d -->
+<div class="cell" data-cache.extra="4176d1263ac5efbed33b32956609ad2f-125b796b2b1d">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>In einer Umfrage ist die Spalte <code>schlaf_std</code> (Schlafdauer in Stunden) numerisch. Laut Data-Dictionary steht der Wert <code>-99</code> für “keine Angabe”. Sie lesen die Datei mit <code>read_csv()</code> ohne weitere Argumente ein und berechnen <code>mean(schlaf_std, na.rm = TRUE)</code>. Was passiert?</p>
-<div class="webex-radiogroup" id="webex-b5869cd43b47b7d584b0cea48d3123f9" data-answer="OQUUBxVTSAQfUmk="><label><input type="radio" autocomplete="off" name="b5869cd43b47b7d584b0cea48d3123f9"><span>`read_csv()` erkennt `-99` automatisch als fehlenden Wert, der Mittelwert ist korrekt.</span></label><label><input type="radio" autocomplete="off" name="b5869cd43b47b7d584b0cea48d3123f9"><span>R rechnet `-99` als echte Schlafdauer mit, der Mittelwert ist zu klein, und es gibt keine Warnung.</span></label><label><input type="radio" autocomplete="off" name="b5869cd43b47b7d584b0cea48d3123f9"><span>Die Spalte wird als Text eingelesen, `mean()` liefert deshalb `NA`.</span></label><label><input type="radio" autocomplete="off" name="b5869cd43b47b7d584b0cea48d3123f9"><span>R bricht mit einer Fehlermeldung ab, weil eine Schlafdauer nicht negativ sein kann.</span></label><label><input type="radio" autocomplete="off" name="b5869cd43b47b7d584b0cea48d3123f9"><span>`na.rm = TRUE` entfernt auch den Wert `-99`, der Mittelwert ist korrekt.</span></label></div>
+<div class="webex-radiogroup" id="webex-d341317b2854cfc7df9c9f3f97b19c6a" data-answer="PwMYAB8BG1IeCGg="><label><input type="radio" autocomplete="off" name="d341317b2854cfc7df9c9f3f97b19c6a"><span><code>read_csv()</code> erkennt <code>-99</code> automatisch als fehlenden Wert, der Mittelwert ist korrekt.</span></label><label><input type="radio" autocomplete="off" name="d341317b2854cfc7df9c9f3f97b19c6a"><span>R rechnet <code>-99</code> als echte Schlafdauer mit, der Mittelwert ist zu klein, und es gibt keine Warnung.</span></label><label><input type="radio" autocomplete="off" name="d341317b2854cfc7df9c9f3f97b19c6a"><span>Die Spalte wird als Text eingelesen, <code>mean()</code> liefert deshalb <code>NA</code>.</span></label><label><input type="radio" autocomplete="off" name="d341317b2854cfc7df9c9f3f97b19c6a"><span>R bricht mit einer Fehlermeldung ab, weil eine Schlafdauer nicht negativ sein kann.</span></label><label><input type="radio" autocomplete="off" name="d341317b2854cfc7df9c9f3f97b19c6a"><span><code>na.rm = TRUE</code> entfernt auch den Wert <code>-99</code>, der Mittelwert ist korrekt.</span></label></div>
 </div>
 <div class="webex-solution">
 <p><code>-99</code> ist für R eine ganz normale Zahl. Die Spalte bleibt numerisch, und der Fehlcode geht still in den Mittelwert ein. Abhilfe: beim Einlesen alle Fehlcodes angeben, z.<img src="https://latex.codecogs.com/png.latex?%5C,">B. <code>read_csv(..., na = c("", "NA", "-99"))</code>.</p>
@@ -1509,12 +1652,12 @@ map_dfr(names(sauber)[-1], \(v) tibble(
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _rohdaten_unplausibel_extrem.rmd | stand: 560ba50ddd932275f6c0373b968e7ec5-07d63c4ad80a -->
-<div class="cell" data-cache.extra="560ba50ddd932275f6c0373b968e7ec5-07d63c4ad80a">
+<!-- quelle: _rohdaten_unplausibel_extrem.rmd | stand: 560ba50ddd932275f6c0373b968e7ec5-125b796b2b1d -->
+<div class="cell" data-cache.extra="560ba50ddd932275f6c0373b968e7ec5-125b796b2b1d">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>In einem Export von eBay-Auktionen finden Sie zwei auffällige Werte: (A) Eine Auktion soll 70 Tage gedauert haben (bei eBay sind höchstens 10 Tage möglich). (B) Eine Auktion erzielte 118 Dollar, während fast alle anderen unter 80 Dollar liegen. Welche Einordnung ist korrekt?</p>
-<div class="webex-radiogroup" id="webex-ee66e009dbdd54321f582ff09230b3f1" data-answer="PlUaBkkBHAlIUjk="><label><input type="radio" autocomplete="off" name="ee66e009dbdd54321f582ff09230b3f1"><span>A ist ein Extremwert, B ist ein unplausibler Wert.</span></label><label><input type="radio" autocomplete="off" name="ee66e009dbdd54321f582ff09230b3f1"><span>Beide sind unplausible Werte und sollten auf `NA` gesetzt werden.</span></label><label><input type="radio" autocomplete="off" name="ee66e009dbdd54321f582ff09230b3f1"><span>A ist ein unplausibler Wert, B ist ein Extremwert.</span></label><label><input type="radio" autocomplete="off" name="ee66e009dbdd54321f582ff09230b3f1"><span>Beide sind Extremwerte und sollten entfernt werden.</span></label><label><input type="radio" autocomplete="off" name="ee66e009dbdd54321f582ff09230b3f1"><span>Beide sind Dubletten, weil sie vom Rest der Daten abweichen.</span></label></div>
+<div class="webex-radiogroup" id="webex-3d6f2d917b909b4185c8a4b23b57877a" data-answer="aFQaVh5VFQEbUmQ="><label><input type="radio" autocomplete="off" name="3d6f2d917b909b4185c8a4b23b57877a"><span>A ist ein Extremwert, B ist ein unplausibler Wert.</span></label><label><input type="radio" autocomplete="off" name="3d6f2d917b909b4185c8a4b23b57877a"><span>Beide sind unplausible Werte und sollten auf <code>NA</code> gesetzt werden.</span></label><label><input type="radio" autocomplete="off" name="3d6f2d917b909b4185c8a4b23b57877a"><span>A ist ein unplausibler Wert, B ist ein Extremwert.</span></label><label><input type="radio" autocomplete="off" name="3d6f2d917b909b4185c8a4b23b57877a"><span>Beide sind Extremwerte und sollten entfernt werden.</span></label><label><input type="radio" autocomplete="off" name="3d6f2d917b909b4185c8a4b23b57877a"><span>Beide sind Dubletten, weil sie vom Rest der Daten abweichen.</span></label></div>
 </div>
 <div class="webex-solution">
 <p>Ein <em>unplausibler</em> Wert kann nicht stimmen: Eine Auktion von 70 Tagen ist bei eBay unmöglich, vermutlich ein Tippfehler. Ein <em>Extremwert</em> weicht stark ab, ist aber möglich: 118 Dollar können tatsächlich gezahlt worden sein (hier für ein Paket aus zehn Spielen).</p>
@@ -1557,12 +1700,12 @@ map_dfr(names(sauber)[-1], \(v) tibble(
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _quantil-90-interpretation2-schoice.rmd | stand: 8da4702f4ee570fdf8623cb10c9f2e93-07d63c4ad80a -->
-<div class="cell" data-cache.extra="8da4702f4ee570fdf8623cb10c9f2e93-07d63c4ad80a">
+<!-- quelle: _quantil-90-interpretation2-schoice.rmd | stand: 8da4702f4ee570fdf8623cb10c9f2e93-125b796b2b1d -->
+<div class="cell" data-cache.extra="8da4702f4ee570fdf8623cb10c9f2e93-125b796b2b1d">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>Aus der Post-Verteilung eines Globusversuchs (Parameter: Wasseranteil <img src="https://latex.codecogs.com/png.latex?%5Cpi">) wurden Stichproben gezogen und im Vektor <code>samples</code> gespeichert. Der Befehl <code>quantile(samples, probs = 0.9)</code> liefert den Wert 0,78. Welche Interpretation dieses Ergebnisses ist korrekt?</p>
-<div class="webex-radiogroup" id="webex-67109594b16bd187a1c75d615d269080" data-answer="bQcdABUFFQROAGs="><label><input type="radio" autocomplete="off" name="67109594b16bd187a1c75d615d269080"><span>Laut Modell liegt der Wasseranteil mit 90 % Wahrscheinlichkeit bei mindestens 0,78.</span></label><label><input type="radio" autocomplete="off" name="67109594b16bd187a1c75d615d269080"><span>In 90 % aller Versuchswiederholungen läge der Anteil Wasser bei höchstens 0,78.</span></label><label><input type="radio" autocomplete="off" name="67109594b16bd187a1c75d615d269080"><span>Laut Modell liegt der Wasseranteil mit 78 % Wahrscheinlichkeit bei höchstens 0,90.</span></label><label><input type="radio" autocomplete="off" name="67109594b16bd187a1c75d615d269080"><span>Laut Modell beträgt der Wasseranteil mit 90 % Wahrscheinlichkeit genau 0,78.</span></label><label><input type="radio" autocomplete="off" name="67109594b16bd187a1c75d615d269080"><span>Laut Modell liegt der Wasseranteil mit 90 % Wahrscheinlichkeit bei höchstens 0,78.</span></label></div>
+<div class="webex-radiogroup" id="webex-562836c1a075f359d2d112d420cc2f87" data-answer="bgYeCB8GTwFNAWo="><label><input type="radio" autocomplete="off" name="562836c1a075f359d2d112d420cc2f87"><span>Laut Modell liegt der Wasseranteil mit 90 % Wahrscheinlichkeit bei mindestens 0,78.</span></label><label><input type="radio" autocomplete="off" name="562836c1a075f359d2d112d420cc2f87"><span>In 90 % aller Versuchswiederholungen läge der Anteil Wasser bei höchstens 0,78.</span></label><label><input type="radio" autocomplete="off" name="562836c1a075f359d2d112d420cc2f87"><span>Laut Modell liegt der Wasseranteil mit 78 % Wahrscheinlichkeit bei höchstens 0,90.</span></label><label><input type="radio" autocomplete="off" name="562836c1a075f359d2d112d420cc2f87"><span>Laut Modell beträgt der Wasseranteil mit 90 % Wahrscheinlichkeit genau 0,78.</span></label><label><input type="radio" autocomplete="off" name="562836c1a075f359d2d112d420cc2f87"><span>Laut Modell liegt der Wasseranteil mit 90 % Wahrscheinlichkeit bei höchstens 0,78.</span></label></div>
 </div>
 <div class="webex-solution">
 <p>Das 90 %-Quantil ist der Wert, unterhalb dessen 90 % der Wahrscheinlichkeitsmasse liegen. Für die Post-Verteilung heißt das: Laut Modell gilt <img src="https://latex.codecogs.com/png.latex?Pr(%5Cpi%20%5Cle%200%7B,%7D78)%20=%200%7B,%7D90">. Richtig ist also: Laut Modell liegt der Wasseranteil mit 90 % Wahrscheinlichkeit bei höchstens 0,78.</p>
@@ -1604,8 +1747,8 @@ map_dfr(names(sauber)[-1], \(v) tibble(
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _bayesbox-zeilenzahl-num.rmd | stand: faa28dc893535f357137efdafbd11bd3-07d63c4ad80a -->
-<div class="cell" data-cache.extra="faa28dc893535f357137efdafbd11bd3-07d63c4ad80a">
+<!-- quelle: _bayesbox-zeilenzahl-num.rmd | stand: faa28dc893535f357137efdafbd11bd3-125b796b2b1d -->
+<div class="cell" data-cache.extra="faa28dc893535f357137efdafbd11bd3-125b796b2b1d">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>Ein lineares Modell mit normalverteiltem Fehler soll nach der Gittermethode (Bayesbox) geschätzt werden:</p>
@@ -1617,7 +1760,7 @@ map_dfr(names(sauber)[-1], \(v) tibble(
 <li>Geben Sie die Anzahl als ganze Zahl an (ohne Tausendertrennzeichen).</li>
 <li>Beachten Sie die üblichen <a href="https://sebastiansauer.github.io/datenwerk/Hinweise.html">Hinweise</a> des Datenwerks.</li>
 </ul>
-<p><input class="webex-solveme nospaces" id="webex-de48d5c76bca09d570abd295655500d8" data-tol="0" size="20" data-answer="P0cFCFAFVQcCUlJDbQ=="></p>
+<p><input class="webex-solveme nospaces" id="webex-f2943c3f0f9e93f7bff8c7a9f336c115" data-tol="0" size="20" data-answer="PRAIBAdTBVYEVghHZA=="></p>
 </div>
 <div class="webex-solution">
 <p>Das Modell hat vier Parameter:</p>
@@ -1662,12 +1805,12 @@ map_dfr(names(sauber)[-1], \(v) tibble(
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _bed-wskt-symmetrie-aussagen-schoice.rmd | stand: cf72d01a745d0b536aab2d00bccf6c02-07d63c4ad80a -->
-<div class="cell" data-cache.extra="cf72d01a745d0b536aab2d00bccf6c02-07d63c4ad80a">
+<!-- quelle: _bed-wskt-symmetrie-aussagen-schoice.rmd | stand: cf72d01a745d0b536aab2d00bccf6c02-125b796b2b1d -->
+<div class="cell" data-cache.extra="cf72d01a745d0b536aab2d00bccf6c02-125b796b2b1d">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>Gegeben sind zwei Ereignisse <img src="https://latex.codecogs.com/png.latex?A"> und <img src="https://latex.codecogs.com/png.latex?B"> mit <img src="https://latex.codecogs.com/png.latex?Pr(A)%20%3E%200"> und <img src="https://latex.codecogs.com/png.latex?Pr(B)%20%3E%200">. Welche Aussage zu bedingten und gemeinsamen Wahrscheinlichkeiten trifft zu?</p>
-<div class="webex-radiogroup" id="webex-823f275755a95adacebd80fee6800d11" data-answer="YwIfVh4GGQcZBTw="><label><input type="radio" autocomplete="off" name="823f275755a95adacebd80fee6800d11"><span>Stets gilt sowohl $Pr(A|B) = Pr(B|A)$ als auch $Pr(AB) = Pr(BA)$.</span></label><label><input type="radio" autocomplete="off" name="823f275755a95adacebd80fee6800d11"><span>Stets gilt $Pr(A|B) = Pr(B|A)$, aber im Allgemeinen gilt $Pr(AB) \ne Pr(BA)$.</span></label><label><input type="radio" autocomplete="off" name="823f275755a95adacebd80fee6800d11"><span>Im Allgemeinen gilt $Pr(A|B) \ne Pr(B|A)$, aber stets gilt $Pr(AB) = Pr(BA)$.</span></label><label><input type="radio" autocomplete="off" name="823f275755a95adacebd80fee6800d11"><span>Im Allgemeinen gilt sowohl $Pr(A|B) \ne Pr(B|A)$ als auch $Pr(AB) \ne Pr(BA)$.</span></label><label><input type="radio" autocomplete="off" name="823f275755a95adacebd80fee6800d11"><span>$Pr(A|B) = Pr(B|A)$ gilt genau dann, wenn $A$ und $B$ unabhängig sind.</span></label></div>
+<div class="webex-radiogroup" id="webex-72e2cd5a196da4493825412cf820e2d7" data-answer="bAJJAk9VGVEdCWs="><label><input type="radio" autocomplete="off" name="72e2cd5a196da4493825412cf820e2d7"><span>Stets gilt sowohl \(Pr(A|B) = Pr(B|A)\) als auch \(Pr(AB) = Pr(BA)\).</span></label><label><input type="radio" autocomplete="off" name="72e2cd5a196da4493825412cf820e2d7"><span>Stets gilt \(Pr(A|B) = Pr(B|A)\), aber im Allgemeinen gilt \(Pr(AB) \ne Pr(BA)\).</span></label><label><input type="radio" autocomplete="off" name="72e2cd5a196da4493825412cf820e2d7"><span>Im Allgemeinen gilt \(Pr(A|B) \ne Pr(B|A)\), aber stets gilt \(Pr(AB) = Pr(BA)\).</span></label><label><input type="radio" autocomplete="off" name="72e2cd5a196da4493825412cf820e2d7"><span>Im Allgemeinen gilt sowohl \(Pr(A|B) \ne Pr(B|A)\) als auch \(Pr(AB) \ne Pr(BA)\).</span></label><label><input type="radio" autocomplete="off" name="72e2cd5a196da4493825412cf820e2d7"><span>\(Pr(A|B) = Pr(B|A)\) gilt genau dann, wenn \(A\) und \(B\) unabhängig sind.</span></label></div>
 </div>
 <div class="webex-solution">
 <p><img src="https://latex.codecogs.com/png.latex?Pr(AB)"> ist die Wahrscheinlichkeit, dass <img src="https://latex.codecogs.com/png.latex?A"> <em>und</em> <img src="https://latex.codecogs.com/png.latex?B"> gemeinsam eintreten. Ob man “A und B” oder “B und A” sagt, ist dasselbe Ereignis; daher gilt stets <img src="https://latex.codecogs.com/png.latex?Pr(AB)%20=%20Pr(BA)"> (Symmetrie der gemeinsamen Wahrscheinlichkeit).</p>
@@ -1701,58 +1844,6 @@ map_dfr(names(sauber)[-1], \(v) tibble(
   <category>probability</category>
   <category>paper</category>
   <guid>https://sebastiansauer.github.io/datenwerk/posts/bed-wskt-symmetrie-aussagen-schoice/bed-wskt-symmetrie-aussagen-schoice.html</guid>
-  <pubDate>Wed, 18 Nov 2026 23:00:00 GMT</pubDate>
-</item>
-<item>
-  <title>bed-wskt-symmetrie-richtig-schoice</title>
-  <link>https://sebastiansauer.github.io/datenwerk/posts/bed-wskt-symmetrie-richtig-schoice/bed-wskt-symmetrie-richtig-schoice.html</link>
-  <description><![CDATA[ 
-
-
-
-
-<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _bed-wskt-symmetrie-richtig-schoice.rmd | stand: ab3a457a84839648b6f2b802183cf7dc-07d63c4ad80a -->
-<div class="cell" data-cache.extra="ab3a457a84839648b6f2b802183cf7dc-07d63c4ad80a">
-<div class="webex-question">
-<div class="webex-check webex-box">
-<p>Gegeben sind zwei Ereignisse <img src="https://latex.codecogs.com/png.latex?A"> und <img src="https://latex.codecogs.com/png.latex?B"> mit <img src="https://latex.codecogs.com/png.latex?Pr(A)%20%3E%200"> und <img src="https://latex.codecogs.com/png.latex?Pr(B)%20%3E%200">. Beurteilen Sie folgende Aussage:</p>
-<blockquote class="blockquote">
-<p>Im Allgemeinen gilt <img src="https://latex.codecogs.com/png.latex?Pr(A%7CB)%20%5Cne%20Pr(B%7CA)">, aber stets gilt <img src="https://latex.codecogs.com/png.latex?Pr(AB)%20=%20Pr(BA)">.</p>
-</blockquote>
-<div class="webex-radiogroup" id="webex-03aa2366406273d62fb3a101905aab5f" data-answer="awJNUR4DGgZp"><label><input type="radio" autocomplete="off" name="03aa2366406273d62fb3a101905aab5f"><span>richtig</span></label><label><input type="radio" autocomplete="off" name="03aa2366406273d62fb3a101905aab5f"><span>falsch</span></label><label><input type="radio" autocomplete="off" name="03aa2366406273d62fb3a101905aab5f"><span>nur richtig, wenn $A$ und $B$ unabhängig sind</span></label><label><input type="radio" autocomplete="off" name="03aa2366406273d62fb3a101905aab5f"><span>nur falsch, wenn $A$ und $B$ unabhängig sind</span></label></div>
-</div>
-<div class="webex-solution">
-<p>Die Aussage ist richtig, und zwar unabhängig davon, ob <img src="https://latex.codecogs.com/png.latex?A"> und <img src="https://latex.codecogs.com/png.latex?B"> unabhängig sind.</p>
-<p><img src="https://latex.codecogs.com/png.latex?Pr(AB)"> ist die Wahrscheinlichkeit, dass <img src="https://latex.codecogs.com/png.latex?A"> <em>und</em> <img src="https://latex.codecogs.com/png.latex?B"> gemeinsam eintreten. “A und B” und “B und A” sind dasselbe Ereignis; daher gilt stets <img src="https://latex.codecogs.com/png.latex?Pr(AB)%20=%20Pr(BA)"> (Symmetrie der gemeinsamen Wahrscheinlichkeit).</p>
-<p>Für die bedingten Wahrscheinlichkeiten gilt dagegen</p>
-<p><img src="https://latex.codecogs.com/png.latex?Pr(A%7CB)%20=%20%5Cfrac%7BPr(AB)%7D%7BPr(B)%7D,%20%5Cqquad%20Pr(B%7CA)%20=%20%5Cfrac%7BPr(AB)%7D%7BPr(A)%7D."></p>
-<p>Der Zähler ist gleich, der Nenner aber verschieden. Gleich sind die beiden nur, wenn <img src="https://latex.codecogs.com/png.latex?Pr(A)%20=%20Pr(B)"> (oder <img src="https://latex.codecogs.com/png.latex?Pr(AB)%20=%200">); im Allgemeinen gilt also <img src="https://latex.codecogs.com/png.latex?Pr(A%7CB)%20%5Cne%20Pr(B%7CA)">.</p>
-<p>Warum die Distraktoren falsch sind:</p>
-<ul>
-<li>falsch: Beide Teile der Aussage stimmen (s. o.).</li>
-<li>nur richtig, wenn unabhängig: Die Symmetrie <img src="https://latex.codecogs.com/png.latex?Pr(AB)%20=%20Pr(BA)"> gilt immer, nicht nur bei Unabhängigkeit. Und auch ohne Unabhängigkeit sind die bedingten Wahrscheinlichkeiten im Allgemeinen verschieden.</li>
-<li>nur falsch, wenn unabhängig: Diese Option unterstellt, dass bei Unabhängigkeit <img src="https://latex.codecogs.com/png.latex?Pr(A%7CB)%20=%20Pr(B%7CA)"> gilt. Bei Unabhängigkeit gilt aber <img src="https://latex.codecogs.com/png.latex?Pr(A%7CB)%20=%20Pr(A)"> und <img src="https://latex.codecogs.com/png.latex?Pr(B%7CA)%20=%20Pr(B)">, und die sind im Allgemeinen verschieden. Beispiel: <img src="https://latex.codecogs.com/png.latex?Pr(A)%20=%200%7B,%7D2">, <img src="https://latex.codecogs.com/png.latex?Pr(B)%20=%200%7B,%7D5">, <img src="https://latex.codecogs.com/png.latex?Pr(AB)%20=%200%7B,%7D1%20=%200%7B,%7D2%20%5Ccdot%200%7B,%7D5"> (also unabhängig). Dann ist <img src="https://latex.codecogs.com/png.latex?Pr(A%7CB)%20=%200%7B,%7D1/0%7B,%7D5%20=%200%7B,%7D2">, aber <img src="https://latex.codecogs.com/png.latex?Pr(B%7CA)%20=%200%7B,%7D1/0%7B,%7D2%20=%200%7B,%7D5">.</li>
-</ul>
-<p>Aufgabenname: <code>bed-wskt-symmetrie-richtig-schoice</code></p>
-<ul>
-<li>Wahr</li>
-<li>Falsch</li>
-<li>Falsch</li>
-<li>Falsch</li>
-</ul>
-</div>
-</div>
-</div>
-
-
-<!-- -->
-
-
- ]]></description>
-  <category>probability</category>
-  <category>paper</category>
-  <guid>https://sebastiansauer.github.io/datenwerk/posts/bed-wskt-symmetrie-richtig-schoice/bed-wskt-symmetrie-richtig-schoice.html</guid>
   <pubDate>Wed, 18 Nov 2026 23:00:00 GMT</pubDate>
 </item>
 </channel>
