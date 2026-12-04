@@ -183,9 +183,17 @@ quiz_leerzeilen <- function(z) {
 # Die Auswahl-Gruppen (Radio-Buttons/Checkboxen) sind HTML-Zeilen. Quarto liest sie
 # je nach Pandoc-Einstellung als nicht geschlossenes <div>; dann landen die
 # folgenden ":::" als Text im Quiz. Als rohen HTML-Block kennzeichnen.
+# Pandoc wandelt $...$ nur in Markdown in Mathe um, nicht in rohem HTML. Die
+# Antwortoptionen stehen im rohen HTML-Block, deshalb $...$ dort selbst in
+# \\(...\\) umschreiben (das typesetzt MathJax von Quarto).
+quiz_mathe_in_html <- function(zeile) {
+  zeile <- gsub("\\$\\$([^$<>]+)\\$\\$", "\\\\[\\1\\\\]", zeile)
+  gsub("\\$([^$<>]+)\\$", "\\\\(\\1\\\\)", zeile)
+}
+
 quiz_rohhtml <- function(z) {
   k <- grep("^<div class='webex-(radiogroup|checkboxgroup)'", z)
-  for (i in rev(k)) z <- append(z, c("```{=html}", z[i], "```"), after = i)[-i]
+  for (i in rev(k)) z <- append(z, c("```{=html}", quiz_mathe_in_html(z[i]), "```"), after = i)[-i]
   z
 }
 
