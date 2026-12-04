@@ -188,7 +188,9 @@ quiz_leerzeilen <- function(z) {
 # \\(...\\) umschreiben (das typesetzt MathJax von Quarto).
 quiz_mathe_in_html <- function(zeile) {
   zeile <- gsub("\\$\\$([^$<>]+)\\$\\$", "\\\\[\\1\\\\]", zeile)
-  gsub("\\$([^$<>]+)\\$", "\\\\(\\1\\\\)", zeile)
+  zeile <- gsub("\\$([^$<>]+)\\$", "\\\\(\\1\\\\)", zeile)
+  # Inline-Code: `...` -> <code>...</code> (Markdown wirkt im rohen HTML nicht)
+  gsub("`([^`<>]+)`", "<code>\\1</code>", zeile)
 }
 
 quiz_rohhtml <- function(z) {
