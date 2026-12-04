@@ -1,0 +1,173 @@
+---
+extype: string
+exsolution: NA
+exname: balkendiagramm-verteilung
+expoints: 1
+categories:
+- vis
+- eda
+- ggplot
+- string
+- computer
+date: '2026-12-04'
+slug: balkendiagramm-verteilung
+title: balkendiagramm-verteilung
+
+---
+
+
+
+
+```{r global-knitr-options, include=FALSE}
+knitr::opts_chunk$set(
+  fig.pos = 'H',
+  fig.asp = 0.618,
+  fig.align = 'center',
+  fig.width = 7,
+  out.width = "100%",
+  fig.cap = "",
+  fig.path = "",
+  dpi = 300,
+  echo = TRUE,
+  message = FALSE,
+  warning = FALSE,
+  fig.show = "hold")
+```
+
+
+
+
+## Aufgabe
+
+Zwei Gruppen haben (fast) denselben Mittelwert und dieselbe Streuung, aber sehr unterschiedliche Verteilungen. Ein Balkendiagramm mit Fehlerbalken verschweigt das.
+
+Erzeugen Sie zuerst die Daten:
+
+```{r}
+library(tidyverse)
+
+set.seed(666)
+gruppe1 <- rnorm(n = 100, mean = 1, sd = 1)
+gruppe2 <- rlnorm(n = 100,
+                  meanlog = log(1 / sqrt(2)),
+                  sdlog = sqrt(log(2)))
+```
+
+`gruppe1` stammt aus einer Normalverteilung, `gruppe2` aus einer Lognormalverteilung. Beide Verteilungen haben den Mittelwert 1 und die Standardabweichung 1.
+
+Bearbeiten Sie folgende Aufgaben:
+
+1. Bringen Sie die Daten in das "lange" Format: ein Datensatz `d` mit zwei Spalten, `gruppe` und `wert`, und 200 Zeilen.
+2. Berechnen Sie pro Gruppe Mittelwert, Standardabweichung, Median und Interquartilsabstand (IQR).
+3. Erstellen Sie ein Balkendiagramm der Mittelwerte pro Gruppe, mit Fehlerbalken von $\pm 1$ Standardfehler.
+4. Erstellen Sie ein Boxplot der Werte pro Gruppe.
+5. Erstellen Sie ein Diagramm, das alle Einzelwerte zeigt (Punktdiagramm mit `geom_jitter()`).
+6. Vergleichen Sie die drei Diagramme: Welche Unterschiede zwischen den Gruppen sind jeweils zu sehen, welche nicht? Warum ist das Balkendiagramm hier irreführend?
+
+Hinweis: Das Beispiel stammt von [Chenxin Li, *Friends Don't Let Friends*](https://github.com/cxli233/FriendsDontLetFriends).
+
+
+
+</br>
+</br>
+</br>
+</br>
+</br>
+</br>
+</br>
+</br>
+</br>
+</br>
+
+## Lösung
+
+Ad 1.
+
+```{r}
+d <- tibble(
+  gruppe = rep(c("gruppe1", "gruppe2"), each = 100),
+  wert = c(gruppe1, gruppe2))
+
+nrow(d)
+```
+
+Alternativ: `bind_rows()` oder `pivot_longer()` auf einem Datensatz mit zwei Spalten.
+
+
+Ad 2.
+
+```{r}
+kennwerte <- d %>%
+  group_by(gruppe) %>%
+  summarise(
+    mw = mean(wert),
+    sd = sd(wert),
+    md = median(wert),
+    iqr = IQR(wert),
+    se = sd(wert) / sqrt(n()))
+
+kennwerte
+```
+
+Mittelwerte und Standardabweichungen sind fast gleich. Median und IQR unterscheiden sich deutlich: Der Median von `gruppe2` ist kleiner, weil die Verteilung rechtsschief ist.
+
+
+Ad 3.
+
+```{r}
+farben <- c(gruppe1 = "#E69F00", gruppe2 = "#0072B2")
+
+ggplot(kennwerte, aes(x = gruppe, y = mw, fill = gruppe)) +
+  geom_col(width = 0.7) +
+  geom_errorbar(aes(ymin = mw - se, ymax = mw + se), width = 0.1) +
+  scale_fill_manual(values = farben, guide = "none") +
+  labs(x = "Gruppe", y = "Mittelwert ± 1 Standardfehler") +
+  theme_minimal()
+```
+
+Alternativ ohne Vorberechnung: `geom_bar(stat = "summary", fun = mean)` plus `stat_summary(geom = "errorbar", fun.data = mean_se)`.
+
+
+Ad 4.
+
+```{r}
+ggplot(d, aes(x = gruppe, y = wert, fill = gruppe)) +
+  geom_boxplot(width = 0.7) +
+  scale_fill_manual(values = farben, guide = "none") +
+  labs(x = "Gruppe", y = "Wert") +
+  theme_minimal()
+```
+
+
+Ad 5.
+
+```{r}
+ggplot(d, aes(x = gruppe, y = wert, color = gruppe)) +
+  geom_jitter(width = 0.15, height = 0, size = 2) +
+  scale_color_manual(values = farben, guide = "none") +
+  labs(x = "Gruppe", y = "Wert") +
+  theme_minimal()
+```
+
+
+Ad 6.
+
+Das Balkendiagramm zeigt zwei fast gleich hohe Balken mit überlappenden Fehlerbalken: Die Gruppen wirken "gleich". Das Boxplot zeigt, dass `gruppe2` einen niedrigeren Median, eine schmalere Box und einige hohe Ausreißer hat. Das Punktdiagramm macht die Form sichtbar: `gruppe1` ist symmetrisch verteilt, `gruppe2` ist rechtsschief, die meisten Werte liegen nahe 0.5, wenige sind sehr groß.
+
+Der Mittelwert und der Standardfehler fassen eine Verteilung zu stark zusammen. Zwei Gruppen mit gleichem Mittelwert können sehr verschieden aussehen. Darum: möglichst die Rohdaten zeigen, mindestens aber ein Boxplot.
+
+
+Aufgabenname: `balkendiagramm-verteilung`
+
+
+
+
+
+---
+
+Categories: 
+
+- vis
+- eda
+- ggplot
+- string
