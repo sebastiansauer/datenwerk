@@ -205,6 +205,7 @@ window.Quarto = {
   <div class="quarto-categories">
     <div class="quarto-category">paper</div>
     <div class="quarto-category">todo</div>
+    <div class="quarto-category">dyn</div>
   </div>
   </div>
 
@@ -229,8 +230,8 @@ window.Quarto = {
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _anova.rmd | stand: dae3aa2ccc331e269af64bbff34c8b12-125b796b2b1d -->
-<div class="cell" data-cache.extra="dae3aa2ccc331e269af64bbff34c8b12-125b796b2b1d">
+<!-- quelle: _anova.rmd | stand: 92b3aff8f4f1a54a514f94f027c240a3-125b796b2b1d -->
+<div class="cell" data-cache.extra="92b3aff8f4f1a54a514f94f027c240a3-125b796b2b1d">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>A survey with 46 persons was conducted to analyze the design of an advertising campaign. Each respondent was asked to evaluate the overall impression of the advertisement on an eleven-point scale from 0 (bad) to 10 (good). The evaluations are summarized separately with respect to type of occupation of the respondents in the following figure.<br>
@@ -240,7 +241,7 @@ window.Quarto = {
 1     45 33.216                           
 2     42 29.535  3     3.681 1.745 0.17248</code></pre>
 <p>Which of the following statements are correct?</p>
-<div class="webex-checkboxgroup" id="webex-9bdb9e9f2f990a798ac0b61c93828654" data-answer="YlJIUhVVFVYeV2Q="><label><input type="checkbox" autocomplete="off" name="9bdb9e9f2f990a798ac0b61c93828654"><span>It can be shown that the evaluation of the respondents depends on their occupation. (Significance level \(5\)%)</span></label><label><input type="checkbox" autocomplete="off" name="9bdb9e9f2f990a798ac0b61c93828654"><span>A one-sided alternative was tested for the mean values.</span></label><label><input type="checkbox" autocomplete="off" name="9bdb9e9f2f990a798ac0b61c93828654"><span>The fraction of explained variance is larger than \(30\)%.</span></label><label><input type="checkbox" autocomplete="off" name="9bdb9e9f2f990a798ac0b61c93828654"><span>The test statistic is larger than \(21.2\).</span></label><label><input type="checkbox" autocomplete="off" name="9bdb9e9f2f990a798ac0b61c93828654"><span>The fraction of explained variance is smaller than \(26\)%.</span></label></div>
+<div class="webex-checkboxgroup" id="webex-a3491d0d569494b468e7925ed66f3651" data-answer="OgMYCR1UHFQZB2Q="><label><input type="checkbox" autocomplete="off" name="a3491d0d569494b468e7925ed66f3651"><span>It can be shown that the evaluation of the respondents depends on their occupation. (Significance level \(5\)%)</span></label><label><input type="checkbox" autocomplete="off" name="a3491d0d569494b468e7925ed66f3651"><span>A one-sided alternative was tested for the mean values.</span></label><label><input type="checkbox" autocomplete="off" name="a3491d0d569494b468e7925ed66f3651"><span>The fraction of explained variance is larger than \(30\)%.</span></label><label><input type="checkbox" autocomplete="off" name="a3491d0d569494b468e7925ed66f3651"><span>The test statistic is larger than \(21.2\).</span></label><label><input type="checkbox" autocomplete="off" name="a3491d0d569494b468e7925ed66f3651"><span>The fraction of explained variance is smaller than \(26\)%.</span></label></div>
 </div>
 <div class="webex-solution">
 <p>In order to be able to answer the questions the fraction of explained variance has to be determined. The residual sum of squares when using only a single overall mean value (<span class="math inline">\(\mathit{RSS}_0\)</span>) as well as the residual sum of squares when allowing different mean values given occupation (<span class="math inline">\(\mathit{RSS}_1\)</span>) are required. Both are given in the RSS column of the ANOVA table. The fraction of explained variance is given by <span class="math inline">\(1 - \mathit{RSS}_1/\mathit{RSS}_0 = 1 - 29.535/33.216 =
@@ -864,6 +865,65 @@ window.onload = function() {
 }
 
 </script>
+<script>
+/* Mehrfachauswahl (UND) fuer die Kategorien/Tags im Quarto-Listing der Startseite.
+   Aktiv nur, wenn die Checkbox "Tags kombinieren (UND)" gesetzt ist; sonst
+   verhaelt sich die Seite wie gewohnt (ein Tag pro Klick). */
+window.addEventListener("DOMContentLoaded", function () {
+  var catBox = document.querySelector(".quarto-listing-category");
+  if (!catBox || !document.querySelector("#listing-listing .list")) return;
+
+  var selected = [];                       // ausgewaehlte Tags (dekodiert)
+  var decode = function (b64) { return decodeURIComponent(atob(b64)); };
+  var list = function () {
+    return window["quarto-listings"] && window["quarto-listings"]["listing-listing"];
+  };
+
+  // Checkbox einfuegen
+  var label = document.createElement("label");
+  label.className = "tag-und-switch";
+  label.innerHTML = '<input type="checkbox" id="tag-und"> Tags kombinieren (UND)';
+  catBox.parentNode.insertBefore(label, catBox);
+  var box = label.querySelector("input");
+
+  function apply() {
+    var l = list();
+    if (!l) return;
+    catBox.querySelectorAll(".category").forEach(function (el) {
+      var cat = decode(el.getAttribute("data-category"));
+      el.classList.toggle("active", selected.length === 0 ? cat === "" : selected.indexOf(cat) >= 0);
+    });
+    if (selected.length === 0) { l.filter(); return; }
+    l.filter(function (item) {
+      var c = item.values().categories;
+      if (!c) return false;
+      var cats = decode(c).split(",");
+      return selected.every(function (t) { return cats.indexOf(t) >= 0; });
+    });
+  }
+
+  box.addEventListener("change", function () {
+    if (!box.checked) { selected = []; apply(); }
+  });
+
+  // Capture-Phase: laeuft vor dem Quarto-Handler
+  document.addEventListener("click", function (ev) {
+    var el = ev.target.closest && ev.target.closest(".quarto-listing-category .category");
+    if (!el) return;
+    var cat = decode(el.getAttribute("data-category"));
+    if (cat === "") { selected = []; return; }           // "All": Standardverhalten
+    if (!box.checked) return;                            // Einzelauswahl wie bisher
+    ev.stopImmediatePropagation();
+    var i = selected.indexOf(cat);
+    if (i >= 0) selected.splice(i, 1); else selected.push(cat);
+    apply();
+  }, true);
+});
+</script>
+<style>
+.tag-und-switch { display: block; margin: .5rem 0; font-size: .9rem; cursor: pointer; }
+.tag-und-switch input { margin-right: .35rem; }
+</style>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -1397,31 +1457,32 @@ window.onload = function() {
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span></span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co">- paper</span></span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co">- todo</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. --&gt;</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- quelle: _anova.rmd | stand: dae3aa2ccc331e269af64bbff34c8b12-125b796b2b1d --&gt;</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache: false</span></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>root <span class="ot">&lt;-</span> <span class="fu">Sys.getenv</span>(<span class="st">"QUARTO_PROJECT_DIR"</span>, <span class="at">unset =</span> <span class="fu">normalizePath</span>(<span class="st">"../.."</span>))</span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="fu">file.path</span>(root, <span class="st">"specifics"</span>, <span class="st">"quiz.R"</span>))</span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="co">#| results: asis</span></span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache.extra: "dae3aa2ccc331e269af64bbff34c8b12-125b796b2b1d"</span></span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="fu">quiz</span>(<span class="st">"_anova.rmd"</span>, <span class="at">seed =</span> <span class="dv">1607</span>)</span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co">- dyn</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. --&gt;</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- quelle: _anova.rmd | stand: 92b3aff8f4f1a54a514f94f027c240a3-125b796b2b1d --&gt;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache: false</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>root <span class="ot">&lt;-</span> <span class="fu">Sys.getenv</span>(<span class="st">"QUARTO_PROJECT_DIR"</span>, <span class="at">unset =</span> <span class="fu">normalizePath</span>(<span class="st">"../.."</span>))</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="fu">file.path</span>(root, <span class="st">"specifics"</span>, <span class="st">"quiz.R"</span>))</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="co">#| results: asis</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache.extra: "92b3aff8f4f1a54a514f94f027c240a3-125b796b2b1d"</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="fu">quiz</span>(<span class="st">"_anova.rmd"</span>, <span class="at">seed =</span> <span class="dv">1607</span>)</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>Powered by <a href="https://quarto.org">Quarto</a> · Stand: 04.12.2026</p>
+<p>Powered by <a href="https://quarto.org">Quarto</a> · Stand: 06.12.2026</p>
 </div>   
     <div class="nav-footer-center">
 <p><a href="imprint.qmd">Impressum</a></p>

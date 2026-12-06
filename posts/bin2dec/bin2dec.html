@@ -176,6 +176,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <div class="quarto-categories">
     <div class="quarto-category">paper</div>
     <div class="quarto-category">todo</div>
+    <div class="quarto-category">dyn</div>
   </div>
   </div>
 
@@ -200,8 +201,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _bin2dec.rmd | stand: c8a97fef5ab545b1e35904b47c48c84b-125b796b2b1d -->
-<div class="cell" data-cache.extra="c8a97fef5ab545b1e35904b47c48c84b-125b796b2b1d">
+<!-- quelle: _bin2dec.rmd | stand: 891ffa5f5a9f45830663de85e443c649-125b796b2b1d -->
+<div class="cell" data-cache.extra="891ffa5f5a9f45830663de85e443c649-125b796b2b1d">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>Überschlagen Sie grob, was der Wert von 2 hoch 9, 10, 11, 12, 13, 14, 20, 21, 30, 31 in der Dezimalschreibweise ist (max. Fehler 20%).</p>
@@ -819,6 +820,65 @@ window.onload = function() {
 }
 
 </script>
+<script>
+/* Mehrfachauswahl (UND) fuer die Kategorien/Tags im Quarto-Listing der Startseite.
+   Aktiv nur, wenn die Checkbox "Tags kombinieren (UND)" gesetzt ist; sonst
+   verhaelt sich die Seite wie gewohnt (ein Tag pro Klick). */
+window.addEventListener("DOMContentLoaded", function () {
+  var catBox = document.querySelector(".quarto-listing-category");
+  if (!catBox || !document.querySelector("#listing-listing .list")) return;
+
+  var selected = [];                       // ausgewaehlte Tags (dekodiert)
+  var decode = function (b64) { return decodeURIComponent(atob(b64)); };
+  var list = function () {
+    return window["quarto-listings"] && window["quarto-listings"]["listing-listing"];
+  };
+
+  // Checkbox einfuegen
+  var label = document.createElement("label");
+  label.className = "tag-und-switch";
+  label.innerHTML = '<input type="checkbox" id="tag-und"> Tags kombinieren (UND)';
+  catBox.parentNode.insertBefore(label, catBox);
+  var box = label.querySelector("input");
+
+  function apply() {
+    var l = list();
+    if (!l) return;
+    catBox.querySelectorAll(".category").forEach(function (el) {
+      var cat = decode(el.getAttribute("data-category"));
+      el.classList.toggle("active", selected.length === 0 ? cat === "" : selected.indexOf(cat) >= 0);
+    });
+    if (selected.length === 0) { l.filter(); return; }
+    l.filter(function (item) {
+      var c = item.values().categories;
+      if (!c) return false;
+      var cats = decode(c).split(",");
+      return selected.every(function (t) { return cats.indexOf(t) >= 0; });
+    });
+  }
+
+  box.addEventListener("change", function () {
+    if (!box.checked) { selected = []; apply(); }
+  });
+
+  // Capture-Phase: laeuft vor dem Quarto-Handler
+  document.addEventListener("click", function (ev) {
+    var el = ev.target.closest && ev.target.closest(".quarto-listing-category .category");
+    if (!el) return;
+    var cat = decode(el.getAttribute("data-category"));
+    if (cat === "") { selected = []; return; }           // "All": Standardverhalten
+    if (!box.checked) return;                            // Einzelauswahl wie bisher
+    ev.stopImmediatePropagation();
+    var i = selected.indexOf(cat);
+    if (i >= 0) selected.splice(i, 1); else selected.push(cat);
+    apply();
+  }, true);
+});
+</script>
+<style>
+.tag-und-switch { display: block; margin: .5rem 0; font-size: .9rem; cursor: pointer; }
+.tag-und-switch input { margin-right: .35rem; }
+</style>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -1352,31 +1412,32 @@ window.onload = function() {
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">- paper</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">- todo</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. --&gt;</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- quelle: _bin2dec.rmd | stand: c8a97fef5ab545b1e35904b47c48c84b-125b796b2b1d --&gt;</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache: false</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>root <span class="ot">&lt;-</span> <span class="fu">Sys.getenv</span>(<span class="st">"QUARTO_PROJECT_DIR"</span>, <span class="at">unset =</span> <span class="fu">normalizePath</span>(<span class="st">"../.."</span>))</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="fu">file.path</span>(root, <span class="st">"specifics"</span>, <span class="st">"quiz.R"</span>))</span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="co">#| results: asis</span></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache.extra: "c8a97fef5ab545b1e35904b47c48c84b-125b796b2b1d"</span></span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="fu">quiz</span>(<span class="st">"_bin2dec.rmd"</span>, <span class="at">seed =</span> <span class="dv">2637</span>)</span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">- dyn</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. --&gt;</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- quelle: _bin2dec.rmd | stand: 891ffa5f5a9f45830663de85e443c649-125b796b2b1d --&gt;</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache: false</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>root <span class="ot">&lt;-</span> <span class="fu">Sys.getenv</span>(<span class="st">"QUARTO_PROJECT_DIR"</span>, <span class="at">unset =</span> <span class="fu">normalizePath</span>(<span class="st">"../.."</span>))</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="fu">file.path</span>(root, <span class="st">"specifics"</span>, <span class="st">"quiz.R"</span>))</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="co">#| results: asis</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache.extra: "891ffa5f5a9f45830663de85e443c649-125b796b2b1d"</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="fu">quiz</span>(<span class="st">"_bin2dec.rmd"</span>, <span class="at">seed =</span> <span class="dv">2637</span>)</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>Powered by <a href="https://quarto.org">Quarto</a> · Stand: 04.12.2026</p>
+<p>Powered by <a href="https://quarto.org">Quarto</a> · Stand: 06.12.2026</p>
 </div>   
     <div class="nav-footer-center">
 <p><a href="imprint.qmd">Impressum</a></p>

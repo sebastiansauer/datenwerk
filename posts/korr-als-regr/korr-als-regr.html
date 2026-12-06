@@ -209,6 +209,7 @@ window.Quarto = {
     <div class="quarto-category">association</div>
     <div class="quarto-category">computer</div>
     <div class="quarto-category">paper</div>
+    <div class="quarto-category">dyn</div>
   </div>
   </div>
 
@@ -233,8 +234,8 @@ window.Quarto = {
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _korr-als-regr.rmd | stand: 910a79dfdf373ae433194f50dae4ad40-125b796b2b1d -->
-<div class="cell" data-cache.extra="910a79dfdf373ae433194f50dae4ad40-125b796b2b1d">
+<!-- quelle: _korr-als-regr.rmd | stand: 77b4a7ab7bb99c2f92a432c082cd6c60-125b796b2b1d -->
+<div class="cell" data-cache.extra="77b4a7ab7bb99c2f92a432c082cd6c60-125b796b2b1d">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>Die Korrelation prüft, ob bzw. inwieweit zwei Merkmale linear zusammenhängen.</p>
@@ -273,16 +274,8 @@ summary(lm1)</code></pre>
 <li><p>In der klassischen Inferenzstatistik ist der <span class="math inline">\(p\)</span>-Wert eine zentrale Größe; ist er klein (<span class="math inline">\(p&lt;.05\)</span>) so nennt man die zugehörige Statistik <em>signifikant</em> und verwirft die getestete Hypothese.</p></li>
 <li><p>Im Folgenden sehen Sie einen Korrelationstest auf statistische Signifikanz, mit R durchgeführt. Zeigt der Test ein (statistisch) signifikantes Ergebnis? Wie groß ist der “Unsicherheitskorridor”, um den Korrelationswert (zugleich Punktschätzer für den Populationswert)?</p></li>
 </ol>
-<pre><code>library(easystats)</code></pre>
-<pre><code>## # Attaching packages: easystats 0.7.6.3 (red = needs update)
-## ✖ bayestestR  0.19.0   ✔ correlation 0.8.8 
-## ✖ datawizard  1.4.0    ✔ effectsize  1.0.3 
-## ✖ insight     1.5.4    ✖ modelbased  0.17.0
-## ✖ performance 0.18.2   ✖ parameters  0.29.3
-## ✔ report      0.6.4    ✖ see         0.14.2
-## 
-## Restart the R-Session and update packages with `easystats::easystats_update()`.</code></pre>
-<pre><code>diamonds %&gt;% 
+<pre><code>library(easystats)
+diamonds %&gt;% 
   sample_n(30) %&gt;% 
   select(price, carat) %&gt;% 
   correlation()</code></pre>
@@ -961,6 +954,65 @@ window.onload = function() {
 }
 
 </script>
+<script>
+/* Mehrfachauswahl (UND) fuer die Kategorien/Tags im Quarto-Listing der Startseite.
+   Aktiv nur, wenn die Checkbox "Tags kombinieren (UND)" gesetzt ist; sonst
+   verhaelt sich die Seite wie gewohnt (ein Tag pro Klick). */
+window.addEventListener("DOMContentLoaded", function () {
+  var catBox = document.querySelector(".quarto-listing-category");
+  if (!catBox || !document.querySelector("#listing-listing .list")) return;
+
+  var selected = [];                       // ausgewaehlte Tags (dekodiert)
+  var decode = function (b64) { return decodeURIComponent(atob(b64)); };
+  var list = function () {
+    return window["quarto-listings"] && window["quarto-listings"]["listing-listing"];
+  };
+
+  // Checkbox einfuegen
+  var label = document.createElement("label");
+  label.className = "tag-und-switch";
+  label.innerHTML = '<input type="checkbox" id="tag-und"> Tags kombinieren (UND)';
+  catBox.parentNode.insertBefore(label, catBox);
+  var box = label.querySelector("input");
+
+  function apply() {
+    var l = list();
+    if (!l) return;
+    catBox.querySelectorAll(".category").forEach(function (el) {
+      var cat = decode(el.getAttribute("data-category"));
+      el.classList.toggle("active", selected.length === 0 ? cat === "" : selected.indexOf(cat) >= 0);
+    });
+    if (selected.length === 0) { l.filter(); return; }
+    l.filter(function (item) {
+      var c = item.values().categories;
+      if (!c) return false;
+      var cats = decode(c).split(",");
+      return selected.every(function (t) { return cats.indexOf(t) >= 0; });
+    });
+  }
+
+  box.addEventListener("change", function () {
+    if (!box.checked) { selected = []; apply(); }
+  });
+
+  // Capture-Phase: laeuft vor dem Quarto-Handler
+  document.addEventListener("click", function (ev) {
+    var el = ev.target.closest && ev.target.closest(".quarto-listing-category .category");
+    if (!el) return;
+    var cat = decode(el.getAttribute("data-category"));
+    if (cat === "") { selected = []; return; }           // "All": Standardverhalten
+    if (!box.checked) return;                            // Einzelauswahl wie bisher
+    ev.stopImmediatePropagation();
+    var i = selected.indexOf(cat);
+    if (i >= 0) selected.splice(i, 1); else selected.push(cat);
+    apply();
+  }, true);
+});
+</script>
+<style>
+.tag-und-switch { display: block; margin: .5rem 0; font-size: .9rem; cursor: pointer; }
+.tag-und-switch input { margin-right: .35rem; }
+</style>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -1488,42 +1540,43 @@ window.onload = function() {
   <script type="application/javascript">
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co">- lm</span></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co">- regression</span></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co">- string</span></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co">- association</span></span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co">- computer</span></span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co">- paper</span></span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> '2023-05-08'</span></span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="an">slug:</span><span class="co"> korr-als-regr</span></span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> korr-als-regr</span></span>
-<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. --&gt;</span></span>
-<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- quelle: _korr-als-regr.rmd | stand: 910a79dfdf373ae433194f50dae4ad40-125b796b2b1d --&gt;</span></span>
-<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
-<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache: false</span></span>
-<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>root <span class="ot">&lt;-</span> <span class="fu">Sys.getenv</span>(<span class="st">"QUARTO_PROJECT_DIR"</span>, <span class="at">unset =</span> <span class="fu">normalizePath</span>(<span class="st">"../.."</span>))</span>
-<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="fu">file.path</span>(root, <span class="st">"specifics"</span>, <span class="st">"quiz.R"</span>))</span>
-<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a><span class="co">#| results: asis</span></span>
-<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache.extra: "910a79dfdf373ae433194f50dae4ad40-125b796b2b1d"</span></span>
-<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a><span class="fu">quiz</span>(<span class="st">"_korr-als-regr.rmd"</span>, <span class="at">seed =</span> <span class="dv">8984</span>)</span>
-<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co">- lm</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co">- regression</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co">- string</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="co">- association</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co">- computer</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="co">- paper</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co">- dyn</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> '2023-05-08'</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="an">slug:</span><span class="co"> korr-als-regr</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> korr-als-regr</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. --&gt;</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- quelle: _korr-als-regr.rmd | stand: 77b4a7ab7bb99c2f92a432c082cd6c60-125b796b2b1d --&gt;</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache: false</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>root <span class="ot">&lt;-</span> <span class="fu">Sys.getenv</span>(<span class="st">"QUARTO_PROJECT_DIR"</span>, <span class="at">unset =</span> <span class="fu">normalizePath</span>(<span class="st">"../.."</span>))</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="fu">file.path</span>(root, <span class="st">"specifics"</span>, <span class="st">"quiz.R"</span>))</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a><span class="co">#| results: asis</span></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache.extra: "77b4a7ab7bb99c2f92a432c082cd6c60-125b796b2b1d"</span></span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a><span class="fu">quiz</span>(<span class="st">"_korr-als-regr.rmd"</span>, <span class="at">seed =</span> <span class="dv">8984</span>)</span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>Powered by <a href="https://quarto.org">Quarto</a> · Stand: 04.12.2026</p>
+<p>Powered by <a href="https://quarto.org">Quarto</a> · Stand: 06.12.2026</p>
 </div>   
     <div class="nav-footer-center">
 <p><a href="imprint.qmd">Impressum</a></p>

@@ -233,8 +233,8 @@ window.Quarto = {
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _bed-post-wskt1.rmd | stand: 24e8089bbe256234ebf599d7cb32c94e-125b796b2b1d -->
-<div class="cell" data-cache.extra="24e8089bbe256234ebf599d7cb32c94e-125b796b2b1d">
+<!-- quelle: _bed-post-wskt1.rmd | stand: c31517c1f03f4c7af956fc70a0f6d2bb-125b796b2b1d -->
+<div class="cell" data-cache.extra="c31517c1f03f4c7af956fc70a0f6d2bb-125b796b2b1d">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>Beziehen Sie sich auf das Regressionsmodell, für das die Ausgabe mit <code>stan_glm()</code> hier dargestellt ist:</p>
@@ -280,11 +280,12 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+<p>Die Daten finden sich hier: <code>"https://raw.githubusercontent.com/sebastiansauer/Lehre/main/data/Howell1a.csv"</code>.</p>
 <p>Betrachten Sie folgende Beziehung (Gleichung bzw. Ungleichung):</p>
 <p><span class="math display">\[p(\text{h}_i = 155|\text{wc}_i=10, \alpha, \beta, \sigma) \quad \Box \quad p(\text{h}_i = 160|\text{wc}_i=10, \alpha, \beta, \sigma)\]</span></p>
 <p>Dabei bezeichnet <span class="math inline">\(p(\cdot)\)</span> die Wahrscheinlichkeits<em>dichte</em> (bei einer stetigen Größe wie der Körpergröße hat ein einzelner Wert die Wahrscheinlichkeit null). Die in der obigen Beziehung angegebenen Parameter beziehen sich auf das oben dargestellt Modell. <code>wc</code> steht für “weight centered”, also für zentrierte Gewichtswerte. <code>h</code> steht für die zu modellierenden Körpergrößen.</p>
 <p>Ergänzen Sie das korrekte Zeichen in das Rechteck <span class="math inline">\(\Box\)</span>!</p>
-<div class="webex-radiogroup" id="webex-c9bcf4dc6c274285c6a2e7de2a47d376" data-answer="OAlOU0oFSFMaU28="><label><input type="radio" autocomplete="off" name="c9bcf4dc6c274285c6a2e7de2a47d376"><span>\(\lt\)</span></label><label><input type="radio" autocomplete="off" name="c9bcf4dc6c274285c6a2e7de2a47d376"><span>\(\le\)</span></label><label><input type="radio" autocomplete="off" name="c9bcf4dc6c274285c6a2e7de2a47d376"><span>\(\gt\)</span></label><label><input type="radio" autocomplete="off" name="c9bcf4dc6c274285c6a2e7de2a47d376"><span>\(\ge\)</span></label><label><input type="radio" autocomplete="off" name="c9bcf4dc6c274285c6a2e7de2a47d376"><span>\(=\)</span></label></div>
+<div class="webex-radiogroup" id="webex-8014895ae0b4b7db819d34f66677eca5" data-answer="YwAdBBQIGVFJAD8="><label><input type="radio" autocomplete="off" name="8014895ae0b4b7db819d34f66677eca5"><span>\(\lt\)</span></label><label><input type="radio" autocomplete="off" name="8014895ae0b4b7db819d34f66677eca5"><span>\(\le\)</span></label><label><input type="radio" autocomplete="off" name="8014895ae0b4b7db819d34f66677eca5"><span>\(\gt\)</span></label><label><input type="radio" autocomplete="off" name="8014895ae0b4b7db819d34f66677eca5"><span>\(\ge\)</span></label><label><input type="radio" autocomplete="off" name="8014895ae0b4b7db819d34f66677eca5"><span>\(=\)</span></label></div>
 </div>
 <div class="webex-solution">
 <p>Als Prädiktorwert (X-Variable) ist <span class="math inline">\(x=10\)</span> gegeben. Der Achsenabschnitt wird mit 146.11 angegeben, die Steigung mit 0.9. Je weiter ein <span class="math inline">\(y_i\)</span> vom vorhergesagten Wert, <span class="math inline">\(\hat{y}\)</span> entfernt ist, desto geringer ist seine Dichte, gegeben dem Prädiktorwert und dem Modell und den Daten.</p>
@@ -981,6 +982,65 @@ window.onload = function() {
 }
 
 </script>
+<script>
+/* Mehrfachauswahl (UND) fuer die Kategorien/Tags im Quarto-Listing der Startseite.
+   Aktiv nur, wenn die Checkbox "Tags kombinieren (UND)" gesetzt ist; sonst
+   verhaelt sich die Seite wie gewohnt (ein Tag pro Klick). */
+window.addEventListener("DOMContentLoaded", function () {
+  var catBox = document.querySelector(".quarto-listing-category");
+  if (!catBox || !document.querySelector("#listing-listing .list")) return;
+
+  var selected = [];                       // ausgewaehlte Tags (dekodiert)
+  var decode = function (b64) { return decodeURIComponent(atob(b64)); };
+  var list = function () {
+    return window["quarto-listings"] && window["quarto-listings"]["listing-listing"];
+  };
+
+  // Checkbox einfuegen
+  var label = document.createElement("label");
+  label.className = "tag-und-switch";
+  label.innerHTML = '<input type="checkbox" id="tag-und"> Tags kombinieren (UND)';
+  catBox.parentNode.insertBefore(label, catBox);
+  var box = label.querySelector("input");
+
+  function apply() {
+    var l = list();
+    if (!l) return;
+    catBox.querySelectorAll(".category").forEach(function (el) {
+      var cat = decode(el.getAttribute("data-category"));
+      el.classList.toggle("active", selected.length === 0 ? cat === "" : selected.indexOf(cat) >= 0);
+    });
+    if (selected.length === 0) { l.filter(); return; }
+    l.filter(function (item) {
+      var c = item.values().categories;
+      if (!c) return false;
+      var cats = decode(c).split(",");
+      return selected.every(function (t) { return cats.indexOf(t) >= 0; });
+    });
+  }
+
+  box.addEventListener("change", function () {
+    if (!box.checked) { selected = []; apply(); }
+  });
+
+  // Capture-Phase: laeuft vor dem Quarto-Handler
+  document.addEventListener("click", function (ev) {
+    var el = ev.target.closest && ev.target.closest(".quarto-listing-category .category");
+    if (!el) return;
+    var cat = decode(el.getAttribute("data-category"));
+    if (cat === "") { selected = []; return; }           // "All": Standardverhalten
+    if (!box.checked) return;                            // Einzelauswahl wie bisher
+    ev.stopImmediatePropagation();
+    var i = selected.indexOf(cat);
+    if (i >= 0) selected.splice(i, 1); else selected.push(cat);
+    apply();
+  }, true);
+});
+</script>
+<style>
+.tag-und-switch { display: block; margin: .5rem 0; font-size: .9rem; cursor: pointer; }
+.tag-und-switch input { margin-right: .35rem; }
+</style>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -1521,7 +1581,7 @@ window.onload = function() {
 <span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
 <span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. --&gt;</span></span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- quelle: _bed-post-wskt1.rmd | stand: 24e8089bbe256234ebf599d7cb32c94e-125b796b2b1d --&gt;</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- quelle: _bed-post-wskt1.rmd | stand: c31517c1f03f4c7af956fc70a0f6d2bb-125b796b2b1d --&gt;</span></span>
 <span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
 <span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
@@ -1533,7 +1593,7 @@ window.onload = function() {
 <span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
 <span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
 <span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a><span class="co">#| results: asis</span></span>
-<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache.extra: "24e8089bbe256234ebf599d7cb32c94e-125b796b2b1d"</span></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache.extra: "c31517c1f03f4c7af956fc70a0f6d2bb-125b796b2b1d"</span></span>
 <span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a><span class="fu">quiz</span>(<span class="st">"_bed-post-wskt1.rmd"</span>, <span class="at">seed =</span> <span class="dv">10077</span>)</span>
 <span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
@@ -1542,7 +1602,7 @@ window.onload = function() {
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>Powered by <a href="https://quarto.org">Quarto</a> · Stand: 04.12.2026</p>
+<p>Powered by <a href="https://quarto.org">Quarto</a> · Stand: 06.12.2026</p>
 </div>   
     <div class="nav-footer-center">
 <p><a href="imprint.qmd">Impressum</a></p>

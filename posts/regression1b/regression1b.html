@@ -179,6 +179,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div class="quarto-category">lm</div>
     <div class="quarto-category">schoice</div>
     <div class="quarto-category">paper</div>
+    <div class="quarto-category">dyn</div>
   </div>
   </div>
 
@@ -203,8 +204,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _regression1b.rmd | stand: e5f6c4527fc6f19aa57f259f7df9a783-125b796b2b1d -->
-<div class="cell" data-cache.extra="e5f6c4527fc6f19aa57f259f7df9a783-125b796b2b1d">
+<!-- quelle: _regression1b.rmd | stand: d0ab4eda46daacb0c98608c29cf9bc87-125b796b2b1d -->
+<div class="cell" data-cache.extra="d0ab4eda46daacb0c98608c29cf9bc87-125b796b2b1d">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>Die folgende Frage bezieht sich auf dieses Ergebnis einer Regressionsanalyse:</p>
@@ -230,7 +231,7 @@ F-statistic: 5.626 on 1 and 86 DF,  p-value: 0.01992</code></pre>
 <pre><code>## (Intercept)           x 
 ## -0.01976279  0.12901791</code></pre>
 <p>Welche der folgenden Aussagen ist korrekt?</p>
-<div class="webex-radiogroup" id="webex-63ba6b6620dd2679aac9f413ed51d8e1" data-answer="bQJOURpSGgYeADk="><label><input type="radio" autocomplete="off" name="63ba6b6620dd2679aac9f413ed51d8e1"><span>Der Mittelwert der abhängigen Variaben <code>y</code> steigt mit zunehmenden <code>x</code>.</span></label><label><input type="radio" autocomplete="off" name="63ba6b6620dd2679aac9f413ed51d8e1"><span>Wenn <code>x</code> um 1 Einheit steigt, dann kann eine Veränderung um etwa -0.02 Einheiten in <code>y</code> erwartet werden.</span></label><label><input type="radio" autocomplete="off" name="63ba6b6620dd2679aac9f413ed51d8e1"><span>Wenn <code>x=0</code>, dann ist ein Mittelwert von <code>y</code> in Höhe von etwa 0.11 zu erwarten.</span></label><label><input type="radio" autocomplete="off" name="63ba6b6620dd2679aac9f413ed51d8e1"><span>Wenn <code>x=2</code>, dann ist ein Mittelwert von <code>y</code> in Höhe von ca. 0.11 zu erwarten.</span></label><label><input type="radio" autocomplete="off" name="63ba6b6620dd2679aac9f413ed51d8e1"><span>Das (nicht-adjustierte) \(R^2\) liegt im Modell bei 0.13.</span></label></div>
+<div class="webex-radiogroup" id="webex-ac9dd90889abac2aabf864b6d7780920" data-answer="OlIVVEgJHAgUCTw="><label><input type="radio" autocomplete="off" name="ac9dd90889abac2aabf864b6d7780920"><span>Der Mittelwert der abhängigen Variaben <code>y</code> steigt mit zunehmenden <code>x</code>.</span></label><label><input type="radio" autocomplete="off" name="ac9dd90889abac2aabf864b6d7780920"><span>Wenn <code>x</code> um 1 Einheit steigt, dann kann eine Veränderung um etwa -0.02 Einheiten in <code>y</code> erwartet werden.</span></label><label><input type="radio" autocomplete="off" name="ac9dd90889abac2aabf864b6d7780920"><span>Wenn <code>x=0</code>, dann ist ein Mittelwert von <code>y</code> in Höhe von etwa 0.11 zu erwarten.</span></label><label><input type="radio" autocomplete="off" name="ac9dd90889abac2aabf864b6d7780920"><span>Wenn <code>x=2</code>, dann ist ein Mittelwert von <code>y</code> in Höhe von ca. 0.11 zu erwarten.</span></label><label><input type="radio" autocomplete="off" name="ac9dd90889abac2aabf864b6d7780920"><span>Das (nicht-adjustierte) \(R^2\) liegt im Modell bei 0.13.</span></label></div>
 </div>
 <div class="webex-solution">
 <p>Aufgabenname: <code>regression1b</code></p>
@@ -851,6 +852,65 @@ window.onload = function() {
 }
 
 </script>
+<script>
+/* Mehrfachauswahl (UND) fuer die Kategorien/Tags im Quarto-Listing der Startseite.
+   Aktiv nur, wenn die Checkbox "Tags kombinieren (UND)" gesetzt ist; sonst
+   verhaelt sich die Seite wie gewohnt (ein Tag pro Klick). */
+window.addEventListener("DOMContentLoaded", function () {
+  var catBox = document.querySelector(".quarto-listing-category");
+  if (!catBox || !document.querySelector("#listing-listing .list")) return;
+
+  var selected = [];                       // ausgewaehlte Tags (dekodiert)
+  var decode = function (b64) { return decodeURIComponent(atob(b64)); };
+  var list = function () {
+    return window["quarto-listings"] && window["quarto-listings"]["listing-listing"];
+  };
+
+  // Checkbox einfuegen
+  var label = document.createElement("label");
+  label.className = "tag-und-switch";
+  label.innerHTML = '<input type="checkbox" id="tag-und"> Tags kombinieren (UND)';
+  catBox.parentNode.insertBefore(label, catBox);
+  var box = label.querySelector("input");
+
+  function apply() {
+    var l = list();
+    if (!l) return;
+    catBox.querySelectorAll(".category").forEach(function (el) {
+      var cat = decode(el.getAttribute("data-category"));
+      el.classList.toggle("active", selected.length === 0 ? cat === "" : selected.indexOf(cat) >= 0);
+    });
+    if (selected.length === 0) { l.filter(); return; }
+    l.filter(function (item) {
+      var c = item.values().categories;
+      if (!c) return false;
+      var cats = decode(c).split(",");
+      return selected.every(function (t) { return cats.indexOf(t) >= 0; });
+    });
+  }
+
+  box.addEventListener("change", function () {
+    if (!box.checked) { selected = []; apply(); }
+  });
+
+  // Capture-Phase: laeuft vor dem Quarto-Handler
+  document.addEventListener("click", function (ev) {
+    var el = ev.target.closest && ev.target.closest(".quarto-listing-category .category");
+    if (!el) return;
+    var cat = decode(el.getAttribute("data-category"));
+    if (cat === "") { selected = []; return; }           // "All": Standardverhalten
+    if (!box.checked) return;                            // Einzelauswahl wie bisher
+    ev.stopImmediatePropagation();
+    var i = selected.indexOf(cat);
+    if (i >= 0) selected.splice(i, 1); else selected.push(cat);
+    apply();
+  }, true);
+});
+</script>
+<style>
+.tag-und-switch { display: block; margin: .5rem 0; font-size: .9rem; cursor: pointer; }
+.tag-und-switch input { margin-right: .35rem; }
+</style>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -1385,34 +1445,35 @@ window.onload = function() {
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co">- lm</span></span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co">- schoice</span></span>
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co">- paper</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> '2023-05-08'</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="an">slug:</span><span class="co"> regression1b</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> regression1b</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. --&gt;</span></span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- quelle: _regression1b.rmd | stand: e5f6c4527fc6f19aa57f259f7df9a783-125b796b2b1d --&gt;</span></span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
-<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache: false</span></span>
-<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>root <span class="ot">&lt;-</span> <span class="fu">Sys.getenv</span>(<span class="st">"QUARTO_PROJECT_DIR"</span>, <span class="at">unset =</span> <span class="fu">normalizePath</span>(<span class="st">"../.."</span>))</span>
-<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="fu">file.path</span>(root, <span class="st">"specifics"</span>, <span class="st">"quiz.R"</span>))</span>
-<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="co">#| results: asis</span></span>
-<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache.extra: "e5f6c4527fc6f19aa57f259f7df9a783-125b796b2b1d"</span></span>
-<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a><span class="fu">quiz</span>(<span class="st">"_regression1b.rmd"</span>, <span class="at">seed =</span> <span class="dv">7735</span>)</span>
-<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co">- dyn</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> '2023-05-08'</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="an">slug:</span><span class="co"> regression1b</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> regression1b</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. --&gt;</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- quelle: _regression1b.rmd | stand: d0ab4eda46daacb0c98608c29cf9bc87-125b796b2b1d --&gt;</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache: false</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>root <span class="ot">&lt;-</span> <span class="fu">Sys.getenv</span>(<span class="st">"QUARTO_PROJECT_DIR"</span>, <span class="at">unset =</span> <span class="fu">normalizePath</span>(<span class="st">"../.."</span>))</span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="fu">file.path</span>(root, <span class="st">"specifics"</span>, <span class="st">"quiz.R"</span>))</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a><span class="co">#| results: asis</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache.extra: "d0ab4eda46daacb0c98608c29cf9bc87-125b796b2b1d"</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a><span class="fu">quiz</span>(<span class="st">"_regression1b.rmd"</span>, <span class="at">seed =</span> <span class="dv">7735</span>)</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>Powered by <a href="https://quarto.org">Quarto</a> · Stand: 04.12.2026</p>
+<p>Powered by <a href="https://quarto.org">Quarto</a> · Stand: 06.12.2026</p>
 </div>   
     <div class="nav-footer-center">
 <p><a href="imprint.qmd">Impressum</a></p>

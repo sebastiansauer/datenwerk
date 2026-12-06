@@ -208,6 +208,7 @@ window.Quarto = {
     <div class="quarto-category">regression</div>
     <div class="quarto-category">schoice</div>
     <div class="quarto-category">paper</div>
+    <div class="quarto-category">dyn</div>
   </div>
   </div>
 
@@ -232,8 +233,8 @@ window.Quarto = {
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _anscombe-panel-schoice.rmd | stand: 606ea9bb414dc39564de3ee5dfaf9834-125b796b2b1d -->
-<div class="cell" data-cache.extra="606ea9bb414dc39564de3ee5dfaf9834-125b796b2b1d">
+<!-- quelle: _anscombe-panel-schoice.rmd | stand: 1f911bd53475921f5fafc2b8391ee477-125b796b2b1d -->
+<div class="cell" data-cache.extra="1f911bd53475921f5fafc2b8391ee477-125b796b2b1d">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>Die Abbildung zeigt die vier Datensätze aus <em>Anscombes Quartett</em> (<code>datasets::anscombe</code>) in zufälliger Reihenfolge, jeweils mit der Regressionsgeraden nach der Methode der kleinsten Quadrate. In allen vier Panels ergibt sich etwa dieselbe Gerade <span class="math inline">\(\hat{y} = 3 + 0.5 \cdot x\)</span> und dieselbe Korrelation <span class="math inline">\(r \approx 0.82\)</span>.</p>
@@ -244,7 +245,7 @@ plot of chunk anscombe-panels
 </p>
 </div>
 <p>In welchem Panel ist der Zusammenhang zwischen <span class="math inline">\(x\)</span> und <span class="math inline">\(y\)</span> <strong>gekrümmt</strong> (nichtlinear), sodass eine Gerade das Muster grundsätzlich nicht trifft?</p>
-<div class="webex-radiogroup" id="webex-a2df1abfbcf309cc39b777e8e2b87d84" data-answer="OgJIVx1RTlZOUzs="><label><input type="radio" autocomplete="off" name="a2df1abfbcf309cc39b777e8e2b87d84"><span>Panel A</span></label><label><input type="radio" autocomplete="off" name="a2df1abfbcf309cc39b777e8e2b87d84"><span>Panel B</span></label><label><input type="radio" autocomplete="off" name="a2df1abfbcf309cc39b777e8e2b87d84"><span>Panel C</span></label><label><input type="radio" autocomplete="off" name="a2df1abfbcf309cc39b777e8e2b87d84"><span>Panel D</span></label><label><input type="radio" autocomplete="off" name="a2df1abfbcf309cc39b777e8e2b87d84"><span>In keinem Panel – alle vier haben dieselbe Korrelation von etwa 0.82, also ist der Zusammenhang überall linear.</span></label></div>
+<div class="webex-radiogroup" id="webex-5ab1f2e7fa0dc6817db849d7f4b05a58" data-answer="blFOAEoCSQdKUW0="><label><input type="radio" autocomplete="off" name="5ab1f2e7fa0dc6817db849d7f4b05a58"><span>Panel A</span></label><label><input type="radio" autocomplete="off" name="5ab1f2e7fa0dc6817db849d7f4b05a58"><span>Panel B</span></label><label><input type="radio" autocomplete="off" name="5ab1f2e7fa0dc6817db849d7f4b05a58"><span>Panel C</span></label><label><input type="radio" autocomplete="off" name="5ab1f2e7fa0dc6817db849d7f4b05a58"><span>Panel D</span></label><label><input type="radio" autocomplete="off" name="5ab1f2e7fa0dc6817db849d7f4b05a58"><span>In keinem Panel – alle vier haben dieselbe Korrelation von etwa 0.82, also ist der Zusammenhang überall linear.</span></label></div>
 </div>
 <div class="webex-solution">
 <p>Gesucht ist Panel <strong>B</strong>: Es enthält Datensatz II des Quartetts mit einem gekrümmten Verlauf.</p>
@@ -867,6 +868,65 @@ window.onload = function() {
 }
 
 </script>
+<script>
+/* Mehrfachauswahl (UND) fuer die Kategorien/Tags im Quarto-Listing der Startseite.
+   Aktiv nur, wenn die Checkbox "Tags kombinieren (UND)" gesetzt ist; sonst
+   verhaelt sich die Seite wie gewohnt (ein Tag pro Klick). */
+window.addEventListener("DOMContentLoaded", function () {
+  var catBox = document.querySelector(".quarto-listing-category");
+  if (!catBox || !document.querySelector("#listing-listing .list")) return;
+
+  var selected = [];                       // ausgewaehlte Tags (dekodiert)
+  var decode = function (b64) { return decodeURIComponent(atob(b64)); };
+  var list = function () {
+    return window["quarto-listings"] && window["quarto-listings"]["listing-listing"];
+  };
+
+  // Checkbox einfuegen
+  var label = document.createElement("label");
+  label.className = "tag-und-switch";
+  label.innerHTML = '<input type="checkbox" id="tag-und"> Tags kombinieren (UND)';
+  catBox.parentNode.insertBefore(label, catBox);
+  var box = label.querySelector("input");
+
+  function apply() {
+    var l = list();
+    if (!l) return;
+    catBox.querySelectorAll(".category").forEach(function (el) {
+      var cat = decode(el.getAttribute("data-category"));
+      el.classList.toggle("active", selected.length === 0 ? cat === "" : selected.indexOf(cat) >= 0);
+    });
+    if (selected.length === 0) { l.filter(); return; }
+    l.filter(function (item) {
+      var c = item.values().categories;
+      if (!c) return false;
+      var cats = decode(c).split(",");
+      return selected.every(function (t) { return cats.indexOf(t) >= 0; });
+    });
+  }
+
+  box.addEventListener("change", function () {
+    if (!box.checked) { selected = []; apply(); }
+  });
+
+  // Capture-Phase: laeuft vor dem Quarto-Handler
+  document.addEventListener("click", function (ev) {
+    var el = ev.target.closest && ev.target.closest(".quarto-listing-category .category");
+    if (!el) return;
+    var cat = decode(el.getAttribute("data-category"));
+    if (cat === "") { selected = []; return; }           // "All": Standardverhalten
+    if (!box.checked) return;                            // Einzelauswahl wie bisher
+    ev.stopImmediatePropagation();
+    var i = selected.indexOf(cat);
+    if (i >= 0) selected.splice(i, 1); else selected.push(cat);
+    apply();
+  }, true);
+});
+</script>
+<style>
+.tag-und-switch { display: block; margin: .5rem 0; font-size: .9rem; cursor: pointer; }
+.tag-und-switch input { margin-right: .35rem; }
+</style>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -1401,34 +1461,35 @@ window.onload = function() {
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">- regression</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">- schoice</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">- paper</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> '2026-11-27'</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="an">slug:</span><span class="co"> anscombe-panel-schoice</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> anscombe-panel-schoice</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. --&gt;</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- quelle: _anscombe-panel-schoice.rmd | stand: 606ea9bb414dc39564de3ee5dfaf9834-125b796b2b1d --&gt;</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache: false</span></span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>root <span class="ot">&lt;-</span> <span class="fu">Sys.getenv</span>(<span class="st">"QUARTO_PROJECT_DIR"</span>, <span class="at">unset =</span> <span class="fu">normalizePath</span>(<span class="st">"../.."</span>))</span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="fu">file.path</span>(root, <span class="st">"specifics"</span>, <span class="st">"quiz.R"</span>))</span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="co">#| results: asis</span></span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache.extra: "606ea9bb414dc39564de3ee5dfaf9834-125b796b2b1d"</span></span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="fu">quiz</span>(<span class="st">"_anscombe-panel-schoice.rmd"</span>, <span class="at">seed =</span> <span class="dv">25078</span>)</span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co">- dyn</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> '2026-11-27'</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="an">slug:</span><span class="co"> anscombe-panel-schoice</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> anscombe-panel-schoice</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. --&gt;</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- quelle: _anscombe-panel-schoice.rmd | stand: 1f911bd53475921f5fafc2b8391ee477-125b796b2b1d --&gt;</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache: false</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>root <span class="ot">&lt;-</span> <span class="fu">Sys.getenv</span>(<span class="st">"QUARTO_PROJECT_DIR"</span>, <span class="at">unset =</span> <span class="fu">normalizePath</span>(<span class="st">"../.."</span>))</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="fu">file.path</span>(root, <span class="st">"specifics"</span>, <span class="st">"quiz.R"</span>))</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="co">#| results: asis</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache.extra: "1f911bd53475921f5fafc2b8391ee477-125b796b2b1d"</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="fu">quiz</span>(<span class="st">"_anscombe-panel-schoice.rmd"</span>, <span class="at">seed =</span> <span class="dv">25078</span>)</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>Powered by <a href="https://quarto.org">Quarto</a> · Stand: 04.12.2026</p>
+<p>Powered by <a href="https://quarto.org">Quarto</a> · Stand: 06.12.2026</p>
 </div>   
     <div class="nav-footer-center">
 <p><a href="imprint.qmd">Impressum</a></p>
