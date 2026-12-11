@@ -111,6 +111,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../../styles.css">
 <link rel="stylesheet" href="../../specifics/webex.css">
@@ -205,7 +234,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>Ein Glücksspielautomat hat eine unbekannte Gewinnwahrscheinlichkeit; man hat <em>keinen</em> Grund anzunehmen, dass Gewinn und Verlust gleich wahrscheinlich sind (der Automat könnte so programmiert sein, dass er seltener gewinnt als verliert). Welche Vorgehensweise zur Schätzung der Gewinnwahrscheinlichkeit ist hier angemessen?</p>
-<div class="webex-radiogroup" id="webex-d858dcbb12a4525d8ff5bcda4c85d609" data-answer="PwgZCUhTTlIdAjw="><label><input type="radio" autocomplete="off" name="d858dcbb12a4525d8ff5bcda4c85d609"><span>Die Kolmogorov-Axiome direkt anwenden, um die exakte Gewinnwahrscheinlichkeit ganz ohne Datenerhebung zu berechnen.</span></label><label><input type="radio" autocomplete="off" name="d858dcbb12a4525d8ff5bcda4c85d609"><span>Frequentistischer Ansatz: Das Spiel (gedanklich oder tatsächlich) sehr oft wiederholen bzw. Daten aus vielen Spielen sammeln und den relativen Anteil der Gewinne als Schätzwert für die Wahrscheinlichkeit verwenden.</span></label><label><input type="radio" autocomplete="off" name="d858dcbb12a4525d8ff5bcda4c85d609"><span>Indifferenzprinzip: Da man nichts Genaues über die Gewinnwahrscheinlichkeit weiß, geht man automatisch davon aus, dass Gewinn und Verlust gleich wahrscheinlich sind, also \(Pr(\text{Gewinn})=0{,}5\).</span></label><label><input type="radio" autocomplete="off" name="d858dcbb12a4525d8ff5bcda4c85d609"><span>Laplace-Formel: \(Pr(\text{Gewinn}) = \dfrac{\text{Anzahl Gewinn-Symbole}}{\text{Anzahl aller möglichen Symbolkombinationen}}\), unabhängig davon, wie oft tatsächlich gespielt wurde.</span></label><label><input type="radio" autocomplete="off" name="d858dcbb12a4525d8ff5bcda4c85d609"><span>Man kann grundsätzlich keine Wahrscheinlichkeit angeben, da der innere Mechanismus des Automaten unbekannt ist.</span></label></div>
+<p><span style="display:none"><span class="math inline">\(x\)</span></span></p>
+<div class="webex-radiogroup" id="webex-f79ece0761909f0bd3275b7af2c27368" data-answer="PQcVVE9VHAcaAWQ="><label><input type="radio" autocomplete="off" name="f79ece0761909f0bd3275b7af2c27368"><span>Die Kolmogorov-Axiome direkt anwenden, um die exakte Gewinnwahrscheinlichkeit ganz ohne Datenerhebung zu berechnen.</span></label><label><input type="radio" autocomplete="off" name="f79ece0761909f0bd3275b7af2c27368"><span>Frequentistischer Ansatz: Das Spiel (gedanklich oder tatsächlich) sehr oft wiederholen bzw. Daten aus vielen Spielen sammeln und den relativen Anteil der Gewinne als Schätzwert für die Wahrscheinlichkeit verwenden.</span></label><label><input type="radio" autocomplete="off" name="f79ece0761909f0bd3275b7af2c27368"><span>Indifferenzprinzip: Da man nichts Genaues über die Gewinnwahrscheinlichkeit weiß, geht man automatisch davon aus, dass Gewinn und Verlust gleich wahrscheinlich sind, also \(Pr(\text{Gewinn})=0{,}5\).</span></label><label><input type="radio" autocomplete="off" name="f79ece0761909f0bd3275b7af2c27368"><span>Laplace-Formel: \(Pr(\text{Gewinn}) = \dfrac{\text{Anzahl Gewinn-Symbole}}{\text{Anzahl aller möglichen Symbolkombinationen}}\), unabhängig davon, wie oft tatsächlich gespielt wurde.</span></label><label><input type="radio" autocomplete="off" name="f79ece0761909f0bd3275b7af2c27368"><span>Man kann grundsätzlich keine Wahrscheinlichkeit angeben, da der innere Mechanismus des Automaten unbekannt ist.</span></label></div>
 </div>
 <div class="webex-solution">
 <p>Das Indifferenzprinzip (bzw. die Laplace-Formel, die auf gleichwahrscheinlichen Elementarereignissen beruht) setzt voraus, dass <em>keine</em> Information vorliegt, die einzelne Ausgänge bevorzugt – genau diese Voraussetzung ist im Beispiel explizit <em>nicht</em> gegeben, da der Automat möglicherweise ungleich programmiert ist. In einer solchen Situation bleibt als praktikabler Weg die <em>frequentistische Definition</em> der Wahrscheinlichkeit: Man beobachtet (oder simuliert) den Zufallsvorgang häufig und verwendet den relativen Anteil der Treffer als Schätzwert für die (unbekannte) Wahrscheinlichkeit. Das ist hier die angemessene Vorgehensweise.</p>
@@ -1450,7 +1480,7 @@ window.addEventListener("DOMContentLoaded", function () {
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>Powered by <a href="https://quarto.org">Quarto</a> · Stand: 06.12.2026</p>
+<p>Powered by <a href="https://quarto.org">Quarto</a> · Stand: 11.12.2026</p>
 </div>   
     <div class="nav-footer-center">
 <p><a href="imprint.qmd">Impressum</a></p>
