@@ -187,15 +187,30 @@ quiz_leerzeilen <- function(z) {
 # Antwortoptionen stehen im rohen HTML-Block, deshalb $...$ dort selbst in
 # \\(...\\) umschreiben (das typesetzt MathJax von Quarto).
 quiz_mathe_in_html <- function(zeile) {
-  zeile <- gsub("\\$\\$([^$<>]+)\\$\\$", "\\\\[\\1\\\\]", zeile)
-  zeile <- gsub("\\$([^$<>]+)\\$", "\\\\(\\1\\\\)", zeile)
-  # Inline-Code: `...` -> <code>...</code> (Markdown wirkt im rohen HTML nicht)
-  gsub("`([^`<>]+)`", "<code>\\1</code>", zeile)
+  # Nur den Text der Antwortoptionen (<span>...</span>) umschreiben, damit
+  # "<" und ">" in Formeln (z.B. $\\beta_1 <= 0$) die Erkennung nicht stoeren.
+  m <- gregexpr("<span>.*?</span>", zeile, perl = TRUE)
+  regmatches(zeile, m) <- lapply(regmatches(zeile, m), function(sp) {
+    sp <- gsub("\\$\\$(.+?)\\$\\$", "\\\\[\\1\\\\]", sp, perl = TRUE)
+    sp <- gsub("\\$([^$]+?)\\$", "\\\\(\\1\\\\)", sp, perl = TRUE)
+    # Inline-Code: `...` -> <code>...</code> (Markdown wirkt im rohen HTML nicht)
+    gsub("`([^`]+?)`", "<code>\\1</code>", sp, perl = TRUE)
+  })
+  zeile
 }
+
+# Quarto bindet MathJax nur ein, wenn Pandoc irgendwo im Text Mathe findet.
+# Steht Mathe nur in den Antwortoptionen (rohes HTML), fehlt MathJax und die
+# Formeln bleiben als \\(...\\) sichtbar. Deshalb eine unsichtbare Formel dazusetzen.
+quiz_mathe_marker <- "<span style=\"display:none\">$x$</span>"
 
 quiz_rohhtml <- function(z) {
   k <- grep("^<div class='webex-(radiogroup|checkboxgroup)'", z)
-  for (i in rev(k)) z <- append(z, c("```{=html}", quiz_mathe_in_html(z[i]), "```"), after = i)[-i]
+  for (i in rev(k)) {
+    neu <- quiz_mathe_in_html(z[i])
+    zusatz <- if (grepl("\\\\[(\\[]", neu)) c(quiz_mathe_marker, "") else character()
+    z <- append(z, c(zusatz, "```{=html}", neu, "```"), after = i)[-i]
+  }
   z
 }
 
