@@ -201,85 +201,119 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _purrr-map03.rmd | stand: 27a67b7031644da01376c2fe12c9ced3-125b796b2b1d -->
-<div class="cell" data-cache.extra="27a67b7031644da01376c2fe12c9ced3-125b796b2b1d">
-<div class="aufgabe-klassisch">
+<!-- quelle: _purrr-map03.rmd | stand: 27a67b7031644da01376c2fe12c9ced3-bd75cad5163f -->
+<div class="cell" data-cache.extra="27a67b7031644da01376c2fe12c9ced3-bd75cad5163f">
+<div class="webex-question">
+<div class="webex-check webex-box">
 <p>Importieren Sie das Grundatzprogramm der Partei AfD (in der aktuellsten Version). Tokenisieren Sie nach Sätzen. Dann entfernen Sie alle Zahlen. Dann zählen Sie die Anzahl der Wörter pro Satz und berichten gängige deskriptive Statistiken dazu.</p>
 <p><br> <br> <br> <br> <br> <br> <br> <br> <br> <br></p>
+<p><input class="webex-solveme ignorecase nospaces" id="webex-a575693c2062a624863a9f9ec13e8490" size="20" data-answer="OhdZVBRk"></p>
 </div>
-<div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Lösung
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-1" class="callout-1-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<pre><code>## ── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
-## ✔ dplyr     1.2.1     ✔ readr     2.2.0
-## ✔ forcats   1.0.1     ✔ stringr   1.6.0
-## ✔ ggplot2   4.0.3     ✔ tibble    3.3.1
-## ✔ lubridate 1.9.5     ✔ tidyr     1.3.2
-## ✔ purrr     1.2.2     
-## ── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
-## ✖ dplyr::filter() masks stats::filter()
-## ✖ dplyr::lag()    masks stats::lag()
-## ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors</code></pre>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(here)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<pre><code>## here() starts at /tmp/RtmpIJwxZQ</code></pre>
+<div class="webex-solution">
+<pre><code>library(tidyverse)
+library(here)</code></pre>
 <p>Text aus PDF-Dateien kann man mit dem Paket <a href="https://docs.ropensci.org/pdftools/"><code>pdftools</code></a> einlesen:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(pdftools)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<pre><code>## Using poppler version 26.01.0</code></pre>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>d_path <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="fu">here</span>(), <span class="st">"/data/afd-grundsatzprogramm-2022.pdf"</span>)</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">text =</span> <span class="fu">pdf_text</span>(d_path))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<pre><code>## Error in `normalizePath()`:
-## ! path[1]="/tmp/RtmpIJwxZQ/data/afd-grundsatzprogramm-2022.pdf": Datei oder Verzeichnis nicht gefunden</code></pre>
+<pre><code>library(pdftools)
+
+d_path &lt;- paste0(here(), "/data/afd-grundsatzprogramm-2022.pdf")
+
+d &lt;- tibble(text = pdf_text(d_path))</code></pre>
 <p>Dann erstellen wir eine Tidy-Version und tokenisieren nach Sätzen:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidytext)</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>d2 <span class="ot">&lt;-</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  d <span class="sc">%&gt;%</span> </span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">unnest_sentences</span>(<span class="at">output =</span> word, <span class="at">input =</span> text)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<pre><code>## Error:
-## ! Objekt 'd' nicht gefunden</code></pre>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(d2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<pre><code>## Error:
-## ! Objekt 'd2' nicht gefunden</code></pre>
+<pre><code>library(tidytext)
+d2 &lt;-
+  d %&gt;% 
+  unnest_sentences(output = word, input = text)
+
+head(d2)</code></pre>
+<div class="kable-table">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 100%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">word</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">programm für deutschland.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">das grundsatzprogramm der alternative für deutschland.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2 programm für deutschland | inhalt präambel 06 4 | außen- und sicherheitspolitik 28 1 | demokratie und grundwerte 07 4.1 vereinte nationen reformieren 30 4.2 nato als verteidigungsbündnis 30 1.1 volksabstimmungen nach schweizer vorbild 09 4.3 osze und europäische sicherheitsstruktur 31 1.2 schlanker staat für freie bürger 09 4.4 bundeswehr stärken 31 1.3 die gewaltenteilung gewährleisten 10 4.4.1 keine europäische armee 31 1.4 trennung von amt und mandat 10 4.4.2 wehrpflicht wieder einsetzen 32 1.5 macht der parteien beschränken 11 4.5 entwicklungshilfe 32 1.5.1 parteienfinanzierung dem verfassungsrecht anpassen 11 1.5.2 freie listenwahl und freies mandat 12 5 | arbeitsmarkt und sozialpolitik 34 1.5.3 verkleinerung des bundestages 12 1.5.4 wider das berufspolitikertum: amtszeit begrenzen 13 5.1 arbeitsmarkt von unnötiger bürokratie befreien 36 1.5.5 direktwahl des bundespräsidenten durch das volk 13 5.2 bundesagentur für arbeit auflösen und kommunale 1.6 lobbyismus eindämmen 13 jobcenter aufwerten 36 1.6.1 private rentenvorsorge für parlamentarier 14 5.3 mindestlohn beibehalten 36 1.6.2 einführung eines straftatbestandes der 5.4 reform der sozialen sicherungssysteme 36 steuerverschwendung 14 5.4.1 finanzielle benachteiligung von familien beseitigen 37 5.4.2 “aktivierende grundsicherung” - arbeit, die sich lohnt 37 2 | europa und euro 15 5.4.3 kinder und erziehungsleistung bei der rente berücksichtigen 37 2.1 ein europa der vaterländer 17 5.4.4 pflege durch angehörige aufwerten 37 2.2 kompetenzen an die nationalstaaten zurückgeben 17 2.3 bündelung gemeinsamer europäischer interessen 18 6 | familien und kinder 39 2.4 volksabstimmung über den euro 18 2.5 keine deutsche haftung für ausländische banken 21 6.1 bekenntnis zur traditionellen familie als leitbild 41 6.2 mehr kinder statt masseneinwanderung 41 3 | innere sicherheit und justiz 23 6.3 mehr unterstützung für familien 42 6.4 wirtschaftliche zukunft trotz demografiekrise 42 3.1 polizei stärken und strafjustiz verbessern 25 6.5 diskriminierung der vollzeit-mütter stoppen 43 3.2 weisungsfreie staatsanwälte, unabhängige richter 6.6 alleinerziehende unterstützen.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">familien stärken 44 und parteiferne rechnungshöfe 25 6.7 willkommenskultur für neu- und ungeborene 44 3.3 angriffe auf amtspersonen härter bestrafen 26 3.4 opferschutz statt täterschutz 26 3.5 waffenrecht muss nicht verschärft werden 26 3.6 kein datenschutz für täter 27 3.7 organisierte kriminalität nachhaltig bekämpfen 27 3.8 zivil- und fachgerichte sind ein standortfaktor 27 3.9 deutsche grenzen schützen 27</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3 programm für deutschland | inhalt 7 | kultur, sprache und identität 45 9 | einwanderung, integration und asyl 57 7.1 deutsche kultur, sprache und identität erhalten 47 9.1 keine irreguläre einwanderung über das asylrecht 59 7.2 deutsche leitkultur statt multikulturalismus 47 9.1.1 asylzuwanderung - für einen paradigmenwechsel 59 7.3 die deutsche sprache als zentrum unserer identität 47 9.1.2 rückführung - schluss mit fehlanreizen und 7.4 kultur und kunst von einflussnahme der parteien befreien 48 falscher nachsicht 60 7.5 für eine zeitgemäße medienpolitik: rundfunkbeitrag abschaffen 48 9.2 einwanderung aus eu-staaten 61 7.6 der islam im spannungsverhältnis zu unserer werteordnung 48 9.3 gesteuerte einwanderung aus drittstaaten 62 7.6.1 der islam gehört nicht zu deutschland 49 9.4 integration - mehr als nur deutsch lernen 63 7.6.2 kritik am islam muss erlaubt sein 49 9.5 kosten der einwanderung - transparenz herstellen 63 7.6.3 auslandsfinanzierung von moscheen beenden 49 9.6 einwandererkriminalität - nichts verschleiern, 7.6.4 keine öffentlich-rechtliche körperschaft für nichts verschweigen 64 islamische organisationen 50 9.7 einbürgerung - abschluss gelungener integration 65 7.6.5 keine vollverschleierung im öffentlichen raum 50 10 | wirtschaft, digitale welt und verbraucherschutz 66 8 | schule, hochschule und forschung 51 10.1 freier wettbewerb sichert unseren wohlstand 67 8.1 forschung und lehre: in freiheit und als einheit 52 10.2 soziale marktwirtschaft statt planwirtschaft 67 8.1.1 autonomie durch grundfinanzierung stärken 52 10.3 internationale wirtschaftspolitik neu ausrichten 67 8.1.2 förderung der “gender-forschung” beenden 52 10.4 hohe standards für handelsabkommen 68 8.1.3 diplom, magister und staatsexamen wieder einführen 52 10.5 bürokratie abbauen 68 8.1.4 studienanforderungen erhöhen 53 10.6 den technologiestandort deutschland voranbringen 68 8.2 unser schulsystem: stark durch differenzierung 53 10.7 staatliche subventionen reduzieren und befristen 69 8.2.1 die einheitsschule führt zu qualitätsverlust 53 10.8 keine privatisierung gegen den willen der bürger 69 8.2.2 wissensvermittlung muss zentrales anliegen bleiben 53 10.9 der mittelstand als herz unserer wirtschaftskraft 69 8.2.3 leistungsbereitschaft und disziplin stärken 54 10.10 digitalisierung als chance und herausforderung 69 8.2.4 politisch-ideologische indoktrination darf es an 10.10.1 quelloffene software und sichere hardware 69 der schule nicht geben 54 10.10.2 sichere kommunikation als standortvorteil 8.2.5 duale berufliche bildung stärken und erhalten 54 und bürgerrecht 70 8.2.6 keine inklusion “um jeden preis”.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">förder- und 10.10.3 deutsche literatur im inland digitalisieren 70 sonderschulen erhalten 54 10.11 verbraucherschutz modernisieren und stärken 70 8.2.7 koranschulen schließen.</td>
+</tr>
+</tbody>
+</table>
+</div>
 <p>Dann entfernen wir die Zahlen:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>d3 <span class="ot">&lt;-</span> </span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  d2 <span class="sc">%&gt;%</span> </span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">word =</span> <span class="fu">str_remove_all</span>(word, <span class="at">pattern =</span> <span class="st">"[:digit:]+"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<pre><code>## Error:
-## ! Objekt 'd2' nicht gefunden</code></pre>
+<pre><code>d3 &lt;- 
+  d2 %&gt;% 
+  mutate(word = str_remove_all(word, pattern = "[:digit:]+"))</code></pre>
 <p>Prüfen wir, ob es geklappt hat:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>d2<span class="sc">$</span>word[<span class="dv">10</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<pre><code>## Error:
-## ! Objekt 'd2' nicht gefunden</code></pre>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>d3<span class="sc">$</span>word[<span class="dv">10</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<pre><code>## Error:
-## ! Objekt 'd3' nicht gefunden</code></pre>
+<pre><code>d2$word[10]</code></pre>
+<pre><code>## [1] "weniger subventionen    88       13.7 fischerei, forst und jagd: im einklang mit der natur     88       13.8 flächenkonkurrenz:            nicht zu lasten der land- und forstwirtschaft            88"</code></pre>
+<pre><code>d3$word[10]</code></pre>
+<pre><code>## [1] "weniger subventionen           . fischerei, forst und jagd: im einklang mit der natur            . flächenkonkurrenz:            nicht zu lasten der land- und forstwirtschaft            "</code></pre>
 <p>Ok.</p>
 <p>Dann zählen wir die Wörter pro Satz:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>d4 <span class="ot">&lt;-</span> </span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  d3 <span class="sc">%&gt;%</span> </span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">reframe</span>(<span class="at">word_count_per_sentence =</span> <span class="fu">str_count</span>(word, <span class="st">"</span><span class="sc">\\</span><span class="st">w+"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<pre><code>## Error:
-## ! Objekt 'd3' nicht gefunden</code></pre>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(d4)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<pre><code>## Error:
-## ! Objekt 'd4' nicht gefunden</code></pre>
+<pre><code>d4 &lt;- 
+  d3 %&gt;% 
+  reframe(word_count_per_sentence = str_count(word, "\\w+"))
+
+head(d4)</code></pre>
+<div class="kable-table">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: right;">word_count_per_sentence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">196</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">40</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">254</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">15</td>
+</tr>
+</tbody>
+</table>
+</div>
 <p>Visualisierung:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>d4 <span class="sc">%&gt;%</span> </span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> word_count_per_sentence)) <span class="sc">+</span></span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<pre><code>## Error:
-## ! Objekt 'd4' nicht gefunden</code></pre>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(easystats)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<pre><code>d4 %&gt;% 
+  ggplot(aes(x = word_count_per_sentence)) +
+  geom_histogram()</code></pre>
+<pre><code>## `stat_bin()` using `bins = 30`. Pick better value `binwidth`.</code></pre>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZAAAAGQCAIAAAAP3aGbAAAACXBIWXMAAA9hAAAPYQGoP6dpAAAgAElEQVR4nO3daXxTVd4H8HOX3Gxtk7ZpaWlLN8q+2EWQTRZZioAKIsI4srgA88xDfXQcR8eN0ZkRnGErM46KjIIw4wKCUBVBWQQc9n0vUJYWWii0aZqtSe55XoQiDkmbtll6yu/7gk84zT33f0/SX+899+aGo5QSAAAW8KEuAADAVwgsAGAGAgsAmIHAAgBmILAAgBkILABgBgILAJghhroAnxiNRofD0dClRFHU6/WNWzYkJEkSBMFqtYa6EJ/wPB8VFWUymex2e6hr8Ykoikql0mw2h7oQXxkMBrPZzND7QavVmkwmv/RmMBg8r8UvvQMABAECCwCYgcACAGYgsACAGQgsAGAGAgsAmIHAAgBmILAAgBkILABgBgILAJiBwAIAZiCwAIAZCCwAYAYCCwCYwcbtZfwrLy+vjp/m5+cHrRIAaBDsYQEAMxBYAMAMBBYAMAOBBQDMQGABADMQWADADAQWADAjINdh0ev7//XOR98dL3OqE7s/8NS0UR3COUKcpT8ueXf51lPV6rTej/5qyoAEiXhpBADwJAB7WNS886OFu1pNfHvx8kUzB9u+mPfJMQchcum6hf84ljZt3j8XPtP13IcLCoplL40AAJ4FILDk8ivWdkOHZ8aoBFVC756pxpISC6Xlu7efbz9qdNdIVUSHBx7oXvbjjkuyx0b/FwQALUQADgmF5AdefpEQR1VJ0bnCzd+XdOjfNZxznbtYpm+TqOEIIUSZ2MZQVnzZ5ZI8NJJEd4heuHChtLTU3WVSUpJGo2lwIYJACBHFhm2jQqFo6Ir8RRRFnudDWECD8DxPCBFFUZbZ+CsjCAJDw+smCAIrBfM8H4ThDdhnCWnlwYKP1x4oqkwanRbOEWqz2VWxKo4QQginVqscNptMZQ+NtR2sXr166dKl7scLFy7s1atX4wrRarUNer5Op2vcivxFpVKFtoAGUavVarU61FU0gFKpDHUJDaBSqdh6PwT61ydggcXF9Js2sx81bp/zbP7KTvmPKZVKu8VGCSGEUJvVLkpKnpM8NNZ2MH78+CFDhrgfR0VFVVZWNrQEQRDCw8Orq6udTqfvSzViRf6iUCh4nrfb7aEqoEF4no+IiLBYLDU1NaGuxSeCIEiSZLVaQ12Ir/R6vdVqZej9oFKpLBaLX3rT6/Ue2/0fWNS88/0/Hsl+/YkcFUe48JSUqMoLFbKQmtSq4tglG22r5YjjUnF5XFK8ICg9NNb2ExsbGxsb635sNBodDkfj6nG5XA0KrAY92b/cB1khLKBB3NU2dHhDS5ZlhqolTBXM8zylNNDV+n/SnVPFRdm3rCooNLlozdX9X28ra9c5XeQMPXonH1+37pyd1lzc8M2hmF73JPAeG/1eEAC0FAGZdH/w/yaXv/vX6Z9XcbqE7kOfnzHEwBESN3zG06XvzP31GosyMWfiMw8k8cRLIwCARxylNNQ11K9xh4SiKOr1+tuXbbY38JMkSRAEViZZeJ6PiooymUysTLKIoqhUKs1mc6gL8ZXBYDCbzQy9H7Rarclk8ktvBoPB81r80jsAQBAgsACAGQgsAGAGAgsAmIHAAgBmILAAgBkILABgBgILAJiBwAIAZiCwAIAZCCwAYAYCCwCYgcACAGYgsACAGQgsAGAGAgsAmIHAAgBmILAAgBkILABgBgILAJiBwAIAZiCwAIAZCCwAYAYCCwCYgcACAGYE4KvqGddsvxcaALCHBQDMQGABADMQWADADAQWADADgQUAzEBgAQAzEFgAwAwEFgAwA4EFAMxAYAEAMxBYAMAMBBYAMAOBBQDMQGABADMQWADADAQWADADgQUAzEBgAQAz2LhFskKhEMUGl8rzPCFEqVQ2Yllv1Gq1v7q6nSAI7pqZwHEcIUSSJFZq5nleFMWAvoJ+p1AoQl2CrziOEwQh0MPLRmDJsuxyuRq6lCAIhBCXy+V0Ov1ViR+7CuEq/MKdU7Iss1Kw++8BK9W6MTS8HMcpFIpAV8tGYLlcLofD0dClKKWEEKfT2YhlvfFjV7dz77MEdBV+5A4s/w5vQFFKBUFgpVq3xr3zQ4LneVmWA10tGzvzAAAEgQUADEFgAQAzEFgAwAwEFgAwA4EFAMxAYAEAM9i4Dqv5yMvLq+On+fn5QasE4A6EPSwAYAYCCwCYgcACAGYgsACAGQgsAGAGAgsAmIHAAgBmILAAgBkILABgBgILAJiBwAIAZiCwAIAZCCwAYAYCCwCYgcACAGYgsACAGQgsAGAGAgsAmIHAAgBmILAAgBkILABgBgILAJiBwAIAZiCwAIAZCCwAYAYCCwCYgcACAGYgsACAGQgsAGAGAgsAmIHAAgBmILAAgBkILABgBgILAJiBwAIAZgQssFzVpWcLzxRX2ORbGmmNseRccYX91jbPjQAAtxED0amjeP3cN5YcUybGuUpL1X1//fJTPaI4atz/4RvzttgNEaarXK8Zf5jWI5IjHhsBADwKQGDR6l3/Wlbc59X3JnZQ0Yqtc37zwcreWU93OLv6g62xT81/4V69aVf+84tXHM18ugtf6KFR4f+SAKBFCMAhIa24VpPSr0+GiiOE13ftllRVdsXuLN5/oLr7wB6RHOEiMgdlyQf2nXO5PDX6vyAAaCECsIfFJz3wyhs3HtcUb9lW1CZzqpqWll3XxRjce09CdGxkxdlyWZY8NJIMgRBCyN69e48cOeLupm/fvnFxcQ0uhOcJIUqlUhQDcuR7O7Va3ZTFRVHkOGYOid2lSpLkHufmj+d5URSb+BoFmULBzAEHx3GCIAR6eAP3myxXndqw9L1/H2018fejEnhS4nQpJIX7t5GTJIXsdMpE8NR4w/bt25cuXep+3K5du/T09MbVoVKpmrYhDaDVapveiSRJTe8kaJRKpVKpDHUVDcBQBBBCJEli6/0Q6J2DwPTuurZn2Zx/bBfvffyNOX3baDhCnJowtaXaQgkhhMjmaotSqxU4yUNjbR/Tpk2bPHmy+7HT6bx27VpDqxBFUafTVVVVORwOP2yUDxpR5K0kSRIEwWq1+quegOJ5PjIysrq62m63h7oWn4iiqFQqzWZzqAvxVXR0tMViYej9oNFoqqur/dJbdHS0x/ZABJbr3Mq33jnV43dzH2kfVnuAIySlJVVtPlNB2xs4ajlz+mpSVhtBUHhorO3l1j/dRqOxEaFDKXX/634QBE1cEa3lr3oCKvjD20RsDa8bQwXffD8EdC0BCCzXiQ0brqUPT6k+uW8vIYQQLjItM03fc3jPTxct/jppdJuSr1YUdX9sRjTHEQ+N/i8IAFoI/wcWtduVrVtb9n75xd4bLYou47ulRYbnTH2tZs1X6z4/qk0b/+qDvXUcIcRjIwCAR/4PLE6TNfEPWZ5+oErqM256Hx8aAQA8YeOENAAAQWABAEMQWADADAQWADADgQUAzEBgAQAzEFgAwAwEFgAwA4EFAMxAYAEAMxBYAMAMBBYAMAOBBQDMQGABADMQWADADAQWADADgQUAzEBgAQAzEFgAwAwEFgAwo/7AchjLLlf81zdlUkt58ZVqV4BqAgDwqN7Ach6ff/+gP+37+beY1mx4NvOhd84isQAgmOr4mi/ruucHvbzJbr186rxrSs9N2p++MlA2l5yy3nVvGL5EEACCqY7AElP7/+LxxJpL6xYstec+9mCKcOvP9N1HTIjHBBgABFMdgaVoP2pGeyJf7swb7GP+b2Sy4P2pAABBUO83P/PxQ3796LqFz07cWWK+dc6KT370r38ZhxQDgOCp/6vqHfv//OBDs65ljRraLVb6adZKiNaKmMMCgGCqN7BcFzd9V9ht5p6tL3bE3hQAhFS98+bUWFGlSEnDsR8AhFy9gSV2HDEyedsH7x+xBqMcAADv6j0klKscbfp3/vh3vTqtGNy3U6sw4cbElZA48qWXRiTgygYACJp6A4taL5+6HNFj5FBCiOXaVUttO682O2lASwMA+Ll6A0tIHjf383HBKAUAoG71HxIWr/3jn9YW3/axQSFx1MuvjErEISEABE3912HJNZbq6pt3ZnBZr5zcsf2wKfWBl8bixCEABFX9V7q3eXjWxw/f2kKr980eMeSdUxZcOAoAQdWIQzouLGtG3mDTpg1HHPU/GQDAbxo1ByVfv3zFmZCSiGNCAAim+ifdy7YsWrSlTP6ppabiUMFHPyY8/VYbBBYABFP912FVF+3c+P2Zn92oQd3uyfdfebWnMoB1AQDcpv7rsNIn/3Pj5Bv/obLM8biSAQBCw6f0cVzaNO+JQR1i1QpBUhnaDXhi7uZLzkBXBgDwX+q/DotWb315yIh/2Ac88fzfXkvV2i7uWvXuzBG5VzbseKu3Bhc2AEDw1D+HZSxYsKjyoQ8PLB8b446n8VMe7/t45lPzC17qNU6HxAKAoKn/LOHls+edmf8zyPBTNHGG+4ZlO/LPXJKJLjgnCpVKpUqlauhSPM8TQjQajSzL9T7ZL8LDw5uyOM/zHMeJYv27vc0Bx3GEELVaLUlSqGvxCcdxgiDwTE3CKpVKht4PgiA08VegXvVf6R4dF8OdOnzURvqpa9vsxw6d4mIeig7aK19TU+NwNPgyVVEUdTqd1WptxLKNU11d3ZTFJUnied5ms/mrnoDieV6SJJvNZrfb6392MyCKoiRJFoul/qc2D0qlsqamxmpl41Z0PM9rNJom/grcpFR6vgih3sDiDCOnjHhl4i8flGb+ZkyPFK3lwp7Vc2b+3ThiyQhD0I4HKaWUNvhmNu5FGrds4zRxRTcL9lM5gRX84W0itobXDcP7X+rf2+Rjx773VcVz01/71fDZdkoIJ8Vm/WLO2vljY1natQaAFsCXw2MuInPqBzufnF9adK7MpoxJTm0dzsZRNQC0LL7tJdGqws1fH3amdeneOa7s+0/WnahgYy8VAFoUHwLLVbRsfLcuQ5/57KyLEOI4vfKF0VnZ45eexqWjABBc9QeW5bs/v7g+eebOg3PvVRDCRT2ytHDXH9O+e/Gt9cycbQGAlqHewHJd3H/I2POXT94VXntOkNN2mfTYPabDBy/cdt9kAIAAqjewOF20nly6UHzrAaCz+HwJ1UfhMncACKp6A4uPHTUp98qCiZPmrN1bVFZ+9cLhbxc+NXFu8aAJI1rhugYACCYfrsOKm7BozdVfPTlzdM7zLkII4bRp97+0YvEkfGMOAASXT9dh6Xs88++D0+YXHjpZYhENaV07tcGFWAAQfD4HD69q1b5Hq/aBrAUAoE44rAMAZiCwAIAZCCwAYAYCCwCYgbN9/pSXl1f3E/Lz84NTCUCLhD0sAGAGAgsAmIHAAgBmILAAgBktc9K93slvAGAR9rAAgBkILABgBgILAJiBwAIAZiCwAIAZCCwAYAYCCwCYgcACAGYgsACAGQgsAGAGAgsAmIHAAgBmILAAgBkILABgBgILAJiBwAIAZiCwAIAZCCwAYAYCCwCYgcACAGYgsACAGQgsAGBGQAPLZbM56K0NtMZYcq64wi7X2wgAcJsAfi+h88y/f7885rVXh+k5Qgihxv0fvjFvi90QYbrK9Zrxh2k9IjnPjQAAHgVkD4tWFv6w5qNZf/3ygutmm6tw9QdbY5+av3Bu/sIZ6fsWrzjq8NIIAOBZYAKrxmRyhGWkx/3Uu6t4/4Hq7gN7RHKEi8gclCUf2HfO5bExEAUBQIsQkENCPjZrxMNZ9q2nV31X2ySXl13XxRgUhBBChOjYyIqz5bIseWgkGQIhhJCNGzfu2LHDvfSYMWNSUlICUWqQhYWF1fFTnud5nhcEIWj1NAXHcYQQlUqlUChCXYtP3MNb90vQ3CiVSobeD6IoBnp4AziH9XMup0shKdwTVJwkKWSnUyaCp8YbLl68uHPnTvfjYcOGsfJbUbe6t4KrFbR6mk4QBJ5n41wzi8PL8zwr73z32Aa62mAFFqcJU1uqLe5zhrK52qLUagVO8tBYu8SkSZMmTZrkfmw0GisqKoJUaiDVvRWSJAmCYLVag1ZPU/A8HxUVZTab7XZ7qGvxiSiKSqXSbDaHuhBfGQwGq9XK0PtBq9WaTCa/9GYwGDyvxS+9109ISkuqOnOmghJCqOXM6atJ6W0Ej41BKggA2BOswOIieg7vWbZ68deHTx3+9oMVRd2H94nmPDYGqSAAYE8ADwl5fXLn1KjaFXDhOVNfq1nz1brPj2rTxr/6YG8dRwjx2AgA4FEAA0vRdcKrXW/5P6dK6jNuep+fP8ljIwCAJ2yc3wEAIAgsAGAIAgsAmIHAAgBmILAAgBkILABgBgILAJiBwAIAZiCwAIAZCCwAYAYCCwCYgcACAGYgsACAGQgsAGAGAgsAmIHAAgBmILAAgBkILABgBgILAJiBwAIAZiCwAIAZCCwAYAYCCwCYgcACAGYgsACAGQgsAGAGAgsAmIHAAgBmILAAgBkILABgBgILAJiBwAIAZiCwAIAZYqgLuLPk5eXV8dN33303aJUAsAh7WADADAQWADADgQUAzEBgAQAzEFgAwAwEFgAwA4EFAMxAYAEAMxBYAMAMBBYAMIONj+aoVCqNRhPqKgJOo9FwHCdJUqgL8QnHcYQQjUajUqlCXYtPOI7jeV4U2XjPu6lUKlbeD4QQQRB0Ol1AV8HGi2ez2RwOR6irCDiLxSIIgtVqDXUhPuF5PioqymKx2O32UNfiE1EUlUql2WwOdSG+MhgMNpuNofeDVqs1mUx+6c1gMHhei196BwAIAgQWADADgQUAzEBgAQAzEFgAwAwEFgAwA4EFAMxAYAEAMxBYAMAMBBYAMAOBBQDMQGABADMQWADADAQWADADgQUAzEBgAQAzEFgAwAwEFgAwA4EFAMxg457ud4jp06fX8dP8/PygVQLQPGEPCwCYgcACAGYgsACAGQgsAGAGAgsAmIHAAgBmILAAgBkILABgBgILAJiBwAIAZiCwAIAZCCwAYAYCCwCYgcACAGYgsACAGQgsAGAGAgsAmIE7jjIjLy+vKYvjhqXQAmAPCwCYgcACAGYgsACAGQgsAGAGAgsAmIHAAgBmhPyyBlpz5eTufYVVmrTMHp3iVFyo6wGA5ivEe1jO81/+4fm564rKL2z6229f++xMTWjLAYBmLbSBZdu3anXVoOdf/dWUaa+8ONJZsHKXmYa0IABozkJ6SOi6cKxQ7Dw9TSKECImZ3SO+P3ZO7ttZCGVNLVbdF8rjOnhgQkgDSzZWVoXHR7jnrXh9ZITpZKWLEHdgrVq1asOGDe4nTp8+vWPHjqEq807QlM/9LFmyxI+VNMikSZPq+Ol/FcZxHM/zohjyedt6yia3VK5SqSRJCnxF/tGgl6NxQv/i3YrK/unHPTQcx4mi6HQ6KWXjQJPjOI7jZNlPoxBg7uF1uVwhLDiEWdkUjJZdr2XLlrlcroCuIqSBxev04abKKneayFWVpnB9xM1JtdGjR48ePdr92Gg0Go3GhnYviqJerzebzQ6Hw08VB5YkSYIgWK3WUBfiE57no6KiLBaL3W4PdS0+EUVRqVSazeZQF+Irg8Fgs9kYej9otVqTyeSX3gwGg+e1+KX3RhLadMpwHj98wUUIkcsOHzG27ZSKCSwA8Ca0h4SqrNEPrpo5by4ZmFj6wwZ55O97huFCLADwJsRzWGLKQ6/Pbr9n/2lT4pN/urtLPDPTiwAQAiGfdOdUrTr1ze0U6jIAgAH4LCEAMAOBBQDMQGABADMQWADADAQWADADgQUAzEBgAQAzEFgAwAwEFgAwg2Pi1itms9npdDZ0KavVWlRUlJKSotFoAlGV3wmCwPM8K/eWcDgchYWFCQkJOp0u1LX4xH0zrJoaNu7DTSk9fvx4bGyst/sWNDccx0mS5K9bd3h9U9GW6/Dhw9nZ2Tt27Ah1IS3T5cuXs7OzCwoKQl1Iy+RwOLKzsz/66KNQF9K84JAQAJiBwAIAZggzZ84MdQ2BQilVKBQ5OTmsTLKwhVJKCMnJyWFlkoU5NTU1OTk58fHxoS6kGWFj0h0AgOCQEAAYEvIb+AUMNV3Yv/vwJTm2891ZqTrcKr6JaOXZ49XxHRPVtfewdlWc2bPneLkisfvd3RO1XB2NUCdqKz3ynz2FRi4qPeueLvEq96hheD1roXNYtGr331+YvcUWrS3fvGTZsdh+97RR35Gvr59Q67Hlb354JXNIZx1HCCH0ysbZL/xtn2iQitZ9uLIkfWBmKwXnsTHUlTdz1HZi+Uuvfn4pIi6i+uDKD764nNo/K14iGF6vQnxZRWC4ilf+5rE3v6+QKZWrtr098ZnlZ52hrolV8tUdS2e9+PS4Bx569tMLLneb8/g/p09ZsMssUypf/fqVX7z81RXZcyPUzfLj27989pPzTkopdZWs+u3419dXyBhe71rkHBa1nDpWnJLVXccRwoXdlZNReuJkFc4tNFJY+r1jpjw38Z6Im3/O5asnTlS1z+6q4QjhojKzE4uOnq7x2BjKullAHZr0gff3TBAIIYTTR0VyDrsTw1uHFjmHRasqjJxOH84RQgin1OlVpsoqmURiIqsROJUhOcPgtOh+eqvQyooqjf5GAx+hj3BVVZplT42UKO/AoxbfcRHdxzzhfui6vm/5Fyczhk2JIhhe71pkYJHb9qYoLt7wq1tHkyOce3w9NkL9qKlww9L3/nUgbPhvnsuN4+VKDK9XLTKwOJ1eR6uMZkokjtAaU5UtPF3XIg9+Q4PTRYZbTle5CBEJoaYqk6jTh/GeGu+0v/8NR22nC95++0tH7ylv5vdOUnMEw1unFvlrzGnad0w8f+hINSWE2o4eON2qY/uIO/DFDRQ+tmOHiMKDJ+yEEFp1+GBxSqe2ksfGUFfa7DkKP12wVv34rJmT+yTVnsfG8NahRe5hEb714HF3r39/1qKyTOHwt0c7T56VivkrPxLajRyb/OI/ZquHdLDsXld67zMDYjjCeWqEOrnO/rjjqirl1Nqlp90NfFyvR3I7YHi9arkfzZGrzu3fc+SSHNs5JztNj7xqGrl0T8Ehdf/a67AIIY6K0/v2nChXJHTLuSup9uDEYyN45Sr+z6pt52+50xsfmz1yYIaGw/B60XIDCwBanBY5hwUALRMCCwCYgcACAGYgsACAGQgsAGAGAusORK9tXzxr8Y/XcH4YWIPAugPJ5dvef3PRtmtyqAsBaCAEFgSfXLrmpQm//aKY4cRsAZvAJAQWBB81F/6wZvMJE8PHpC1gE5jUQm+R3CKcKZjz7lbaKbONhiPylR8Wzft4lysjOzWcI7Ry55I5y8/G9OwYIxDX9aPrP/1k1fptRy5zsamJOgVHiO3QJ3MKjB07q04WfLj6YlJ2ejixXNy9bvUXBVuOmyJTdCeWv3+i0/Qn+0R7/4PlKj+2qWDVl9/857Q1MiU1WnXzXu63r44ady2dV2Bsl5Xi/riI8/jKt5eeie/ZPuzYZ3/58nrbxCtr3l20cvPBIlNYanqsVLLhnfyPv9lxpopanfqudyV5vHm160zB/I9Pt0qrWv/eos837i28rkpMjw+78Qkrai7auvLfK77ZeuiyKzYlycsme/voivPawXUrVq7Z8J+T5VLr9Piwm2PgqduaI75tgs/L1t6z3cvweuoHbhHCu51C3cr+eX+YftxnRplS2fjpIxEcpx35UblMKTWvmWRQ9Ztf5JLN++YOiVNoW2f2H9QrI1IR1nna6hIXlSuWjArLeebtKVldBo59ee0lR8mXUztphPCkzL59OsVFpvbrlaLqOfuk19tGy1U73xoYo9Sn9hg0KCcpTJn8yNLTTkqpl9W5zi/or+k+86DjxuLWlY+Gxz65zk5Ny0dr0wYNaR/Ttt+DD4/MipOktCfXlBat/fPT/RMUcX2n/Hbh5nIv9/m1f/t0fFT37HYaXXJOv96dYtViVL83d1TJlNqPLx6bog5LyBwwZEBmQpg6dewHx2y3bbLL25Zte61npDqmy4DcoX3a6RT6vrP32dwr9Nitb5vQkGWvyl6H11sN8BMEVvPlOr9wgDph+gYbpfbv/6dN67ZtI1tNXmuhtGb7c+mqu9867nQen32PWj947uFqmVLquLTm6QwpfvJao6tiySiVInLYwlN2SqlsLJjSWpE84V9n3f/b+fo9Wk5RR2DV7Hutmyph3MdFNZRS2bz39WxV62nrbdTb6px1BJaKC7/37UNmmVLqKJzTRxU2boWFOk//tbcm50/H6rjRvv3bp1vxQpvx/zpXQymVq/bO6q9TZv/xsO3swgERbR5dXmSnlFJqO/PPMa3D++efcfxsk70yrxgfoRnybomLUkpte2fldh06e7+DUqeXbp0+bEJDl/U6vJ77qftNcqdpmbeXaRn4hCG5XV9YuvGIc4Bi64+Wvs+/YH1hwZYDjuH6LT9cyhie25YreefrA7qHV03vouUIIWL8/S9MzV4676vdjr6EUPHexx9vKxFCHLvWrruW89wb41IlQggXcfdzz4/K/0WR1/U6T6xdczL5sUWPpigIIZwm89l/bxxobsPJJeu9rK5bHVuhvm/a1C4ajhAitunWJVK+Ynf5OgBi58kvPpKsIIRw4Vl5v3904QNffbMn+rudzsgxJ5bOesP9JDsXYdu9eZf18Vs32StFq7hox5bPFi5r+9iQXh2zfvfNod8RQggt+26t526n1LsJtLxhy9q9DK+3fgiZ4euA3QEw6d6MCenDhrUt2rzp7OUft53t1v/+3IHdLm3deqZ025bjCUOHdxblq2VXSXxyouLmAgkpSeL1K1cdhBA+qnW8e3bIea28UkxOS6q9xQ6nSc9IrON+O3LZpTIuMeXmUzhdRq/+dyVIda7OG17XKrax37AmJKXeLJpIaRltuKuXiiqrZaVEzaZaNakjn5mRm0rorZvslaLPm2uXPxW/Y9aEnCR9dEa/x95Ye9ZOiFxdVUe3dW9CQ5f1Orxe+mnc2LVU2MNqzsTOw4cmzN/0zVfhB9P6zYlPdtybPHPzt2sj9kQN+cTdP4wAAAQPSURBVG2mgvDRsdGk9OIlJ+nifh1dly+UOPWdoxXkMiE8f+OvkRjTKsp5oKjYRdLdvyTOK6XldZyO56MMUWRbSalMWvOEEEIr9q9adTb5oYe8r+4KueWe49RYXuEkYU3ffFfxuWIXiXKvzHnpQimJiu2QnKDkxYdn/mVMuHtl1nM7f7gQ2UHLnbxlk71yWp3xw36/9JE3ePu1wt3r3n0xb/wU3eGNebFJ3ro9U1+VfAOX9Ta8o9t57seXkbpzYA+rWVNk5g7WbVvw9g+qXv3ai2KXAf3Cf1zwly2K++7vpSKETxoyvGvFijmLjlspIcRVtv4v7+2OHDqih+Lnndw9Ylj07r/NXHnBQQihlqPv/XVFaR2BJXYenptUuGz+6hInIYTYj77/vxN/98V5wfvqFJLCVXLseCUlhFDzgUUfbffhG6hovXdicx75cPbKiw5CCK0+9Pc3lpW0yx3e/b4H7yNfz124t5oSQqjlwJwJQx//x2EfL4dynZo3uHXHqWuvU6KMzug7enTPWPna1UrKhQ1oTLeUUkIauqy34fXWj29bdscI9SQa1M305eMxHBcx9pNKmVK58pOxERynH/dZpfvkmly9Z/agGCk8ucfgYf06GpS3nCVUJ/16U+38s6tk1VMd1GJE6t2DBmQlxXabMrFPWJ1nCa9vfKmHXhnZvm9ubp+2Eerk0R+cqPG+OuosWjwqRtSm9x87/qF+afq4dhnRcTcm3TXx0zbUlmHfMC1eM3q5icqlHwzXajKGTPxDwWUvp/Ps3z7dSuoyeHBqTMY9g/rfFa8RInu9vtUoU+o4u3xCuloV07Hv0CE5iVptuykrLt6+yV44i5aMSVCo4roNuH9Ebo/kME3qhOXnnJR669a3TWjosl6G11sN8BPccbSZo6Y9y/LXWftNfereWJ7IV7cufu8HxeBfT7pH/9OFUUe+/XLDoTJXZHqf+0fek6R2X5Q0b6NuwozhKbUzJdRc9MPqr3YU26M75Y7N5b+b92PrJ5/oHe19aqam7OCm77cfLePjut/3wMCMsLpWRwipKd1VsPqHA4Xnza2GTB2t+q7Anps3Kun4Z3PWax99ZkSaQAghrrNfLfjUPPQ347pI9vPfL/9sV3nrodN+ka3zVETN+qltRl9fcPlv6eu+2HRBju/cd/B9d8XdmFCn1We2rP5m9yWHPrXH0JG9kz1vsheu64fXr9l48LJd0yo9c8Cwvmk3N81TtzVHfNuEhi3rfXg99QM/QWBBs3QjsK6ueFQT6lKgGcGk+x2KVu36eOG6cx4vMRBS78/7ZY7XK8WDUoOrcI+Jpvm922BtGgQI9rAAgBk4SwgAzEBgAQAzEFgAwAwEFgAwA4EFAMxAYAEAMxBYAMAMBBYAMOP/AVyitzTHcCUKAAAAAElFTkSuQmCC" class="img-fluid figure-img" download="unnamed-chunk-11-1.png"></p>
+<figcaption>plot of chunk unnamed-chunk-11</figcaption>
+</figure>
+</div>
+<pre><code>library(easystats)</code></pre>
 <pre><code>## # Attaching packages: easystats 0.7.6.3 (red = needs update)
 ## ✖ bayestestR  0.19.0   ✔ correlation 0.8.8 
 ## ✖ datawizard  1.4.0    ✔ effectsize  1.0.3 
@@ -288,9 +322,46 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 ## ✔ report      0.6.4    ✖ see         0.14.2
 ## 
 ## Restart the R-Session and update packages with `easystats::easystats_update()`.</code></pre>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">describe_distribution</span>(d4)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<pre><code>## Error:
-## ! Objekt 'd4' nicht gefunden</code></pre>
+<pre><code>describe_distribution(d4)</code></pre>
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 5%">
+<col style="width: 16%">
+<col style="width: 10%">
+<col style="width: 10%">
+<col style="width: 6%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: center;">Mean</th>
+<th style="text-align: center;">SD</th>
+<th style="text-align: center;">IQR</th>
+<th style="text-align: center;">Range</th>
+<th style="text-align: center;">Skewness</th>
+<th style="text-align: center;">Kurtosis</th>
+<th style="text-align: center;">n</th>
+<th style="text-align: center;">n_Missing</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">word_count_per_sentence</td>
+<td style="text-align: center;">21.94</td>
+<td style="text-align: center;">17.01</td>
+<td style="text-align: center;">19</td>
+<td style="text-align: center;">(1.00, 254.00)</td>
+<td style="text-align: center;">3.93</td>
+<td style="text-align: center;">39.44</td>
+<td style="text-align: center;">1206</td>
+<td style="text-align: center;">0</td>
+</tr>
+</tbody>
+</table>
 <p>Aufgabenname: <code>purrr-map03</code></p>
 <hr>
 <p>Categories:</p>
@@ -299,7 +370,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>map</li>
 <li>tidyverse</li>
 </ul>
-</div>
 </div>
 </div>
 </div>
@@ -1496,39 +1566,39 @@ window.addEventListener("DOMContentLoaded", function () {
   <script type="application/javascript">
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span></span>
-<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="co">- R</span></span>
-<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a><span class="co">- map</span></span>
-<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="co">- tidyverse</span></span>
-<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> '2022-10-24'</span></span>
-<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a><span class="an">slug:</span><span class="co"> purrr-map03</span></span>
-<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> purrr-map03</span></span>
-<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. --&gt;</span></span>
-<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- quelle: _purrr-map03.rmd | stand: 27a67b7031644da01376c2fe12c9ced3-125b796b2b1d --&gt;</span></span>
-<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
-<span id="cb29-18"><a href="#cb29-18" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache: false</span></span>
-<span id="cb29-19"><a href="#cb29-19" aria-hidden="true" tabindex="-1"></a>root <span class="ot">&lt;-</span> <span class="fu">Sys.getenv</span>(<span class="st">"QUARTO_PROJECT_DIR"</span>, <span class="at">unset =</span> <span class="fu">normalizePath</span>(<span class="st">"../.."</span>))</span>
-<span id="cb29-20"><a href="#cb29-20" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="fu">file.path</span>(root, <span class="st">"specifics"</span>, <span class="st">"quiz.R"</span>))</span>
-<span id="cb29-21"><a href="#cb29-21" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb29-22"><a href="#cb29-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-25"><a href="#cb29-25" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb29-26"><a href="#cb29-26" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb29-27"><a href="#cb29-27" aria-hidden="true" tabindex="-1"></a><span class="co">#| results: asis</span></span>
-<span id="cb29-28"><a href="#cb29-28" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache.extra: "27a67b7031644da01376c2fe12c9ced3-125b796b2b1d"</span></span>
-<span id="cb29-29"><a href="#cb29-29" aria-hidden="true" tabindex="-1"></a><span class="fu">quiz</span>(<span class="st">"_purrr-map03.rmd"</span>, <span class="at">seed =</span> <span class="dv">5572</span>)</span>
-<span id="cb29-30"><a href="#cb29-30" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co">- R</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="co">- map</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="co">- tidyverse</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> '2022-10-24'</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="an">slug:</span><span class="co"> purrr-map03</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> purrr-map03</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. --&gt;</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- quelle: _purrr-map03.rmd | stand: 27a67b7031644da01376c2fe12c9ced3-bd75cad5163f --&gt;</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache: false</span></span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>root <span class="ot">&lt;-</span> <span class="fu">Sys.getenv</span>(<span class="st">"QUARTO_PROJECT_DIR"</span>, <span class="at">unset =</span> <span class="fu">normalizePath</span>(<span class="st">"../.."</span>))</span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="fu">file.path</span>(root, <span class="st">"specifics"</span>, <span class="st">"quiz.R"</span>))</span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a><span class="co">#| results: asis</span></span>
+<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache.extra: "27a67b7031644da01376c2fe12c9ced3-bd75cad5163f"</span></span>
+<span id="cb15-29"><a href="#cb15-29" aria-hidden="true" tabindex="-1"></a><span class="fu">quiz</span>(<span class="st">"_purrr-map03.rmd"</span>, <span class="at">seed =</span> <span class="dv">5572</span>)</span>
+<span id="cb15-30"><a href="#cb15-30" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>Powered by <a href="https://quarto.org">Quarto</a> · Stand: 11.12.2026</p>
+<p>Powered by <a href="https://quarto.org">Quarto</a> · Stand: 13.12.2026</p>
 </div>   
     <div class="nav-footer-center">
 <p><a href="imprint.qmd">Impressum</a></p>
