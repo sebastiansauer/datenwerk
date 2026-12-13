@@ -186,6 +186,21 @@ quiz_leerzeilen <- function(z) {
 # Pandoc wandelt $...$ nur in Markdown in Mathe um, nicht in rohem HTML. Die
 # Antwortoptionen stehen im rohen HTML-Block, deshalb $...$ dort selbst in
 # \\(...\\) umschreiben (das typesetzt MathJax von Quarto).
+quiz_betonung <- function(t) {
+  t <- gsub("\\*\\*(?=\\S)(.+?)(?<=\\S)\\*\\*", "<strong>\\1</strong>", t, perl = TRUE)
+  gsub("\\*(?=\\S)([^*]+?)(?<=\\S)\\*", "<em>\\1</em>", t, perl = TRUE)
+}
+quiz_betonung_ausserhalb_mathe <- function(sp) {
+  # Segmente: Mathe (\\(...\\), \\[...\\]) und <code>...</code> bleiben unveraendert
+  muster <- "\\\\\\(.*?\\\\\\)|\\\\\\[.*?\\\\\\]|<code>.*?</code>"
+  fest <- regmatches(sp, gregexpr(muster, sp, perl = TRUE))[[1]]
+  rest <- regmatches(sp, gregexpr(muster, sp, perl = TRUE), invert = TRUE)[[1]]
+  rest <- vapply(rest, quiz_betonung, character(1), USE.NAMES = FALSE)
+  out <- character()
+  for (i in seq_along(rest)) out <- c(out, rest[i], if (i <= length(fest)) fest[i])
+  paste(out, collapse = "")
+}
+
 quiz_mathe_in_html <- function(zeile) {
   # Nur den Text der Antwortoptionen (<span>...</span>) umschreiben, damit
   # "<" und ">" in Formeln (z.B. $\\beta_1 <= 0$) die Erkennung nicht stoeren.
@@ -194,7 +209,10 @@ quiz_mathe_in_html <- function(zeile) {
     sp <- gsub("\\$\\$(.+?)\\$\\$", "\\\\[\\1\\\\]", sp, perl = TRUE)
     sp <- gsub("\\$([^$]+?)\\$", "\\\\(\\1\\\\)", sp, perl = TRUE)
     # Inline-Code: `...` -> <code>...</code> (Markdown wirkt im rohen HTML nicht)
-    gsub("`([^`]+?)`", "<code>\\1</code>", sp, perl = TRUE)
+    sp <- gsub("`([^`]+?)`", "<code>\\1</code>", sp, perl = TRUE)
+    # Fett/Kursiv (**...**, *...*) ebenfalls selbst umsetzen, aber nicht in
+    # Formeln (\\(...\\), \\[...\\]) und nicht in <code>.
+    vapply(sp, quiz_betonung_ausserhalb_mathe, character(1), USE.NAMES = FALSE)
   })
   zeile
 }
