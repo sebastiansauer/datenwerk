@@ -1,0 +1,109 @@
+---
+title: logist-regr-wskt-vorhersage-num
+date: '2026-12-19'
+categories:
+- regression
+- logistic-regression
+- bayes
+- penguins
+- num
+- dyn
+execute:
+  echo: false
+---
+
+```{r include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+
+# Zahl mit Dezimalkomma; dezm() für Formeln (sonst setzt LaTeX nach dem Komma einen Abstand)
+dez <- function(x, digits = 2) formatC(x, format = "f", digits = digits, decimal.mark = ",")
+dezm <- function(x, digits = 2) gsub(",", "{,}", dez(x, digits), fixed = TRUE)
+
+# zeigt eine R-Zeile mit ihrem Ergebnis als Codeblock
+r_zeile <- function(code) {
+  wert <- eval(parse(text = code))
+  cat("\n```\n", code, "\n#> ", format(round(wert, 4), nsmall = 2), "\n```\n", sep = "")
+}
+```
+
+```{r include = FALSE}
+# Koeffizienten von m_sex_masse aus Start:Bayes!, Kapitel "Logistische Regression"
+b0 <- 0.19
+b1 <- 7.55
+mw <- 3.71  # mittleres Gewicht der Adelie-Pinguine (kg)
+
+kg <- sample(round(seq(3.25, 4.25, by = 0.05), 2), 1)
+kg_c <- kg - mw
+logit <- b0 + b1 * kg_c
+p <- 1 / (1 + exp(-logit))
+
+sol <- round(p, 2)
+tol <- 0.02
+```
+
+
+Question
+========
+
+Eine logistische Regression (`m_sex_masse`, berechnet mit `stan_glm()`) sagt aus dem Gewicht eines Adelie-Pinguins vorher, ob er ein Männchen (`maennlich = 1`) oder ein Weibchen (`maennlich = 0`) ist.
+Die Tabelle zeigt die Punktschätzer (Median der Post-Verteilung) auf der Logit-Skala.
+
+| Parameter | Median |
+|:---|---:|
+| (Intercept) | `r dez(b0)` |
+| body_mass_kg_c | `r dez(b1)` |
+
+Die UV `body_mass_kg_c` ist das Gewicht in Kilogramm, zentriert am mittleren Gewicht der Adelie-Pinguine (`r dez(mw)` kg).
+
+Wie groß ist laut Modell die *Wahrscheinlichkeit*, dass ein Adelie-Pinguin mit einem Gewicht von `r dez(kg)` kg ein Männchen ist?
+
+*Hinweise*:
+
+- Geben Sie die Wahrscheinlichkeit als Dezimalzahl an, z. B. `0,42` (je nach Spracheinstellung auch `0.42`), nicht in Prozent.
+- Runden Sie erst das Endergebnis auf zwei Dezimalstellen.
+
+
+Solution
+========
+
+Erst den Logit berechnen (Gewicht zentrieren!), dann mit der logistischen Funktion in eine Wahrscheinlichkeit umrechnen:
+
+$$
+\begin{aligned}
+\operatorname{logit}(p) &= `r dezm(b0)` + `r dezm(b1)` \cdot (`r dezm(kg)` - `r dezm(mw)`) = `r dezm(b0)` + `r dezm(b1)` \cdot (`r dezm(kg_c)`) \approx `r dezm(logit, 3)` \\
+p &= \frac{1}{1 + e^{-\operatorname{logit}(p)}} = \frac{1}{1 + e^{`r dezm(-logit, 3)`}} \approx `r dezm(p)`
+\end{aligned}
+$$
+
+In R:
+
+```{r results = "asis"}
+r_zeile(sprintf("plogis(%.2f + %.2f * (%.2f - %.2f))", b0, b1, kg, mw))
+```
+
+Ein Adelie-Pinguin mit `r dez(kg)` kg ist laut Modell mit einer Wahrscheinlichkeit von etwa `r dez(100 * p, 0)` % ein Männchen.
+
+Die gesuchte Zahl lautet `r dez(sol)`.
+
+Aufgabenname: `logist-regr-wskt-vorhersage-num`
+
+
+Meta-information
+================
+exname: logist-regr-wskt-vorhersage-num
+extype: num
+expoints: 1
+exsolution: `r exams::fmt(sol, 2)`
+extol: `r exams::fmt(tol, 3)`
+
+
+---
+
+Categories:
+
+- regression
+- logistic-regression
+- bayes
+- penguins
+- num
+- dyn

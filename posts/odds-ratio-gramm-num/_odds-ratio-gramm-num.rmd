@@ -1,0 +1,113 @@
+---
+title: odds-ratio-gramm-num
+date: '2026-12-19'
+categories:
+- regression
+- logistic-regression
+- bayes
+- penguins
+- num
+- dyn
+execute:
+  echo: false
+---
+
+```{r include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+
+# Zahl mit Dezimalkomma; dezm() für Formeln (sonst setzt LaTeX nach dem Komma einen Abstand)
+dez <- function(x, digits = 2) formatC(x, format = "f", digits = digits, decimal.mark = ",")
+dezm <- function(x, digits = 2) gsub(",", "{,}", dez(x, digits), fixed = TRUE)
+
+# zeigt eine R-Zeile mit ihrem Ergebnis als Codeblock
+r_zeile <- function(code) {
+  wert <- eval(parse(text = code))
+  cat("\n```\n", code, "\n#> ", format(round(wert, 4), nsmall = 2), "\n```\n", sep = "")
+}
+```
+
+```{r include = FALSE}
+# Koeffizienten von m_sex_masse aus Start:Bayes!, Kapitel "Logistische Regression"
+b0 <- 0.19
+b1 <- 7.55
+mw <- 3.71  # mittleres Gewicht der Adelie-Pinguine (kg)
+
+gramm <- sample(seq(50, 300, by = 10), 1)
+delta_kg <- gramm / 1000
+delta_logit <- b1 * delta_kg
+or <- exp(delta_logit)
+
+sol <- round(or, 2)
+tol <- max(0.05, 0.05 * abs(or))
+```
+
+
+Question
+========
+
+Eine logistische Regression (`m_sex_masse`, berechnet mit `stan_glm()`) sagt aus dem Gewicht eines Adelie-Pinguins vorher, ob er ein Männchen (`maennlich = 1`) oder ein Weibchen (`maennlich = 0`) ist.
+Die Tabelle zeigt die Punktschätzer (Median der Post-Verteilung) auf der Logit-Skala.
+
+| Parameter | Median |
+|:---|---:|
+| (Intercept) | `r dez(b0)` |
+| body_mass_kg_c | `r dez(b1)` |
+
+Die UV `body_mass_kg_c` ist das Gewicht in Kilogramm, zentriert am mittleren Gewicht der Adelie-Pinguine (`r dez(mw)` kg).
+
+Zwei Adelie-Pinguine unterscheiden sich um `r gramm` Gramm im Gewicht.
+Um welchen *Faktor* sind laut Modell die Odds für „Männchen“ beim schwereren Pinguin größer als beim leichteren?
+Geben Sie dieses Odds Ratio an.
+
+*Hinweise*:
+
+- Geben Sie nur eine Zahl ein, z. B. `1,75` (je nach Spracheinstellung auch `1.75`).
+- Runden Sie erst das Endergebnis auf zwei Dezimalstellen.
+
+
+Solution
+========
+
+$\beta_1$ bezieht sich auf ein ganzes Kilogramm; `r gramm` g sind `r dez(delta_kg)` kg.
+Auf der Logit-Skala ist der Zusammenhang linear, der Logit steigt also um
+
+$$\beta_1 \cdot `r dezm(delta_kg)` = `r dezm(b1)` \cdot `r dezm(delta_kg)` \approx `r dezm(delta_logit, 3)`.$$
+
+Eine Addition auf der Logit-Skala ist eine Multiplikation der Odds. Das Odds Ratio ist deshalb
+
+$$\text{OR} = e^{`r dezm(delta_logit, 3)`} \approx `r dezm(or)`.$$
+
+In R:
+
+```{r results = "asis"}
+r_zeile(sprintf("exp(%.2f * %.2f)", b1, delta_kg))
+```
+
+Die Odds für „Männchen“ sind beim schwereren Pinguin etwa `r dez(or)`-mal so groß.
+Das gilt unabhängig davon, wie schwer die beiden Pinguine sind; der Achsenabschnitt spielt keine Rolle.
+Für die *Wahrscheinlichkeit* gilt das nicht: Wie stark sie sich ändert, hängt vom Ausgangsgewicht ab.
+
+Die gesuchte Zahl lautet `r dez(sol)`.
+
+Aufgabenname: `odds-ratio-gramm-num`
+
+
+Meta-information
+================
+exname: odds-ratio-gramm-num
+extype: num
+expoints: 1
+exsolution: `r exams::fmt(sol, 2)`
+extol: `r exams::fmt(tol, 3)`
+
+
+---
+
+Categories:
+
+- regression
+- logistic-regression
+- bayes
+- penguins
+- num
+- dyn

@@ -1,0 +1,96 @@
+---
+title: wskt-aus-logit-num
+date: '2026-12-19'
+categories:
+- regression
+- logistic-regression
+- bayes
+- num
+- dyn
+execute:
+  echo: false
+---
+
+```{r include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+
+# Zahl mit Dezimalkomma; dezm() für Formeln (sonst setzt LaTeX nach dem Komma einen Abstand)
+dez <- function(x, digits = 2) formatC(x, format = "f", digits = digits, decimal.mark = ",")
+dezm <- function(x, digits = 2) gsub(",", "{,}", dez(x, digits), fixed = TRUE)
+
+# zeigt eine R-Zeile mit ihrem Ergebnis als Codeblock
+r_zeile <- function(code) {
+  wert <- eval(parse(text = code))
+  cat("\n```\n", code, "\n#> ", format(round(wert, 4), nsmall = 2), "\n```\n", sep = "")
+}
+```
+
+```{r include = FALSE}
+ereignisse <- c(
+  "eine Person die Statistik-Klausur besteht",
+  "eine Kundin nach dem Klick auf eine Anzeige etwas kauft",
+  "ein Kredit pünktlich zurückgezahlt wird",
+  "ein Paket am selben Tag ankommt")
+ereignis <- sample(ereignisse, 1)
+
+logits <- round(seq(-3.5, 3.5, by = 0.1), 1)
+logit <- sample(logits[abs(logits) >= 0.3], 1)
+p <- 1 / (1 + exp(-logit))
+
+sol <- round(p, 2)
+tol <- 0.02
+```
+
+
+Question
+========
+
+Ein logistisches Regressionsmodell sagt für das Ereignis, dass `r ereignis`, einen Logit von $`r dezm(logit, 1)`$ vorher.
+
+Wie groß ist die vorhergesagte *Wahrscheinlichkeit* für dieses Ereignis?
+
+*Hinweise*:
+
+- Geben Sie die Wahrscheinlichkeit als Dezimalzahl an, z. B. `0,42` (je nach Spracheinstellung auch `0.42`), nicht in Prozent.
+- Runden Sie erst das Endergebnis auf zwei Dezimalstellen.
+
+
+Solution
+========
+
+Die logistische Funktion übersetzt einen Logit zurück in eine Wahrscheinlichkeit:
+
+$$p = \frac{1}{1 + e^{-\text{logit}}} = \frac{1}{1 + e^{`r dezm(-logit, 1)`}} = \frac{1}{1 + `r dezm(exp(-logit), 3)`} \approx `r dezm(p)`$$
+
+Gleichwertig ist der Weg über die Odds: $\text{Odds} = e^{`r dezm(logit, 1)`} \approx `r dezm(exp(logit), 3)`$, dann $p = \text{Odds} / (1 + \text{Odds})$.
+
+In R erledigt das `plogis()`:
+
+```{r results = "asis"}
+r_zeile(sprintf("plogis(%.1f)", logit))
+```
+
+`r if (logit < 0) "Ein negativer Logit gehört zu einer Wahrscheinlichkeit unter 0,5." else "Ein positiver Logit gehört zu einer Wahrscheinlichkeit über 0,5."`
+Die gesuchte Zahl lautet `r dez(sol)`.
+
+Aufgabenname: `wskt-aus-logit-num`
+
+
+Meta-information
+================
+exname: wskt-aus-logit-num
+extype: num
+expoints: 1
+exsolution: `r exams::fmt(sol, 2)`
+extol: `r exams::fmt(tol, 3)`
+
+
+---
+
+Categories:
+
+- regression
+- logistic-regression
+- bayes
+- num
+- dyn

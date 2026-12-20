@@ -1,0 +1,107 @@
+---
+title: odds-ratio-wskt-aenderung-num
+date: '2026-12-19'
+categories:
+- regression
+- logistic-regression
+- bayes
+- num
+- dyn
+execute:
+  echo: false
+---
+
+```{r include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+
+# Zahl mit Dezimalkomma; dezm() für Formeln (sonst setzt LaTeX nach dem Komma einen Abstand)
+dez <- function(x, digits = 2) formatC(x, format = "f", digits = digits, decimal.mark = ",")
+dezm <- function(x, digits = 2) gsub(",", "{,}", dez(x, digits), fixed = TRUE)
+
+# zeigt R-Code mit dem Ergebnis der letzten Zeile als Codeblock
+r_zeile <- function(code) {
+  wert <- eval(parse(text = code))
+  cat("\n```\n", code, "\n#> ", format(round(wert, 4), nsmall = 2), "\n```\n", sep = "")
+}
+```
+
+```{r include = FALSE}
+nebenwirkungen <- c("Kopfschmerzen", "Übelkeit", "Schwindel", "Müdigkeit", "Hautausschlag")
+nebenwirkung <- sample(nebenwirkungen, 1)
+
+p0 <- sample(round(seq(0.02, 0.60, by = 0.01), 2), 1)
+or <- sample(round(seq(1.5, 4.0, by = 0.1), 1), 1)
+
+odds0 <- p0 / (1 - p0)
+odds1 <- or * odds0
+p1 <- odds1 / (1 + odds1)
+
+naiv <- p0 * or
+
+sol <- round(p1, 2)
+tol <- 0.02
+```
+
+
+Question
+========
+
+Eine Studie untersucht mit einer logistischen Regression, ob ein Medikament die Nebenwirkung *`r nebenwirkung`* auslöst.
+Ohne das Medikament tritt `r nebenwirkung` mit einer Wahrscheinlichkeit von $p_0 = `r dezm(p0)`$ auf.
+Laut Modell erhöht das Medikament die *Odds* für `r nebenwirkung` um den Faktor $\text{OR} = `r dezm(or, 1)`$ (Odds Ratio).
+
+Wie groß ist laut Modell die *Wahrscheinlichkeit* für `r nebenwirkung` mit dem Medikament?
+
+*Hinweise*:
+
+- Geben Sie die Wahrscheinlichkeit als Dezimalzahl an, z. B. `0,42` (je nach Spracheinstellung auch `0.42`), nicht in Prozent.
+- Runden Sie erst das Endergebnis auf zwei Dezimalstellen.
+
+
+Solution
+========
+
+Das Odds Ratio multipliziert die *Odds*, nicht die Wahrscheinlichkeit.
+Wir rechnen deshalb in drei Schritten: Wahrscheinlichkeit in Odds umrechnen, mit dem OR multiplizieren, zurück in eine Wahrscheinlichkeit umrechnen.
+
+$$
+\begin{aligned}
+\text{Odds}_0 &= \frac{p_0}{1 - p_0} = \frac{`r dezm(p0)`}{`r dezm(1 - p0)`} \approx `r dezm(odds0, 4)` \\
+\text{Odds}_1 &= \text{OR} \cdot \text{Odds}_0 = `r dezm(or, 1)` \cdot `r dezm(odds0, 4)` \approx `r dezm(odds1, 4)` \\
+p_1 &= \frac{\text{Odds}_1}{1 + \text{Odds}_1} = \frac{`r dezm(odds1, 4)`}{`r dezm(1 + odds1, 4)`} \approx `r dezm(p1)`
+\end{aligned}
+$$
+
+In R:
+
+```{r results = "asis"}
+r_zeile(sprintf("odds_1 <- %.1f * %.2f / (1 - %.2f)\nodds_1 / (1 + odds_1)", or, p0, p0))
+```
+
+Mit dem Medikament liegt die Wahrscheinlichkeit für `r nebenwirkung` bei etwa `r dez(p1)`, statt `r dez(p0)` ohne Medikament.
+
+`r if (naiv > 1) paste0("Wer stattdessen einfach $p_0 \\cdot \\text{OR}$ rechnet, erhält ", dez(naiv), ", eine unmögliche Wahrscheinlichkeit über 1.") else if (naiv - p1 > 0.02) paste0("Wer stattdessen einfach $p_0 \\cdot \\text{OR}$ rechnet, erhält ", dez(naiv), " und überschätzt die Wahrscheinlichkeit deutlich. Ein Odds Ratio ist kein relatives Risiko; nur bei seltenen Ereignissen sind beide fast gleich.") else paste0("Hier ist die Nebenwirkung selten; deshalb liegt das naive $p_0 \\cdot \\text{OR}$ = ", dez(naiv), " nahe am richtigen Wert. Bei häufigeren Ereignissen weichen Odds Ratio und relatives Risiko deutlich voneinander ab.")`
+
+Die gesuchte Zahl lautet `r dez(sol)`.
+
+Aufgabenname: `odds-ratio-wskt-aenderung-num`
+
+
+Meta-information
+================
+exname: odds-ratio-wskt-aenderung-num
+extype: num
+expoints: 1
+exsolution: `r exams::fmt(sol, 2)`
+extol: `r exams::fmt(tol, 3)`
+
+
+---
+
+Categories:
+
+- regression
+- logistic-regression
+- bayes
+- num
+- dyn

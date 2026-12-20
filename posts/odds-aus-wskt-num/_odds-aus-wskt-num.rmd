@@ -1,0 +1,96 @@
+---
+title: odds-aus-wskt-num
+date: '2026-12-19'
+categories:
+- regression
+- logistic-regression
+- bayes
+- num
+- dyn
+execute:
+  echo: false
+---
+
+```{r include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+
+# Zahl mit Dezimalkomma; dezm() für Formeln (sonst setzt LaTeX nach dem Komma einen Abstand)
+dez <- function(x, digits = 2) formatC(x, format = "f", digits = digits, decimal.mark = ",")
+dezm <- function(x, digits = 2) gsub(",", "{,}", dez(x, digits), fixed = TRUE)
+
+# zeigt eine R-Zeile mit ihrem Ergebnis als Codeblock
+r_zeile <- function(code) {
+  wert <- eval(parse(text = code))
+  cat("\n```\n", code, "\n#> ", format(round(wert, 4), nsmall = 2), "\n```\n", sep = "")
+}
+```
+
+```{r include = FALSE}
+ereignisse <- c(
+  "eine Person die Statistik-Klausur besteht",
+  "es morgen in Ansbach regnet",
+  "eine Kundin nach dem Klick auf eine Anzeige etwas kauft",
+  "ein Kredit pünktlich zurückgezahlt wird",
+  "ein Paket am selben Tag ankommt")
+ereignis <- sample(ereignisse, 1)
+
+p <- sample(setdiff(round(seq(0.10, 0.90, by = 0.01), 2), 0.50), 1)
+odds <- p / (1 - p)
+
+sol <- round(odds, 2)
+tol <- max(0.05, 0.05 * abs(odds))
+```
+
+
+Question
+========
+
+Die Wahrscheinlichkeit, dass `r ereignis`, beträgt $p = `r dezm(p)`$.
+
+Berechnen Sie die *Odds* (Chance) für dieses Ereignis.
+
+*Hinweise*:
+
+- Geben Sie nur eine Zahl ein, z. B. `1,50` (je nach Spracheinstellung auch `1.50`).
+- Runden Sie erst das Endergebnis auf zwei Dezimalstellen.
+
+
+Solution
+========
+
+Die Odds sind das Verhältnis der Wahrscheinlichkeit zur Gegenwahrscheinlichkeit:
+
+$$\text{Odds} = \frac{p}{1 - p} = \frac{`r dezm(p)`}{`r dezm(1 - p)`} \approx `r dezm(odds)`$$
+
+In R:
+
+```{r results = "asis"}
+r_zeile(sprintf("%.2f / (1 - %.2f)", p, p))
+```
+
+Das Ereignis ist also `r dez(odds)`-mal so wahrscheinlich wie sein Gegenteil.
+`r if (odds < 1) "Odds unter 1 bedeuten: Das Gegenteil ist wahrscheinlicher als das Ereignis." else "Odds über 1 bedeuten: Das Ereignis ist wahrscheinlicher als sein Gegenteil."`
+
+Die gesuchte Zahl lautet `r dez(sol)`.
+
+Aufgabenname: `odds-aus-wskt-num`
+
+
+Meta-information
+================
+exname: odds-aus-wskt-num
+extype: num
+expoints: 1
+exsolution: `r exams::fmt(sol, 2)`
+extol: `r exams::fmt(tol, 3)`
+
+
+---
+
+Categories:
+
+- regression
+- logistic-regression
+- bayes
+- num
+- dyn

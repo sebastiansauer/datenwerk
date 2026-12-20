@@ -1,0 +1,131 @@
+---
+title: trefferquote-vs-nullmodell-num
+date: '2026-12-19'
+categories:
+- regression
+- logistic-regression
+- bayes
+- num
+- dyn
+execute:
+  echo: false
+---
+
+```{r include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+
+# Zahl mit Dezimalkomma; dezm() für Formeln (sonst setzt LaTeX nach dem Komma einen Abstand)
+dez <- function(x, digits = 2) formatC(x, format = "f", digits = digits, decimal.mark = ",")
+dezm <- function(x, digits = 2) gsub(",", "{,}", dez(x, digits), fixed = TRUE)
+
+# zeigt R-Code mit dem Ergebnis der letzten Zeile als Codeblock
+r_zeile <- function(code) {
+  wert <- eval(parse(text = code))
+  cat("\n```\n", code, "\n#> ", format(round(wert, 4), nsmall = 2), "\n```\n", sep = "")
+}
+```
+
+```{r include = FALSE}
+profs <- c("Süß", "Salzig", "Bitter", "Wörzig", "Zartbitter")
+prof <- sample(profs, 1)
+
+# n = 50 oder 100: dann sind beide Trefferquoten auf zwei Stellen exakt
+repeat {
+  n <- sample(c(50, 100), 1)
+  anteil_bestanden <- sample(seq(0.65, 0.85, by = 0.05), 1)
+  n_b <- round(n * anteil_bestanden)  # tatsächlich bestanden
+  n_d <- n - n_b                      # tatsächlich durchgefallen
+
+  sens <- runif(1, 0.70, 0.95)  # Anteil der Bestandenen, die als "bestanden" vorhergesagt werden
+  spez <- runif(1, 0.25, 0.70)  # Anteil der Durchgefallenen, die als "durchgefallen" vorhergesagt werden
+
+  rb_vb <- round(n_b * sens)  # bestanden, vorhergesagt bestanden
+  rb_vd <- n_b - rb_vb        # bestanden, vorhergesagt durchgefallen
+  rd_vd <- round(n_d * spez)  # durchgefallen, vorhergesagt durchgefallen
+  rd_vb <- n_d - rd_vd        # durchgefallen, vorhergesagt bestanden
+
+  quote_modell <- (rb_vb + rd_vd) / n
+  quote_null <- max(n_b, n_d) / n
+  vorsprung <- quote_modell - quote_null
+
+  if (abs(vorsprung) >= 0.02 && abs(vorsprung) <= 0.12) break
+}
+
+sol <- round(vorsprung, 2)
+tol <- 0.01
+```
+
+
+Question
+========
+
+Prof. `r prof` sagt mit einer logistischen Regression aus der Lernzeit vorher, ob Studierende die Statistik-Klausur bestehen.
+Das Modell sagt „bestanden“ vorher, wenn die geschätzte Wahrscheinlichkeit über 0,5 liegt.
+Für `r n` Studierende ergibt sich diese Tabelle:
+
+|   | tatsächlich bestanden | tatsächlich durchgefallen |
+|:---|---:|---:|
+| vorhergesagt: bestanden | `r rb_vb` | `r rd_vb` |
+| vorhergesagt: durchgefallen | `r rb_vd` | `r rd_vd` |
+
+Als Vergleich dient das Nullmodell: Es sagt für alle Studierenden die häufigere Kategorie vorher.
+
+Um wie viel ist die *Trefferquote* des Modells höher als die des Nullmodells?
+Geben Sie die Differenz (Trefferquote Modell minus Trefferquote Nullmodell) als Dezimalzahl an.
+Ist das Modell schlechter als das Nullmodell, ist die Differenz negativ.
+
+*Hinweise*:
+
+- Geben Sie nur eine Zahl ein, z. B. `0,07` oder `-0,03` (je nach Spracheinstellung auch `0.07` bzw. `-0.03`), nicht in Prozent.
+- Runden Sie erst das Endergebnis auf zwei Dezimalstellen.
+
+
+Solution
+========
+
+Die Trefferquote ist der Anteil der richtigen Vorhersagen.
+Richtig sind die beiden Felder auf der Diagonale:
+
+$$\text{Trefferquote}_{\text{Modell}} = \frac{`r rb_vb` + `r rd_vd`}{`r n`} = `r dezm(quote_modell)`$$
+
+Tatsächlich bestanden haben `r rb_vb` + `r rb_vd` = `r n_b` Studierende, durchgefallen sind `r rd_vb` + `r rd_vd` = `r n_d`.
+Das Nullmodell sagt deshalb immer „`r if (n_b >= n_d) "bestanden" else "durchgefallen"`“ vorher und liegt bei allen richtig, die tatsächlich `r if (n_b >= n_d) "bestanden haben" else "durchgefallen sind"`:
+
+$$\text{Trefferquote}_{\text{Null}} = \frac{`r max(n_b, n_d)`}{`r n`} = `r dezm(quote_null)`$$
+
+Der Vorsprung des Modells beträgt
+
+$$`r dezm(quote_modell)` - `r dezm(quote_null)` = `r dezm(vorsprung)`.$$
+
+In R:
+
+```{r results = "asis"}
+r_zeile(sprintf("(%d + %d) / %d - %d / %d", rb_vb, rd_vd, n, max(n_b, n_d), n))
+```
+
+`r if (vorsprung > 0) paste0("Das Modell ist um ", dez(100 * vorsprung, 0), " Prozentpunkte besser als das Nullmodell, also nur wenig.") else paste0("Das Modell ist sogar um ", dez(100 * abs(vorsprung), 0), " Prozentpunkte schlechter als das Nullmodell, obwohl seine Trefferquote von ", dez(100 * quote_modell, 0), " % auf den ersten Blick gut klingt.")`
+Eine Trefferquote ohne Vergleichswert ist wertlos: Wenn die meisten bestehen, erreicht schon das Raten der häufigeren Kategorie eine hohe Trefferquote.
+
+Die gesuchte Zahl lautet `r dez(sol)`.
+
+Aufgabenname: `trefferquote-vs-nullmodell-num`
+
+
+Meta-information
+================
+exname: trefferquote-vs-nullmodell-num
+extype: num
+expoints: 1
+exsolution: `r exams::fmt(sol, 2)`
+extol: `r exams::fmt(tol, 3)`
+
+
+---
+
+Categories:
+
+- regression
+- logistic-regression
+- bayes
+- num
+- dyn
