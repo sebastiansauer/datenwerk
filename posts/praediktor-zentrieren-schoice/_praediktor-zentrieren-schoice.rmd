@@ -9,26 +9,26 @@ categories:
 
 Question
 ========
-Warum wird der Prädiktor *Gewicht* im Kung-Regressionsmodell zentriert (d. h. `weight_c = weight - mean(weight)` gebildet), bevor das Modell berechnet wird?
+Warum wird der Prädiktor *Körpermasse* im Regressionsmodell für die Flossenlänge der Adelie-Pinguine zentriert (d. h. `body_mass_kg_c = body_mass_kg - mean(body_mass_kg)` gebildet), bevor das Modell berechnet wird?
 
 Answerlist
 ----------
-* Durch die Zentrierung entspricht der Achsenabschnitt $\beta_0$ der (mittleren) Körpergröße bei *durchschnittlichem* Gewicht -- ohne Zentrierung würde $\beta_0$ die (unrealistische) Körpergröße bei einem Gewicht von 0 kg angeben.
+* Durch die Zentrierung entspricht der Achsenabschnitt $\beta_0$ der (mittleren) Flossenlänge bei *durchschnittlicher* Körpermasse -- ohne Zentrierung würde $\beta_0$ die (unrealistische) Flossenlänge bei einer Körpermasse von 0 kg angeben.
 * Zentrieren ist nötig, damit das Regressionsgewicht $\beta_1$ überhaupt berechnet werden kann.
-* Durch das Zentrieren ändert sich die Steigung der Regressionsgeraden ($\beta_1$), wodurch der Zusammenhang zwischen Gewicht und Größe stärker erscheint.
-* Zentrieren dient dazu, negative Gewichtswerte aus dem Datensatz zu entfernen.
+* Durch das Zentrieren ändert sich die Steigung der Regressionsgeraden ($\beta_1$), wodurch der Zusammenhang zwischen Körpermasse und Flossenlänge stärker erscheint.
+* Zentrieren dient dazu, negative Körpermassewerte aus dem Datensatz zu entfernen.
 * Ohne Zentrierung könnte man mit `stan_glm()` gar kein Regressionsmodell mit dieser Variablen berechnen.
 
 Solution
 ========
-Ohne Zentrierung gibt der Achsenabschnitt $\beta_0$ die vorhergesagte Körpergröße bei einem Gewicht von *0 kg* an -- ein biologisch unsinniger, nicht interpretierbarer Wert. Zieht man hingegen von jedem Gewichtswert den Stichprobenmittelwert ab (Zentrieren), entspricht $\beta_0$ der Körpergröße einer Person mit *durchschnittlichem* Gewicht, was inhaltlich sinnvoll interpretierbar ist. Richtig ist also die Begründung über die Interpretierbarkeit von $\beta_0$.
+Ohne Zentrierung gibt der Achsenabschnitt $\beta_0$ die vorhergesagte Flossenlänge bei einer Körpermasse von *0 kg* an -- ein biologisch unsinniger, nicht interpretierbarer Wert. Zieht man hingegen von jedem Körpermassewert den Stichprobenmittelwert ab (Zentrieren), entspricht $\beta_0$ der Flossenlänge eines Pinguins mit *durchschnittlicher* Körpermasse, was inhaltlich sinnvoll interpretierbar ist. Richtig ist also „Durch die Zentrierung entspricht der Achsenabschnitt $\beta_0$ der (mittleren) Flossenlänge bei *durchschnittlicher* Körpermasse -- ohne Zentrierung würde $\beta_0$ die (unrealistische) Flossenlänge bei einer Körpermasse von 0 kg angeben“.
 
 Warum die Distraktoren falsch sind:
 
-* "Zentrieren ist nötig, damit $\beta_1$ überhaupt berechnet werden kann" ist falsch: $\beta_1$ (die Steigung, also der Zusammenhang zwischen Gewicht und Größe) lässt sich auch ohne Zentrierung berechnen -- die Zentrierung ändert lediglich die *Interpretierbarkeit des Achsenabschnitts*, nicht die grundsätzliche Berechenbarkeit des Modells.
-* "Durch das Zentrieren ändert sich die Steigung ($\beta_1$)" ist falsch: Zentrieren ist eine reine Verschiebung (Subtraktion einer Konstanten) und ändert die *Steigung* der Regressionsgeraden nicht -- nur die Lage der Gerade entlang der X-Achse (bzw. die Interpretation des Achsenabschnitts) verändert sich.
-* "Zentrieren dient dazu, negative Gewichtswerte zu entfernen" ist falsch: Zentrieren erzeugt zwar rechnerisch negative Werte für `weight_c` (bei unterdurchschnittlichem Gewicht), das ist aber gerade beabsichtigt (Abweichung vom Mittelwert) und hat nichts mit dem "Entfernen" negativer Werte aus dem Originaldatensatz `weight` zu tun.
-* "Ohne Zentrierung könnte `stan_glm()` gar kein Modell berechnen" ist falsch: `stan_glm()` kann Regressionsmodelle grundsätzlich auch mit unzentrierten Prädiktoren berechnen -- Zentrieren ist eine Frage der Interpretierbarkeit, keine technische Notwendigkeit für die Berechnung.
+* „Zentrieren ist nötig, damit das Regressionsgewicht $\beta_1$ überhaupt berechnet werden kann“ ist falsch: $\beta_1$ (die Steigung, also der Zusammenhang zwischen Körpermasse und Flossenlänge) lässt sich auch ohne Zentrierung berechnen -- die Zentrierung ändert lediglich die *Interpretierbarkeit des Achsenabschnitts*, nicht die grundsätzliche Berechenbarkeit des Modells.
+* „Durch das Zentrieren ändert sich die Steigung der Regressionsgeraden ($\beta_1$), wodurch der Zusammenhang zwischen Körpermasse und Flossenlänge stärker erscheint“ ist falsch: Zentrieren ist eine reine Verschiebung (Subtraktion einer Konstanten) und ändert die *Steigung* der Regressionsgeraden nicht -- nur die Lage der Gerade entlang der X-Achse (bzw. die Interpretation des Achsenabschnitts) verändert sich.
+* „Zentrieren dient dazu, negative Körpermassewerte aus dem Datensatz zu entfernen“ ist falsch: Zentrieren erzeugt zwar rechnerisch negative Werte für `body_mass_kg_c` (bei unterdurchschnittlicher Körpermasse), das ist aber gerade beabsichtigt (Abweichung vom Mittelwert) und hat nichts mit dem "Entfernen" negativer Werte aus dem Originaldatensatz `body_mass_kg` zu tun.
+* „Ohne Zentrierung könnte man mit `stan_glm()` gar kein Regressionsmodell mit dieser Variablen berechnen“ ist falsch: `stan_glm()` kann Regressionsmodelle grundsätzlich auch mit unzentrierten Prädiktoren berechnen -- Zentrieren ist eine Frage der Interpretierbarkeit, keine technische Notwendigkeit für die Berechnung.
 
 
 Aufgabenname: `praediktor-zentrieren-schoice`

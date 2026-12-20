@@ -1,10 +1,4 @@
 ---
-exname: bath42
-extype: num
-expoints: 1
-exsolution: 0.39
-extol: 0.02
-exshuffle: no
 categories:
 - quiz
 - probability
@@ -12,172 +6,81 @@ categories:
 - num
 - qm2
 - qm2-pruefung2023
+- paper
 date: '2023-11-08'
 slug: bath42
 title: bath42
-
+execute:
+  echo: false
 ---
-
-
 
 
 ```{r global-knitr-options, include=FALSE, message=FALSE}
 knitr::opts_chunk$set(fig.pos = 'H',
                       fig.asp = 0.618,
                       fig.width = 4,
-                      fig.cap = "", 
+                      fig.cap = "",
                       fig.path = "",
-                      echo = TRUE,
+                      echo = FALSE,
                       message = FALSE,
                       fig.show = "hold")
 ```
 
 
-```{r}
-#| include: false
-library(ggpubr)
-```
-
-
-
-
-## Aufgabe
-
-```{r, echo = FALSE}
-p <- .9
+```{r echo = FALSE}
 k <- 6
+n <- 9
 wasser_erde <- .7
 wasser_bath42 <- .9
-n <- 9
+
+lik_erde <- dbinom(x = k, size = n, prob = wasser_erde)
+lik_bath42 <- dbinom(x = k, size = n, prob = wasser_bath42)
+
+# gleiche Priori-Wahrscheinlichkeiten kürzen sich heraus
+post_bath42 <- lik_bath42 / (lik_erde + lik_bath42)
+sol <- round(post_bath42, 2)
 ```
 
 
-Mehrere Proben werden zu einem unbekannten Planeten geschossen. Die Forschungsfrage lautet: Ist es die Erde `r wasser_erde` oder der Planet "Bath42" mit `r wasser_bath42` Wasseranteil?
 
-Wir sind indifferent (apriori) zu den Parameterwerten. 
+Question
+========
 
-Daten: `r k` Treffer (Wasser) von `r n` Versuchen (Proben).
+Mehrere Proben werden zu einem unbekannten Planeten geschossen. Die Forschungsfrage lautet: Ist es die Erde (Wasseranteil `r wasser_erde`) oder der Planet "Bath42" (Wasseranteil `r wasser_bath42`)?
 
-Behauptung: "Das ist fast sicher Bath42!".
+Wir sind a priori indifferent zwischen den beiden Hypothesen.
 
-Aufgabe: *Wie groß ist die Wahrscheinlichkeit, dass es sich um Bath42 handelt (und nicht um die Erde)?*
+Daten: `r k` Treffer (Wasser) bei `r n` Versuchen (Proben).
+
+Behauptung: "Das ist fast sicher Bath42!"
+
+*Wie groß ist die Wahrscheinlichkeit, dass es sich um Bath42 handelt (und nicht um die Erde)?*
 
 Hinweise:
 
-- Orientieren Sie sich im Übrigen an den [allgemeinen Hinweisen des Datenwerks](https://sebastiansauer.github.io/datenwerk/Hinweise.html).
+- Geben Sie die Wahrscheinlichkeit als Anteil an (nicht in Prozent).
+- Runden Sie auf zwei Dezimalstellen.
 
 
 
+Solution
+========
 
+Da wir a priori indifferent sind, gilt $Pr(\text{Erde}) = Pr(\text{Bath42}) = 0.5$; die Priori-Werte kürzen sich in Bayes' Theorem heraus.
 
-</br>
-</br>
-</br>
-</br>
-</br>
-</br>
-</br>
-</br>
-</br>
-</br>
+Die Likelihoods (Binomialverteilung mit $n = `r n`$, $k = `r k`$):
 
-## Lösung
+$$L(\text{Erde}) = \binom{`r n`}{`r k`} \cdot `r wasser_erde`^{`r k`} \cdot `r 1 - wasser_erde`^{`r n - k`} \approx `r round(lik_erde, 4)`$$
 
+$$L(\text{Bath42}) = \binom{`r n`}{`r k`} \cdot `r wasser_bath42`^{`r k`} \cdot `r round(1 - wasser_bath42, 1)`^{`r n - k`} \approx `r round(lik_bath42, 4)`$$
 
-Da wir indifferent apriori sind, ist der Parameterwert mit der höchsten Likelihood am wahrscheinlichsten.
-Der höchsten Likelihood hat der Parameter, der gleich den Daten ist.
-Das ist:
+Der Binomialkoeffizient $\binom{`r n`}{`r k`} = `r choose(n, k)`$ ist in beiden Likelihoods gleich und kürzt sich ebenfalls heraus.
 
-```{r}
-k/n
-```
+$$Pr(\text{Bath42} \mid D) = \frac{L(\text{Bath42})}{L(\text{Erde}) + L(\text{Bath42})} \approx \frac{`r round(lik_bath42, 4)`}{`r round(lik_erde, 4)` + `r round(lik_bath42, 4)`} \approx `r sol`$$
 
+Die Behauptung ist also falsch: Die Daten sprechen eher für die Erde. Bei einem Wasseranteil von 0.9 sind drei Nicht-Treffer in neun Versuchen recht unwahrscheinlich.
 
-Schauen wir uns die Likelihoods für alle Parameterwerte $0, 0.1, 0.2, \ldots, 1$ an.
-
-Hier ist eine *Seq*uenz dieser Parameterwerte:
-
-```{r}
-parameterwerte <- seq(0, 1, by = .1)
-parameterwerte
-```
-
-
-Und hier sind die zugehörigen Likelihoods:
-
-```{r}
-library(tidyverse)
-
-likelihoods <-
-  tibble(
-    parameterwerte = parameterwerte,
-    likelihoods = dbinom(x = k, size = n, prob = parameterwerte))
-
-likelihoods
-```
-
-Wie man sieht, hat der Parameterwert, der den Daten am nächsten kommt, die höchste Likelihood.
-
-
-Die Post-Wahrscheinlichkeit können in gewohnter Manier mit Bayes' Theorem berechnen. 
-Vielleicht am einfachsten mit der Bayes-Box.
-
-Eine Funktion, die die Bayes-Box berechnet, kann man sich so importieren:
-
-```{r}
-# devtools::install_github("https://github.com/sebastiansauer/prada")  installieren
-library(prada) 
-```
-
-Oder so:
-
-```{r}
-source("https://raw.githubusercontent.com/sebastiansauer/prada/master/R/NAME_bayesbox.R")
-```
-
-
-
-
-Unsere Informationen sind:
-
-```{r}
-p_Erde <- .5
-p_Bath42 <- .5
-Lik_Erde <- dbinom(x = k, size = n, prob = wasser_erde)
-Lik_Bath42 <- dbinom(x = k, size = n, prob = wasser_bath42)
-```
-
-
-```{r}
-bb <- bayesbox(hyps = c("Erde", "Bath42"), 
-               priors = 1, 
-               liks = c(Lik_Erde, Lik_Bath42),
-               round = 2)
-bb
-```
-
-Falsch. Die Daten sprechen eher für die Erde.
-
-
-```{r}
-#| echo: false
-#| fig-asp: .618
-
-ggbarplot(bb, title = "Posteriorwahrscheinlichkeiten", 
-          x = "hyps",
-          y = "post_std",
-          label = TRUE,
-          xlab = "Hypothesen", ylab = "Wahrscheinlichkeiten")
-```
-
-
-
-Answerlist
-----------
-
-
-* *Falsch*
-* Wahr
+Die Lösung lautet `r sol`.
 
 
 Aufgabenname: `bath42`
@@ -185,17 +88,20 @@ Aufgabenname: `bath42`
 
 
 
-
-
-
+Meta-information
+================
+exname: bath42
+extype: num
+expoints: 1
+exsolution: `r sol`
+extol: 0.02
 
 
 ---
 
-Categories: 
+Categories:
 
-- quiz
 - probability
 - bayes
 - num
-
+- paper

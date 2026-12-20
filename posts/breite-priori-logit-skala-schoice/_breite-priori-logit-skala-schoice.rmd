@@ -1,0 +1,51 @@
+---
+title: breite-priori-logit-skala-schoice
+date: '2026-12-20'
+categories:
+- regression
+- bayes
+- paper
+---
+
+Question
+========
+Für den Achsenabschnitt $\beta_0$ einer logistischen Regression schlägt jemand die Priori-Verteilung $\operatorname{Normal}(0, 10)$ vor, "weil eine breite Priori-Verteilung bescheiden ist und wenig Vorwissen behauptet". Was spricht dagegen?
+
+Answerlist
+----------
+* Rechnet man Werte aus $\operatorname{Normal}(0, 10)$ mit der logistischen Funktion in Wahrscheinlichkeiten um, häufen sie sich nahe 0 und nahe 1. Die Priori-Verteilung behauptet also, das Ereignis sei fast sicher oder fast unmöglich.
+* Gar nichts: Eine auf der Logit-Skala breite Priori-Verteilung ist auch auf der Skala der Wahrscheinlichkeit ungefähr gleichverteilt zwischen 0 und 1.
+* Eine Standardabweichung von 10 erlaubt negative Werte für $\beta_0$; diese würden zu negativen Wahrscheinlichkeiten führen.
+* Mit $\operatorname{Normal}(0, 10)$ häufen sich die Wahrscheinlichkeiten um 0.5; die Priori-Verteilung ist also viel zu eng.
+* Breite Priori-Verteilungen sind in logistischen Regressionen nicht erlaubt, weil `stan_glm()` mit `family = binomial()` nur Standardabweichungen bis 2.5 akzeptiert.
+
+Solution
+========
+Die Logit-Skala ist nicht die Skala, auf der wir denken. Bei $\operatorname{Normal}(0, 10)$ liegen viele Werte jenseits von $\pm 4$; schon ein Logit von 4 entspricht $p \approx 0.98$, ein Logit von $-4$ entspricht $p \approx 0.02$. Zieht man Werte aus dieser Verteilung und rechnet sie mit `plogis()` um, landet der Großteil ganz am Rand bei 0 oder 1. Die angeblich bescheidene Priori-Verteilung behauptet also extremes Vorwissen. $\operatorname{Normal}(0, 1.5)$ verteilt die Wahrscheinlichkeiten dagegen breit über den ganzen Bereich. Faustregel: Prioris auf der Skala prüfen, auf der man denkt. Die erste Option ist korrekt.
+
+Warum die Distraktoren falsch sind:
+
+* Die zweite Option ist genau der Denkfehler, den die Aufgabe prüft: Flach auf der Logit-Skala heißt *nicht* flach auf der Skala der Wahrscheinlichkeit, weil die logistische Funktion nicht linear ist.
+* Die dritte Option verwechselt Logit und Wahrscheinlichkeit. Negative Logits sind erlaubt und bedeuten $p < 0.5$; die logistische Funktion liefert für jeden Logit eine Wahrscheinlichkeit zwischen 0 und 1.
+* Die vierte Option dreht den Befund um. Um 0.5 häufen sich die Werte bei einer *engen* Priori-Verteilung wie $\operatorname{Normal}(0, 0.5)$; bei $\operatorname{Normal}(0, 10)$ ist es umgekehrt.
+* Die fünfte Option erfindet eine technische Grenze. Man kann in `stan_glm()` beliebige Standardabweichungen angeben; das Problem ist inhaltlich, nicht technisch.
+
+Aufgabenname: `breite-priori-logit-skala-schoice`
+
+
+Answerlist
+----------
+* Wahr
+* Falsch
+* Falsch
+* Falsch
+* Falsch
+
+Meta-information
+================
+exname: breite-priori-logit-skala-schoice
+extype: schoice
+expoints: 1
+exsolution: 10000
+exshuffle: 5
+excategory: bayes
