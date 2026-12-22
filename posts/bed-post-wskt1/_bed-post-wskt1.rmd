@@ -4,7 +4,6 @@ categories:
 - bayes
 - post
 - quiz
-- computer
 - paper
 date: '2022-12-09'
 title: Bed-Post-Wskt1
@@ -14,74 +13,27 @@ title: Bed-Post-Wskt1
 
 
 
-```{r libs, include = FALSE}
-library(rstanarm)
-library(tidyverse)
-library(easystats)
-```
-
-
-```{r global-knitr-options, include=FALSE}
-knitr::opts_chunk$set(fig.pos = 'H',
-                      fig.asp = 0.618,
-                      fig.width = 4,
-                      fig.cap = "", 
-                      fig.path = "",
-                      echo = TRUE,
-                      message = FALSE,
-                      fig.show = "hold")
-```
-
-
-
-
-```{r echo = FALSE, message=FALSE}
-Kung_path <-  
-  "https://raw.githubusercontent.com/sebastiansauer/Lehre/main/data/Howell1a.csv"  
-
-d <- read.csv(Kung_path) 
-
-d <-
-  d |> mutate(weight_c = weight - mean(weight))
-
-d <-
-  d |> 
-  filter(age >= 18)
-
-mod <- stan_glm(height ~ weight_c, data = d, refresh = 0)
-
-d_x0 <-
-  d |> 
-  filter(between(weight_c, 9.5, 10.5))
-
-x <- 10
-```
-
-
-
-
 Question
 ========
 
-Beziehen Sie sich auf das Regressionsmodell, für das die Ausgabe mit `stan_glm()` hier dargestellt ist:
+Ein Regressionsmodell sagt die Körpergröße `h` (in cm) anhand des zentrierten Gewichts `wc` ("weight centered", in kg) vorher:
 
-```{r echo=FALSE}
-parameters(mod)
-```
+$$
+\begin{aligned}
+\text{h}_i &\sim \mathcal{N}(\mu_i, \sigma)\\
+\mu_i &= \beta_0 + \beta_1 \cdot \text{wc}_i
+\end{aligned}
+$$
 
-Die Daten finden sich hier: `"https://raw.githubusercontent.com/sebastiansauer/Lehre/main/data/Howell1a.csv"`.
-
-
+Für die Koeffizienten gelte $\beta_0 = 145$ und $\beta_1 = 1$.
 
 Betrachten Sie folgende Beziehung (Gleichung bzw. Ungleichung):
 
-$$p(\text{h}_i = 155|\text{wc}_i=`r x`, \alpha, \beta, \sigma) \quad \Box \quad p(\text{h}_i = 160|\text{wc}_i=`r x`, \alpha, \beta, \sigma)$$
+$$p(\text{h}_i = 155|\text{wc}_i=10, \beta_0, \beta_1, \sigma) \quad \Box \quad p(\text{h}_i = 160|\text{wc}_i=10, \beta_0, \beta_1, \sigma)$$
 
 Dabei bezeichnet $p(\cdot)$ die Wahrscheinlichkeits*dichte* (bei einer stetigen Größe wie der Körpergröße hat ein einzelner Wert die Wahrscheinlichkeit null).
-Die in der obigen Beziehung angegebenen Parameter beziehen sich auf das oben dargestellt Modell. `wc` steht für "weight centered", also für zentrierte Gewichtswerte.
-`h` steht für die zu modellierenden Körpergrößen.
 
-Ergänzen Sie das korrekte Zeichen in das Rechteck $\Box$!
+Welches Zeichen beschreibt die Beziehung am genauesten, wenn man es in das Rechteck $\Box$ einsetzt?
 
 Answerlist
 ----------
@@ -95,110 +47,20 @@ Answerlist
 Solution
 ========
 
+Zuerst berechnen wir den vorhergesagten Wert für $\text{wc}_i = 10$:
 
-Als Prädiktorwert (X-Variable) ist $x=`r x`$ gegeben. 
-Der Achsenabschnitt wird mit `r round(mod$coefficients[1], 2)` angegeben, die Steigung mit `r round(mod$coefficients[2], 2)`. 
-Je weiter ein $y_i$ vom vorhergesagten Wert, $\hat{y}$ entfernt ist, desto geringer ist seine Dichte,
-gegeben den Prädiktorwert, das Modell und die Daten.
+$$\mu_i = \beta_0 + \beta_1 \cdot \text{wc}_i = 145 + 1 \cdot 10 = 155$$
 
-Der vorhergesagte Wert $\hat{y}$ lässt sich aus der Tabelle mit den Parameterwerten berechnen:
+Gegeben $\text{wc}_i = 10$ ist die Körpergröße also normalverteilt mit Mittelwert 155.
+Die Dichte einer Normalverteilung ist am Mittelwert am größten und sinkt, je weiter ein Wert vom Mittelwert entfernt ist.
 
-$\hat{y} = \beta_0 + x \cdot \beta_1$ 
+- $\text{h}_i = 155$ liegt genau auf dem Mittelwert: Dort ist die Dichte maximal.
+- $\text{h}_i = 160$ liegt 5 cm über dem Mittelwert: Dort ist die Dichte kleiner.
 
+Das gilt für jeden Wert von $\sigma$; daher muss $\sigma$ nicht bekannt sein.
 
-Für das vorliegende Beispiel heißt das:
-
-
-$\hat{y} = `r round(mod$coefficients[1], 2)` + `r x` \cdot `r round(mod$coefficients[2], 2)`$.
-
-Das Ergebnis ist:
-
-```{r echo=FALSE}
-y_hat <- round(mod$coefficients[1], 2) + x * round(mod$coefficients[2], 2)
-y_hat
-```
-
-
-
-Im Detail:
-
-Pakete starten:
-
-```{r eval=FALSE}
-library(rstanarm)
-library(tidyverse)
-library(easystats)
-```
-
-
-Daten importieren:
-
-```{r}
-Kung_path <-  
-  "https://raw.githubusercontent.com/sebastiansauer/Lehre/main/data/Howell1a.csv"  
-
-d <- read.csv(Kung_path) 
-```
-
-
-Daten zentrieren:
-
-```{r}
-d <-
-  d |> mutate(weight_c = weight - mean(weight))
-```
-
-Nur Erwachsene:
-
-```{r}
-d <-
-  d |> 
-  filter(age >= 18)
-```
-
-
-Modell berechnen:
-
-```{r eval = FALSE}
-mod <- stan_glm(height ~ weight_c, data = d, refresh = 0)
-```
-
-
-Paramter des Modells:
-
-```{r}
-parameters(mod)
-```
-
-
-Modell visualisieren:
-
-```{r eval = FALSE}
-estimate_relation(mod) |> plot()
-```
-
-
-```{r echo = FALSE, out.width="100%"}
-p1 <- 
-estimate_relation(mod) |> 
-  plot() +
-  geom_hline(yintercept = 155, linetype = "dashed") +
-  geom_hline(yintercept = 160, linetype = "dashed") +
-  annotate("point", color = "blue", alpha = .7,
-                size = 5, x = 10, y= 155) +
-  geom_violinhalf(data = d_x0, aes(x = weight_c, y = height),
-                  fill = "red")
-
-p1
-```
-
-
-
-
-Wie man im Diagramm sieht, ist die Dichte bei `x = `r x`` für `y=155` größer als für `y=160`, denn 155 liegt näher am vorhergesagten Wert $\hat{y}$.
-
-Die Dichte für einen bestimmten Y-Wert gegeben x = `r x`` ist auf der Regressionsgeraden am größten (blauer Punkt).
-Die Punkte auf der Regressionsgeraden sind die vorhergesagten Y-Wert ($\hat{y}$) für die gegebenen X-Werte.
+Die Dichte bei 155 ist also größer als die Dichte bei 160; das gesuchte Zeichen ist $\gt$.
+Das Zeichen $\ge$ wäre zwar nicht falsch, aber weniger genau, da Gleichheit ausgeschlossen ist.
 
 
 Aufgabenname: `bed-post-wskt1`
