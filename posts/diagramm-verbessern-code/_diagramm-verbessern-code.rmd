@@ -1,0 +1,118 @@
+---
+extype: string
+exsolution: Freitextantwort, siehe die ausführliche Lösung im Text
+exname: diagramm-verbessern-code
+expoints: 1
+categories:
+- vis
+- R
+- string
+- computer
+date: '2026-12-22'
+slug: diagramm-verbessern-code
+title: 'Diagramm verbessern mit ggplot2'
+execute:
+  echo: false
+---
+
+```{r global-knitr-options, include=FALSE}
+knitr::opts_chunk$set(fig.width = 7,
+                      fig.height = 4,
+                      fig.cap = "",
+                      fig.path = "",
+                      out.width = "100%",
+                      message = FALSE,
+                      warning = FALSE,
+                      echo = FALSE)
+library(dplyr)
+library(ggplot2)
+```
+
+
+## Aufgabe
+
+Der folgende Code erzeugt ein misslungenes Diagramm.
+Es zeigt die mittlere Reichweite von Autos auf der Autobahn (in Meilen pro Gallone Kraftstoff) pro Fahrzeugklasse; der Datensatz `mpg` ist Teil von `ggplot2`.
+
+```{r code-daten, echo = TRUE}
+library(dplyr)
+library(ggplot2)
+
+verbrauch <- mpg |>
+  group_by(class) |>
+  summarise(hwy = mean(hwy))
+```
+
+```{r code-vorher, echo = TRUE}
+ggplot(verbrauch, aes(x = class, y = hwy)) +
+  geom_col(fill = "lightyellow") +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    axis.line = element_line(linewidth = 3),
+    axis.ticks = element_line(linewidth = 2),
+    panel.grid.major = element_line(color = "black")
+  )
+```
+
+Verbessern Sie den Code, so dass
+
+1. sich die Balken deutlich vom Hintergrund abheben,
+2. die Namen der Fahrzeugklassen waagerecht stehen,
+3. die Balken nach der Reichweite sortiert sind,
+4. Achsen und Gitter nicht mehr von den Daten ablenken,
+5. der Mittelwert (auf eine Nachkommastelle gerundet) am Balken steht,
+6. Titel und Achsentitel verständlich sind.
+
+
+</br>
+</br>
+</br>
+</br>
+</br>
+</br>
+</br>
+</br>
+</br>
+</br>
+
+## Lösung
+
+Eine mögliche Lösung:
+
+```{r code-nachher, echo = TRUE}
+ggplot(verbrauch, aes(x = hwy, y = reorder(class, hwy))) +   # 2, 3
+  geom_col(fill = "grey45", width = 0.7) +                   # 1
+  geom_text(aes(label = sprintf("%.1f", hwy)), hjust = -0.3) +  # 5
+  scale_x_continuous(expand = expansion(mult = c(0, 0.12))) +
+  labs(title = "Kleine Autos kommen mit einer Gallone am weitesten",  # 6
+       x = "Mittlere Reichweite (Meilen pro Gallone)",
+       y = NULL) +
+  theme_minimal() +
+  theme(panel.grid = element_blank(),                        # 4
+        axis.text.x = element_blank())
+```
+
+Erläuterung:
+
+1. `fill = "grey45"` statt `"lightyellow"` sorgt für Kontrast.
+2. Die Fahrzeugklasse steht jetzt auf der Y-Achse. So passen die Namen waagerecht, und `angle = 45` entfällt.
+3. `reorder(class, hwy)` sortiert die Klassen nach der Reichweite statt nach dem Alphabet.
+4. Ohne `axis.line` und `axis.ticks` zeichnet `theme_minimal()` keine Achsenlinien; `panel.grid = element_blank()` entfernt das Gitter.
+5. `geom_text()` schreibt den Wert an den Balken; `sprintf("%.1f", hwy)` gibt immer genau eine Nachkommastelle aus. Damit sind die Zahlen an der X-Achse überflüssig. `expansion()` schafft rechts Platz für die Zahlen.
+6. `labs()` setzt Titel und Achsentitel.
+
+Andere Lösungen sind ebenso richtig, etwa `coord_flip()` statt vertauschter Achsen.
+
+
+Aufgabenname: `diagramm-verbessern-code`
+
+
+---
+
+Categories:
+
+- vis
+- R
+- string
+- computer

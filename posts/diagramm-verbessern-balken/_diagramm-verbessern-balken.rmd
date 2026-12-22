@@ -1,0 +1,115 @@
+---
+extype: string
+exsolution: Freitextantwort, siehe die ausführliche Lösung im Text
+exname: diagramm-verbessern-balken
+expoints: 1
+categories:
+- vis
+- string
+- paper
+date: '2026-12-22'
+slug: diagramm-verbessern-balken
+title: 'Diagramm verbessern: Balkendiagramm'
+execute:
+  echo: false
+---
+
+```{r global-knitr-options, include=FALSE}
+knitr::opts_chunk$set(fig.width = 7,
+                      fig.height = 4.5,
+                      fig.cap = "",
+                      fig.path = "",
+                      out.width = "100%",
+                      message = FALSE,
+                      warning = FALSE,
+                      echo = FALSE)
+library(dplyr)
+library(ggplot2)
+```
+
+
+## Aufgabe
+
+Das folgende Diagramm zeigt die Anzahl der Studierenden pro Studiengang an einer (fiktiven) Hochschule.
+Es soll die Frage beantworten: *Welche Studiengänge haben die meisten Studierenden?*
+
+```{r balken-vorher}
+studium <- tibble(
+  fach = c("Betriebswirtschaftslehre", "Gesundheitsmanagement",
+           "Kommunikationsdesign", "Maschinenbau",
+           "Soziale Arbeit", "Wirtschaftsinformatik",
+           "Wirtschaftspsychologie"),
+  n = c(412, 138, 95, 187, 265, 221, 304)
+)
+
+ggplot(studium, aes(x = fach, y = n)) +
+  geom_col(fill = "grey90") +
+  labs(x = "fach", y = "n") +
+  theme_minimal(base_size = 13) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),
+        axis.line = element_line(linewidth = 3, color = "black"),
+        axis.ticks = element_line(linewidth = 2, color = "black"),
+        panel.grid.major = element_line(color = "grey50"))
+```
+
+a) Nennen Sie *fünf* Mängel der Gestaltung dieses Diagramms.
+b) Schlagen Sie zu jedem Mangel eine konkrete Verbesserung vor.
+c) Skizzieren Sie (von Hand) eine verbesserte Version des Diagramms. Ungefähre Balkenlängen genügen.
+
+
+</br>
+</br>
+</br>
+</br>
+</br>
+</br>
+</br>
+</br>
+</br>
+</br>
+
+## Lösung
+
+**a) und b) Mängel und Verbesserungen**
+
+1. *Schräge Beschriftung*: Die Namen der Studiengänge stehen im 45-Grad-Winkel; man muss den Kopf neigen und liest langsamer. **Besser**: Achsen tauschen, also liegende Balken zeichnen. Dann stehen auch lange Namen waagerecht.
+2. *Schwacher Kontrast*: Die hellgrauen Balken heben sich kaum vom weißen Hintergrund ab, dabei sind sie das Wichtigste im Bild. **Besser**: Balken in einem deutlich dunkleren Ton füllen.
+3. *Zu dicke Achsen*: Die Achsenlinien und -striche ziehen den Blick auf sich, tragen aber kaum Information. **Besser**: dünne Linien oder ganz weglassen.
+4. *Zu kräftiges Gitter*: Die Gitterlinien sind dunkler als die Daten. **Besser**: hellgraue, dünne Linien; oder gar kein Gitter, wenn die Werte am Balken stehen.
+5. *Ungünstige Reihenfolge*: Die Balken sind alphabetisch sortiert, die Frage zielt aber auf die Rangfolge. **Besser**: nach der Anzahl sortieren.
+6. *Unklare Achsentitel*: "fach" und "n" sind Variablennamen aus dem Datensatz. **Besser**: verständliche Namen wie "Anzahl der Studierenden".
+7. *Werte schlecht ablesbar*: Die genaue Anzahl muss man an der Achse schätzen. **Besser**: die Zahl direkt an den Balken schreiben.
+
+Fünf dieser Punkte genügen.
+
+**c) Verbesserte Version**
+
+```{r balken-nachher}
+ggplot(studium, aes(x = n, y = reorder(fach, n))) +
+  geom_col(fill = "#777777", width = 0.7) +
+  geom_text(aes(label = n), hjust = -0.3, fontface = "bold") +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.12))) +
+  labs(title = "Betriebswirtschaftslehre hat die meisten Studierenden",
+       subtitle = "Anzahl der Studierenden pro Studiengang",
+       x = NULL, y = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(panel.grid = element_blank(),
+        axis.text.x = element_blank(),
+        axis.text.y = element_text(color = "black"),
+        plot.title.position = "plot",
+        plot.title = element_text(face = "bold"))
+```
+
+Die Daten sind dieselben, aber jetzt ist die Frage auf einen Blick beantwortet.
+
+
+Aufgabenname: `diagramm-verbessern-balken`
+
+
+---
+
+Categories:
+
+- vis
+- string
+- paper

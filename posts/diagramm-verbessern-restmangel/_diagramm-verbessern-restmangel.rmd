@@ -1,0 +1,93 @@
+---
+categories:
+- vis
+- schoice
+- quiz
+- paper
+date: '2026-12-22'
+slug: diagramm-verbessern-restmangel
+title: 'Diagramm verbessern: Welcher Mangel bleibt?'
+execute:
+  echo: false
+---
+
+```{r global-knitr-options, include=FALSE}
+knitr::opts_chunk$set(fig.width = 7,
+                      fig.height = 4,
+                      fig.cap = "",
+                      fig.path = "",
+                      out.width = "100%",
+                      message = FALSE,
+                      warning = FALSE,
+                      echo = FALSE)
+library(dplyr)
+library(ggplot2)
+```
+
+Question
+========
+
+Diagramm A zeigt Messwerte von Pinguinen (Datensatz `penguins`) und hat mehrere Mängel.
+Diagramm B ist eine überarbeitete Version mit denselben Daten.
+
+```{r restmangel}
+library(patchwork)
+pinguine <- palmerpenguins::penguins |>
+  filter(!is.na(flipper_length_mm), !is.na(body_mass_g))
+
+basis <- ggplot(pinguine, aes(flipper_length_mm, body_mass_g))
+
+pa <- basis +
+  geom_point(color = "grey88") +
+  scale_x_continuous(breaks = seq(170, 230, by = 10)) +
+  labs(tag = "A") +
+  theme_bw(base_size = 13) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),
+        axis.line = element_line(linewidth = 3, color = "black"),
+        axis.ticks = element_line(linewidth = 2, color = "black"),
+        panel.grid = element_line(color = "grey60"))
+
+pb <- basis +
+  geom_point(color = "#4D4D4D", alpha = 0.6) +
+  scale_x_continuous(breaks = seq(170, 230, by = 20)) +
+  labs(tag = "B") +
+  theme_classic(base_size = 13) +
+  theme(axis.line = element_line(linewidth = 0.4))
+
+pa + pb
+```
+
+Welcher Mangel von Diagramm A besteht in Diagramm B *weiterhin*?
+
+Answerlist
+----------
+* Die Achsentitel sind Variablennamen statt verständlicher Bezeichnungen.
+* Die Datenpunkte heben sich nur schwach vom weißen Hintergrund ab.
+* Die Achsenlinien sind so dick, dass sie von den Daten ablenken.
+* Die Werte an der X-Achse sind schräg gestellt statt waagerecht.
+* Die Gitterlinien sind so kräftig, dass sie stärker auffallen als die Daten.
+
+Solution
+========
+
+In Diagramm B stehen an den Achsen weiterhin "flipper_length_mm" und "body_mass_g", also die Variablennamen aus dem Datensatz. Besser wären "Flossenlänge (mm)" und "Körpergewicht (g)". Alle anderen genannten Mängel sind behoben.
+
+
+Aufgabenname: `diagramm-verbessern-restmangel`
+
+
+Answerlist
+----------
+* Richtig. Die Achsentitel wurden nicht geändert.
+* Falsch. Die Punkte sind in B dunkelgrau und gut zu sehen.
+* Falsch. Die Achsenlinien sind in B dünn.
+* Falsch. Die Werte stehen in B waagerecht, weil es weniger sind.
+* Falsch. Diagramm B hat keine Gitterlinien.
+
+Meta-information
+================
+exname: diagramm-verbessern-restmangel
+extype: schoice
+expoints: 1
+exsolution: 10000
+exshuffle: TRUE

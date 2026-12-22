@@ -1,0 +1,123 @@
+---
+extype: string
+exsolution: Freitextantwort, siehe die ausführliche Lösung im Text
+exname: diagramm-verbessern-taeuschung
+expoints: 1
+categories:
+- vis
+- string
+- paper
+date: '2026-12-22'
+slug: diagramm-verbessern-taeuschung
+title: 'Diagramm verbessern: hässlich oder irreführend?'
+execute:
+  echo: false
+---
+
+```{r global-knitr-options, include=FALSE}
+knitr::opts_chunk$set(fig.width = 7,
+                      fig.height = 4,
+                      fig.cap = "",
+                      fig.path = "",
+                      out.width = "100%",
+                      message = FALSE,
+                      warning = FALSE,
+                      echo = FALSE)
+library(dplyr)
+library(ggplot2)
+```
+
+
+## Aufgabe
+
+Eine Firma hat an drei Standorten die Zufriedenheit der Kundschaft erhoben (fiktive Daten).
+In der Pressemitteilung steht dazu: "Standort Süd lässt die Konkurrenz weit hinter sich!"
+
+```{r taeuschung-vorher}
+zufrieden <- tibble(standort = c("Standort Nord", "Standort Mitte", "Standort Süd"),
+                    prozent = c(82, 84, 87)) |>
+  mutate(standort = factor(standort, levels = standort))
+
+ggplot(zufrieden, aes(standort, prozent)) +
+  geom_col(fill = "grey88") +
+  coord_cartesian(ylim = c(81, 87.5), expand = FALSE, xlim = c(0.4, 3.6)) +
+  scale_y_continuous(breaks = 81:87) +
+  labs(x = "standort", y = "Zufriedene Kundschaft (Prozent)") +
+  theme_minimal(base_size = 13) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),
+        axis.line = element_line(linewidth = 3, color = "black"),
+        axis.ticks = element_line(linewidth = 2, color = "black"),
+        panel.grid.minor = element_blank())
+```
+
+a) Einer der Mängel dieses Diagramms führt *inhaltlich in die Irre*. Welcher ist es?
+b) Wie viel Mal so hoch wie der Balken von Nord ist der Balken von Süd *gezeichnet*? Wie groß ist das Verhältnis der *tatsächlichen* Werte?
+c) Nennen Sie drei weitere Mängel, die das Diagramm nur schlechter lesbar machen, und je eine Verbesserung.
+d) Ein Kollege hat nur die Mängel aus c) behoben. Warum ist das womöglich sogar schlimmer als das ursprüngliche Diagramm?
+
+
+</br>
+</br>
+</br>
+</br>
+</br>
+</br>
+</br>
+</br>
+</br>
+</br>
+
+## Lösung
+
+**a) Der irreführende Mangel**
+
+Die Y-Achse beginnt bei 81 statt bei 0. Bei Balken liest man den Wert an der *Länge* ab; diese Länge stimmt nur, wenn der Balken bei 0 beginnt.
+
+**b) Gezeichnetes und tatsächliches Verhältnis**
+
+- Gezeichnet: $(87 - 81) / (82 - 81) = 6 / 1 = 6$. Der Balken von Süd ist 6-mal so hoch wie der von Nord.
+- Tatsächlich: $87 / 82 \approx 1.06$. Der Wert von Süd ist nur rund 6 % höher (5 Prozentpunkte).
+
+**c) Mängel der Lesbarkeit** (drei genügen)
+
+1. *Schräge Beschriftung*: Die Namen sind kurz genug, um waagerecht zu stehen.
+2. *Schwacher Kontrast*: Die hellgrauen Balken dunkler füllen.
+3. *Zu dicke Achsen*: Dünne Linien verwenden oder die Linien weglassen.
+4. *Unklarer Achsentitel*: "standort" ist ein Variablenname und überflüssig, weil die Namen der Standorte für sich sprechen.
+5. *Werte nur an der Achse ablesbar*: Die Prozentwerte direkt an die Balken schreiben.
+
+**d) Schöner, aber weiterhin falsch**
+
+Das Diagramm sähe nun professionell aus und ließe sich mühelos lesen. Der falsche Eindruck ("weit hinter sich") bliebe aber und würde schneller und glaubwürdiger vermittelt. Gute Gestaltung ersetzt also nicht die ehrliche Darstellung.
+
+**Verbesserte Version**
+
+```{r taeuschung-nachher}
+ggplot(zufrieden, aes(standort, prozent)) +
+  geom_col(fill = "#777777", width = 0.7) +
+  geom_text(aes(label = paste(prozent, "%")), vjust = -0.5, fontface = "bold") +
+  scale_y_continuous(limits = c(0, 100), expand = c(0, 0)) +
+  labs(title = "Die Zufriedenheit ist an allen Standorten ähnlich hoch",
+       subtitle = "Anteil der zufriedenen Kundschaft",
+       x = NULL, y = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(panel.grid = element_blank(),
+        axis.text.y = element_blank(),
+        axis.text.x = element_text(color = "black"),
+        plot.title.position = "plot",
+        plot.title = element_text(face = "bold"))
+```
+
+Möchte man die kleinen Unterschiede genauer zeigen, eignet sich ein Punktdiagramm: Punkte liest man an ihrer *Lage* ab, daher muss die Achse dort nicht bei 0 beginnen.
+
+
+Aufgabenname: `diagramm-verbessern-taeuschung`
+
+
+---
+
+Categories:
+
+- vis
+- string
+- paper

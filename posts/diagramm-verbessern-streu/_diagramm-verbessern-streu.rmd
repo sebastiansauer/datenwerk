@@ -1,0 +1,121 @@
+---
+extype: string
+exsolution: Freitextantwort, siehe die ausführliche Lösung im Text
+exname: diagramm-verbessern-streu
+expoints: 1
+categories:
+- vis
+- string
+- paper
+date: '2026-12-22'
+slug: diagramm-verbessern-streu
+title: 'Diagramm verbessern: Streudiagramm'
+execute:
+  echo: false
+---
+
+```{r global-knitr-options, include=FALSE}
+knitr::opts_chunk$set(fig.width = 7,
+                      fig.height = 4.5,
+                      fig.cap = "",
+                      fig.path = "",
+                      out.width = "100%",
+                      message = FALSE,
+                      warning = FALSE,
+                      echo = FALSE)
+library(dplyr)
+library(ggplot2)
+```
+
+
+## Aufgabe
+
+Das folgende Diagramm zeigt Messwerte von Pinguinen dreier Arten (Datensatz `penguins`).
+Es soll die Frage beantworten: *Hängt das Körpergewicht mit der Flossenlänge zusammen, und wie unterscheiden sich die Arten?*
+
+```{r streu-vorher}
+pinguine <- palmerpenguins::penguins |>
+  filter(!is.na(flipper_length_mm), !is.na(body_mass_g))
+
+ggplot(pinguine, aes(flipper_length_mm, body_mass_g, color = species)) +
+  geom_point(size = 1) +
+  scale_color_manual(values = c("#FFF3B0", "#FFE9C7", "#E6F2D5")) +
+  scale_x_continuous(breaks = seq(170, 235, by = 5)) +
+  theme_bw(base_size = 13) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1),
+        axis.line = element_line(linewidth = 3, color = "black"),
+        axis.ticks = element_line(linewidth = 2, color = "black"),
+        panel.grid.major = element_line(color = "grey60"),
+        panel.grid.minor = element_line(color = "grey60"))
+```
+
+a) Nennen Sie *fünf* Mängel der Gestaltung dieses Diagramms.
+b) Schlagen Sie zu jedem Mangel eine konkrete Verbesserung vor.
+c) Welchen der Mängel würden Sie *zuerst* beheben, wenn Sie nur einen einzigen beheben dürften? Begründen Sie kurz.
+
+
+</br>
+</br>
+</br>
+</br>
+</br>
+</br>
+</br>
+</br>
+</br>
+</br>
+
+## Lösung
+
+**a) und b) Mängel und Verbesserungen**
+
+1. *Schwacher Kontrast*: Die blassen, kleinen Punkte sind auf Weiß kaum zu sehen. **Besser**: kräftige Farben und etwas größere Punkte.
+2. *Arten kaum unterscheidbar*: Die drei Pastelltöne ähneln sich, und die Arten unterscheiden sich *nur* durch die Farbe. **Besser**: klar verschiedene, farbenblind-sichere Farben und zusätzlich verschiedene Symbole (Kreis, Dreieck, Quadrat).
+3. *Zu dicke Achsen*: Sie dominieren das Bild. **Besser**: dünne Linien.
+4. *Zu dichtes, dunkles Gitter*: Es überdeckt optisch die Daten. **Besser**: weglassen oder dünn und hellgrau zeichnen.
+5. *Schräge Beschriftung der X-Achse*: Sie ist nur nötig, weil zu viele Werte an der Achse stehen. **Besser**: weniger Werte (z. B. alle 10 oder 20 mm), dann passen sie waagerecht.
+6. *Unklare Achsentitel*: "flipper_length_mm" und "body_mass_g" sind Variablennamen. **Besser**: "Flossenlänge (mm)" und "Körpergewicht (g)".
+7. *Legende am Rand*: Das Auge springt zwischen Punkten und Legende hin und her. **Besser**: die Arten direkt neben den Punktwolken beschriften.
+
+Fünf dieser Punkte genügen.
+
+**c) Der wichtigste Mangel**
+
+Am besten beginnt man mit dem Kontrast der Punkte (Mangel 1): Die Punkte *sind* die Daten. Solange man sie nicht sieht, lässt sich die Frage nicht beantworten, egal wie schön Achsen und Gitter sind. Gut vertretbar ist auch Mangel 2, denn ohne unterscheidbare Arten bleibt der zweite Teil der Frage offen. Dicke Achsen und schräge Schrift stören dagegen "nur" beim Lesen.
+
+**Verbesserte Version**
+
+```{r streu-nachher}
+namen <- tibble(
+  species = c("Adelie", "Chinstrap", "Gentoo"),
+  x = c(173, 212, 211), y = c(4550, 3500, 6050), hjust = c(0, 0, 1),
+  farbe = c("#B36B00", "#0072B2", "#007A59")
+)
+
+ggplot(pinguine, aes(flipper_length_mm, body_mass_g)) +
+  geom_point(aes(color = species, shape = species), size = 2, alpha = 0.6) +
+  geom_text(data = namen, aes(x, y, label = species, hjust = hjust),
+            color = namen$farbe, fontface = "bold", size = 5) +
+  scale_color_manual(values = c("#E69F00", "#0072B2", "#009E73")) +
+  labs(title = "Je länger die Flossen, desto schwerer der Pinguin",
+       x = "Flossenlänge (mm)", y = "Körpergewicht (g)") +
+  theme_classic(base_size = 13) +
+  theme(legend.position = "none",
+        axis.line = element_line(linewidth = 0.4),
+        plot.title.position = "plot",
+        plot.title = element_text(face = "bold"))
+```
+
+Jetzt erkennt man: Der Zusammenhang ist positiv, und Gentoo-Pinguine sind im Schnitt schwerer und haben längere Flossen als die beiden anderen Arten.
+
+
+Aufgabenname: `diagramm-verbessern-streu`
+
+
+---
+
+Categories:
+
+- vis
+- string
+- paper
