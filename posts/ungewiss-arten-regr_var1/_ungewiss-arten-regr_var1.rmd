@@ -89,7 +89,7 @@ model <- stan_glm(regr_formula, data = mtcars, refresh = 0, chains = 1)  # um ni
 print(model)
 ```
 
-Für den Prädiktor `carb` ist das Regressionsgewicht angegeben unter der Spalte `median`.
+Für den Prädiktor `` `r var_selected` `` ist das Regressionsgewicht angegeben unter der Spalte `median`.
 Dieser Wert entspricht der Punktschätzung in der Population und ist identisch zum Regressiongewicht der Stichprobe.
 
 Die Spalte `MAD_SD` gibt den Standardfehler zur Schätzung des Koeffizienten (der entsprechenden Zeile) wieder.  
@@ -104,8 +104,8 @@ fragen <- c(
 )
 
 lsg_model <-
-  c(coef(model)[1],
-    coef(model)[2],
+  c(se(model)[1],  # MAD_SD des Achsenabschnitts
+    se(model)[2],  # MAD_SD des Regressionsgewichts
     sigma(model))
 
 
@@ -134,7 +134,9 @@ Hinweise:
 Solution
 ========
 
-Die Antwort lautet: `r sol_df$solution[question_selected]`.
+Die Antwort lautet: `r round(sol_df$solution[question_selected], 2)`.
+
+Die Ungewissheit zu Achsenabschnitt und Regressionsgewicht steht jeweils in der Spalte `MAD_SD`, die Ungewissheit innerhalb des Modells in der Zeile `sigma`.
 
 
 Aufgabenname: `ungewiss-arten-regr_var1`
@@ -145,7 +147,7 @@ Aufgabenname: `ungewiss-arten-regr_var1`
 Meta-information
 ================
 extype: num
-exsolution: `r sol_df$solution[question_selected]`
+exsolution: `r exams::fmt(sol_df$solution[question_selected], 2)`
 exname: ungewiss-arten-regr_var1
 expoints: 1
 extol: 0.2

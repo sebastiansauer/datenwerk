@@ -4,6 +4,7 @@ categories:
 - tidymodels
 - num
 - computer
+- schwer
 date: '2023-05-17'
 slug: bike04
 title: bike04
@@ -46,7 +47,7 @@ Wir beziehen uns auf den Datensatz `day`.
 
 Berechnen Sie einen Entscheidungsbaum  mit der Anzahl der aktuell vermieteten Räder als AV und der aktuellen Temperatur als UV!
 
-Tunen Sie alle Paramter; lassen Sie sich 20 Tuningparameter vorschlagen.
+Tunen Sie alle Parameter; lassen Sie sich 20 Tuningparameter vorschlagen.
 
 Geben Sie den MSE an!
 
@@ -127,7 +128,7 @@ Alternativ:
 
 ```{r}
 grid <-
-  grid_latin_hypercube(extract_parameter_set_dials(m1), size = 50)
+  grid_latin_hypercube(extract_parameter_set_dials(m1), size = 20)
 grid
 ```
 
@@ -157,7 +158,8 @@ wf1 <-
 tic()
 fit1 <- tune_grid(
   object = wf1, 
-  resamples = rsmpl)
+  resamples = rsmpl,
+  grid = grid)
 toc()
 fit1
 ```
@@ -192,7 +194,7 @@ fit_testsample %>% collect_metrics()
 ```
 
 ```{r}
-MSE <- fit_testsample %>% collect_metrics() %>% pluck(3, 1)
+MSE <- fit_testsample %>% collect_metrics() %>% filter(.metric == "rmse") %>% pull(.estimate) %>% .^2  # RMSE quadriert
 MSE
 ```
 
@@ -229,4 +231,5 @@ Categories:
 - tidymodels
 - num
 - computer
+- schwer
 

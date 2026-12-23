@@ -9,6 +9,7 @@ categories:
 - bayesbox
 - string
 - computer
+- schwer
 date: '2023-11-08'
 slug: groesse01
 title: groesse01
@@ -162,13 +163,16 @@ Das sind unsere Parameterwerte: Jede Kombination eines Mittelwerts und einer Str
 So, bauen wir die Bayes-Box weiter:
 
 ```{r}
-L <- pnorm(183.5, mean = bayes_box$norm_mean, sd = bayes_box$norm_sd)
+L <- 
+  pnorm(183.5, mean = bayes_box$norm_mean, sd = bayes_box$norm_sd) -
+  pnorm(182.5, mean = bayes_box$norm_mean, sd = bayes_box$norm_sd)
 
 bayes_box2 <-
   bayes_box |> 
   mutate(hyp = 1:anzahl_kombinationen,
+         prior = 1,  # jede Hypothese ist apriori gleich plausibel
          lik = L,
-         post_unstand = hyp * lik,
+         post_unstand = prior * lik,
          post_std = post_unstand / sum(post_unstand))
 ```
 
@@ -185,7 +189,7 @@ Warum sieht die Post-Verteilung so komisch aus?
 
 
 
-Die Antwort ist, dass für einen bestimmten Mittelwert jeweils 10 verschiedene SD-Werte zugeordnet sind. Und jeder SD-Wert (für einen MW-Wert) hat eine andere Post-Wahrscheinlichkeit!
+Die Antwort ist, dass für einen bestimmten Mittelwert jeweils 20 verschiedene SD-Werte zugeordnet sind. Und jeder SD-Wert (für einen MW-Wert) hat eine andere Post-Wahrscheinlichkeit!
 
 Was wir machen können, ist die beiden Parameter MW und SD einzeln aufzuschlüsseln, aber gemeinsam zu betrachten:
 
@@ -217,4 +221,5 @@ Categories:
 - bayes
 - bayesbox
 - string
+- schwer
 

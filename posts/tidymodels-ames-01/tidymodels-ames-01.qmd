@@ -77,6 +77,7 @@ ames <-
 Datensatz aufteilen:
 
 ```{r}
+set.seed(42)
 ames_split <- initial_split(ames, prop = 0.80, strata = Sale_Price)
 ames_train <- training(ames_split)
 ames_test  <-  testing(ames_split)
@@ -98,7 +99,7 @@ Modell fitten:
 ```{r}
 fit1 <-
   m1 %>% 
-  fit(Sale_Price ~ Gr_Liv_Area, data = ames)
+  fit(Sale_Price ~ Gr_Liv_Area, data = ames_train)
 ```
 
 
@@ -140,8 +141,10 @@ tidy(fit1_performance)  # ähnlich zu parameters()
 
 
 ```{r, echo = FALSE}
-sol <- 0.484
+sol <- summary(fit1_performance)$r.squared
 ```
+
+Die Lösung lautet: `r exams::fmt(sol)`.
 
 
 Aufgabenname: `tidymodels-ames-01`
@@ -154,8 +157,8 @@ Meta-information
 exname: tidymodels-ames-01
 extype: num
 expoints: 1
-exsolution: `r if (exists("sol")) fmt(sol)`
-extol: 1
+exsolution: `r if (exists("sol")) exams::fmt(sol)`
+extol: 0.02
 exshuffle: false
 
 

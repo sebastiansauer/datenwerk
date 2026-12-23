@@ -1,7 +1,9 @@
 ---
 title: logist-bayes-mtcars5
 date: '2026-07-14'
-categories: null
+categories:
+- todo
+- schwer
 ---
 
 ```{r}
@@ -17,7 +19,7 @@ Question
 
 Betrachten Sie den Datensatz `mtcars`.
 Die Forschungsfrage betreffe den (statistischen) Einfluss von der Zahl der Zylinder, $x_2$, UV, 
-auf die Wahrscheinlichkeit, dass es sich um ein Auto mit Automatik-Schaltung, 
+auf die Wahrscheinlichkeit, dass es sich um ein Auto mit manueller Schaltung (`am = 1`), 
 $y$, AV, handelt.
 Modellieren Sie keinen Interaktionseffekt.
 
@@ -38,7 +40,7 @@ Aufgaben:
 Questionlist
 -----------
 * Ist die Wahrscheinlichkeit für ein Automatik-Getriebe höher bei `cyl=4` im Vergleich zu `cyl=6`, laut dem Modell? Beziehen Sie sich auf die den Punktschätzer der Post-Verteilung.
-* Um welchen Wert unterscheidet sich die Wahrscheinlichkeit?
+* Um welchen Wert unterscheidet sich die Wahrscheinlichkeit zwischen `cyl=4` und `cyl=6` (Punktschätzer; Betrag, also ohne Vorzeichen)?
 
 
 
@@ -87,7 +89,7 @@ pred_pr %>%
   slice_head(n=5)
 ```
 
-Wir haben hier geprüft, wie oft `1` < `2` gilt.
+Wir haben hier geprüft, wie oft `1` > `2` gilt.
 Also: wie oft die Wahrscheinlichkeit für Manuell-Getriebe (`am=1`) bei `cyl=4` höher ist als bei `cyl=6`.
 
 ```{r echo = TRUE}
@@ -95,9 +97,17 @@ pred_pr %>%
   summarise(cyl4_rather_manuell = mean(cyl4_rather_manuell))
 ```
 Diese Wahrscheinlichkeit ist (praktisch) 1, laut dem Modell.
+Wir sind uns also sehr sicher, *dass* es einen Unterschied gibt.
+
+Gefragt ist aber, *wie groß* der Unterschied ist. Dazu berechnen wir die Differenz in jeder Stichprobe und fassen sie mit dem Median zusammen:
 
 ```{r echo  = TRUE}
-sol_b <- 1
+sol_b <- 
+  pred_pr %>% 
+  summarise(diff = median(`1` - `2`)) %>% 
+  pull(diff) %>% 
+  round(2)
+sol_b
 ```
 
 

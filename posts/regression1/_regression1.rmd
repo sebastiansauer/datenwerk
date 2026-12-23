@@ -5,6 +5,7 @@ categories:
 - lm
 - schoice
 - paper
+- schwer
 date: '2023-05-08'
 slug: regression1
 title: regression1
@@ -105,15 +106,20 @@ if(summary(m)$coefficients[2, 4] < 0.05) {
   sign2 <- "_nicht_"
 }
 
+# Modelle mit logarithmierter AV sagen log(y) vorher:
+y_name <- if (type == "lineare") "y" else "log(y)"
+# log(0) ist nicht definiert, daher x=3 statt x=0, wenn x logarithmiert ist:
+x0 <- if (type == "y-x-logarithmisierte") 3 else 0
+
 y_at_x1 <- round(predict(m, newdata = data.frame(x = 1)), 2)
-y_at_x1_wrong <- round(predict(m, newdata = data.frame(x = 0)), 2)
+y_at_x1_wrong <- round(predict(m, newdata = data.frame(x = x0)), 2)
 
 
 y_at_x2 <- round(predict(m, newdata = data.frame(x = 2)), 2)
 y_at_x2_wrong <- round(predict(m, newdata = data.frame(x = 1)), 2)
 
-y_at_x0 <- round(predict(m, newdata = data.frame(x = 0)), 2)  # intercept
-y_at_x0_wrong <- round(predict(m, newdata = data.frame(x = 1)) , 2) # intercept
+y_at_x0 <- round(predict(m, newdata = data.frame(x = x0)), 2)
+y_at_x0_wrong <- round(predict(m, newdata = data.frame(x = 1)), 2)
 ```
 
 
@@ -135,15 +141,15 @@ effect_items <- c(glue("Wenn `x` um 1 {xunit} steigt, dann kann eine Veränderun
                   glue("Wenn `x` um 1 {xunit} steigt, dann kann eine Veränderung um etwa {eff_wrong} {yunit} in `y` erwartet werden."))
 
 
-y_at_x0_items <- c(glue("Wenn `x=0`, dann ist ein Mittelwert von `y` in Höhe von etwa {y_at_x0} zu erwarten."),
-                   glue("Wenn `x=0`, dann ist ein Mittelwert von `y` in Höhe von etwa {y_at_x0_wrong} zu erwarten."))
+y_at_x0_items <- c(glue("Wenn `x={x0}`, dann ist ein Mittelwert von `{y_name}` in Höhe von etwa {y_at_x0} zu erwarten."),
+                   glue("Wenn `x={x0}`, dann ist ein Mittelwert von `{y_name}` in Höhe von etwa {y_at_x0_wrong} zu erwarten."))
 
-y_at_x1_items <- c(glue("Wenn `x=1`, dann ist ein Mittelwert von `y` in Höhe von ca. {y_at_x1} zu erwarten."),
-                   glue("Wenn `x=1`, dann ist ein Mittelwert von `y` in Höhe von ca. {y_at_x1_wrong} zu erwarten."))
+y_at_x1_items <- c(glue("Wenn `x=1`, dann ist ein Mittelwert von `{y_name}` in Höhe von ca. {y_at_x1} zu erwarten."),
+                   glue("Wenn `x=1`, dann ist ein Mittelwert von `{y_name}` in Höhe von ca. {y_at_x1_wrong} zu erwarten."))
 
 
-y_at_x2_items <- c(glue("Wenn `x=2`, dann ist ein Mittelwert von `y` in Höhe von ca. {y_at_x2} zu erwarten."),
-                   glue("Wenn `x=2`, dann ist ein Mittelwert von `y` in Höhe von ca. {y_at_x2_wrong} zu erwarten."))
+y_at_x2_items <- c(glue("Wenn `x=2`, dann ist ein Mittelwert von `{y_name}` in Höhe von ca. {y_at_x2} zu erwarten."),
+                   glue("Wenn `x=2`, dann ist ein Mittelwert von `{y_name}` in Höhe von ca. {y_at_x2_wrong} zu erwarten."))
 
 
 questions <- bind_cols(data.frame(type_regression_items),
@@ -250,4 +256,5 @@ Categories:
 - dyn
 - lm
 - schoice
+- schwer
 

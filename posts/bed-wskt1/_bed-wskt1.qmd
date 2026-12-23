@@ -96,14 +96,15 @@ d <-
                      rep("Viellerner", times = n_viellerner))) %>% 
   mutate(Lerntyp = factor(Lerntyp)) %>% 
   mutate(Erfolg_p = case_when(
-    Lerntyp == "Weniglerner" ~ erfolgsquote_viellerner,
+    Lerntyp == "Weniglerner" ~ erfolgsquote_weniglerner,
     Lerntyp == "Viellerner" ~ erfolgsquote_viellerner,
     TRUE ~ NA_real_
   )) %>% 
   mutate(Klausurergebnis = map_chr(.x = Erfolg_p,
                                    .f = ~(sample(Klausurergebnis,
                                                  size = 1,
-                                                 prob = c(.x, 1-.x)))))
+                                                 prob = c(.x, 1-.x))))) %>% 
+  mutate(Klausurergebnis = factor(Klausurergebnis, levels = c("Bestehen", "Durchfallen")))
 
 
 ```
@@ -132,7 +133,7 @@ mosaic::tally(Klausurergebnis ~ Lerntyp, data = d) %>%
 
 
 prob_conditional <- d %>% 
-  count(Lerntyp, Klausurergebnis) %>% 
+  count(Lerntyp, Klausurergebnis, .drop = FALSE) %>% 
   group_by(Lerntyp) %>% 
   mutate(n_group = sum(n)) %>% 
   ungroup() %>% 

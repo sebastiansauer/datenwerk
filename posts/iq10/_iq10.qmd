@@ -1,7 +1,7 @@
 ---
 exname: iq10
 extype: num
-exsolution: 0.5
+exsolution: 1
 exshuffle: no
 extol: 0.03
 expoints: 1
@@ -14,6 +14,7 @@ categories:
 - num
 - qm2
 - qm2-pruefung2023
+- schwer
 date: '2023-11-08'
 slug: iq10
 title: iq10
@@ -94,17 +95,22 @@ library(tidyverse)
 Zunächst basteln wir die Bayes-Box:
 
 ```{r}
-n <- 100
+n <- 541  # Stichprobengröße
+se <- 7.5 / sqrt(n)  # Standardfehler des Mittelwerts
 
-set.seed(42)
 postvert <-
-  tibble(p_grid = seq(from = 75, to = 130, length.out = n),
+  tibble(p_grid = seq(from = 75, to = 130, by = 0.1),
          prior  = 1) %>% 
-  mutate(likelihood = dnorm(x = p_grid, mean = 92.5, sd = 7.5)) %>% 
+  mutate(likelihood = dnorm(x = p_grid, mean = 92.5, sd = se)) %>% 
   mutate(unstand_post = likelihood * prior,
          post = unstand_post / sum(unstand_post))
 ```
 
+
+Wir untersuchen Hypothesen zum *Mittelwert* $\mu$.
+Daher brauchen wir bei der Likelihood nicht die Streuung der einzelnen IQ-Werte (7.5), sondern die Streuung des *Mittelwerts*, also den Standardfehler: $7.5/\sqrt{541} \approx 0.32$.
+Vereinfachend nehmen wir an, dass der Mittelwert der Stichprobe genau 92.5 beträgt.
+Das Gitter muss feiner sein als der Standardfehler, daher die Schrittweite von 0.1.
 
 Warum `75` bis `130`? Das ist ein beliebiger Wert,
 in dem Sinne, dass Sie sich inhaltlich überlegen müssen,
@@ -149,9 +155,8 @@ Nimm die Tabelle postvert_stipros und dann ...
   zähle den Anteil der Werte von p_grid zwischen 85 und 95.
 ```
 
-Die Wahrscheinlichkeit der Hypothese der Forscherin beträgt also ca. 50%.
-
-Ob das viel oder weniger ist, ist eine subjektive Frage.
+Die Wahrscheinlichkeit der Hypothese der Forscherin beträgt also (praktisch) 1.
+Bei so vielen Daten ist der Mittelwert sehr genau bekannt, und 92.5 liegt deutlich innerhalb von 85 bis 95.
 Das beste Vorgehen wäre jetzt, die Hypothesen anderer Forschis dagegen zu legen.
 Dann würde man sehen, welche Hypothese am besten zu den Daten passt.
 
@@ -162,13 +167,10 @@ Basteln wir zum Vergleich eine Bayes-Box mit Gitterwerte von von 60 bis 145:
 
 
 ```{r}
-n <- 100
-
-set.seed(42)
 postvert2 <-
-  tibble(p_grid = seq(from = 60, to = 145, length.out = n),
+  tibble(p_grid = seq(from = 60, to = 145, by = 0.1),
          prior  = 1) %>% 
-  mutate(likelihood = dnorm(x = p_grid, mean = 92.5, sd = 7.5)) %>% 
+  mutate(likelihood = dnorm(x = p_grid, mean = 92.5, sd = se)) %>% 
   mutate(unstand_post = likelihood * prior,
          post = unstand_post / sum(unstand_post))
 
@@ -193,7 +195,8 @@ postvert_stipros2 %>%
   mutate(prop = n/sum(n))
 ```
 
-Die Ergebnisse sind leicht anders als oben, wo wir den engeren Wertebereich als mögliche Werte angegeben haben.
+Das Ergebnis ist das gleiche wie oben, wo wir den engeren Wertebereich als mögliche Werte angegeben haben.
+Bei einer großen Stichprobe bestimmen die Daten die Post-Verteilung; die Priori-Verteilung spielt kaum eine Rolle.
 
 Aber bedenken Sie: Wir behaupten in `postvert2` ernsthaft, dass ein *Mittelwert* der Intelligenz in dieser Population mit gleicher Wascheinlichkeit 60 oder 145 sein könnte!
 Laut [Wikipedia](https://de.wikipedia.org/wiki/Intelligenzminderung) beginnt mit 130 die Hochbegabung und unter 85 fängt die Lernbehinderung an.
@@ -203,7 +206,7 @@ Das ist eine *sehr starke* Apriori-Verteilung!
 Viel konservativer wäre zu sagen: "Okay, vermutlich sind diese Menschen so schlau wie alle anderen auch,
 vielleicht etwas mehr oder etwas weniger. Aber mit sehr hoher Wahrscheinlichkeit sind sie im Durchschnitt keine Einsteins oder nicht extrem mental eingeschränkt."
 
-Wir brauchen also besser *nicht* gleichverteilte Priori-Verteilungen.
+Gerade bei kleinen Stichproben brauchen wir also besser *nicht* gleichverteilte Priori-Verteilungen.
 Dazu an anderer Stelle mehr.
 
 
@@ -226,4 +229,5 @@ Categories:
 - bayes
 - bayesbox
 - num
+- schwer
 
