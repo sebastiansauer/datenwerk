@@ -211,6 +211,7 @@ window.Quarto = {
     <div class="quarto-category">num</div>
     <div class="quarto-category">qm2</div>
     <div class="quarto-category">qm2-pruefung2023</div>
+    <div class="quarto-category">schwer</div>
   </div>
   </div>
 
@@ -235,8 +236,8 @@ window.Quarto = {
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _iq10.qmd | stand: 028365bc6a6f300a786eebbe46771ac0-bd75cad5163f -->
-<div class="cell" data-cache.extra="028365bc6a6f300a786eebbe46771ac0-bd75cad5163f">
+<!-- quelle: _iq10.qmd | stand: b44b4dd250fff08f001088da25e9253e-bd75cad5163f -->
+<div class="cell" data-cache.extra="b44b4dd250fff08f001088da25e9253e-bd75cad5163f">
 <div class="webex-question">
 <div class="webex-check webex-box">
 <p>Eine Forscherin, Prof.&nbsp;Weiss-Ois, untersucht den Effekt von Cannabis auf die Intelligenz.</p>
@@ -254,20 +255,21 @@ window.Quarto = {
 <li>Gitterwerte für die Intelligenz könnten z.B. 75 bis 130 sein.</li>
 </ul>
 <p><br> <br> <br> <br> <br> <br> <br> <br> <br> <br></p>
-<p><input class="webex-solveme nospaces" id="webex-a2a043abba5d532131da9561596b583e" data-tol="0.03" size="20" data-answer="OhBRHgERPA=="></p>
+<p><input class="webex-solveme nospaces" id="webex-94eb16ebc8efa2f4e4c3cd4b9b59e369" data-tol="0.03" size="20" data-answer="YhZUQGw="></p>
 </div>
 <div class="webex-solution">
 <pre><code>library(tidyverse)</code></pre>
 <p>Zunächst basteln wir die Bayes-Box:</p>
-<pre><code>n &lt;- 100
+<pre><code>n &lt;- 541  # Stichprobengröße
+se &lt;- 7.5 / sqrt(n)  # Standardfehler des Mittelwerts
 
-set.seed(42)
 postvert &lt;-
-  tibble(p_grid = seq(from = 75, to = 130, length.out = n),
+  tibble(p_grid = seq(from = 75, to = 130, by = 0.1),
          prior  = 1) %&gt;% 
-  mutate(likelihood = dnorm(x = p_grid, mean = 92.5, sd = 7.5)) %&gt;% 
+  mutate(likelihood = dnorm(x = p_grid, mean = 92.5, sd = se)) %&gt;% 
   mutate(unstand_post = likelihood * prior,
          post = unstand_post / sum(unstand_post))</code></pre>
+<p>Wir untersuchen Hypothesen zum <em>Mittelwert</em> <span class="math inline">\(\mu\)</span>. Daher brauchen wir bei der Likelihood nicht die Streuung der einzelnen IQ-Werte (7.5), sondern die Streuung des <em>Mittelwerts</em>, also den Standardfehler: <span class="math inline">\(7.5/\sqrt{541} \approx 0.32\)</span>. Vereinfachend nehmen wir an, dass der Mittelwert der Stichprobe genau 92.5 beträgt. Das Gitter muss feiner sein als der Standardfehler, daher die Schrittweite von 0.1.</p>
 <p>Warum <code>75</code> bis <code>130</code>? Das ist ein beliebiger Wert, in dem Sinne, dass Sie sich inhaltlich überlegen müssen, welchen Wertebereich Sie für plausibel halten. Untersucht man IQ-Mittelwerte so erscheint (mir) ein Wertebereich von 75 bis 130 mehr als ausreichend. Untersucht man Mittelwerte der Körpergröße (heutiger Menschen in bekannten Zivilisationen) so erscheint (mir) ein Wertebereich von 140 cm bis 200cm als ausreichend.</p>
 <p>Aus der Post-Verteilung ziehen wir Stichproben:</p>
 <pre><code>set.seed(42)
@@ -293,12 +295,8 @@ postvert_stipros &lt;-
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">FALSE</td>
-<td style="text-align: right;">5002</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;">TRUE</td>
-<td style="text-align: right;">4998</td>
+<td style="text-align: right;">10000</td>
 </tr>
 </tbody>
 </table>
@@ -306,16 +304,12 @@ postvert_stipros &lt;-
 <p><code>between</code> ist eine Komfortfuntion; ins Deutsche übersetzt sagt die Syntax:</p>
 <pre><code>Nimm die Tabelle postvert_stipros und dann ...
   zähle den Anteil der Werte von p_grid zwischen 85 und 95.</code></pre>
-<p>Die Wahrscheinlichkeit der Hypothese der Forscherin beträgt also ca. 50%.</p>
-<p>Ob das viel oder weniger ist, ist eine subjektive Frage. Das beste Vorgehen wäre jetzt, die Hypothesen anderer Forschis dagegen zu legen. Dann würde man sehen, welche Hypothese am besten zu den Daten passt.</p>
+<p>Die Wahrscheinlichkeit der Hypothese der Forscherin beträgt also (praktisch) 1. Bei so vielen Daten ist der Mittelwert sehr genau bekannt, und 92.5 liegt deutlich innerhalb von 85 bis 95. Das beste Vorgehen wäre jetzt, die Hypothesen anderer Forschis dagegen zu legen. Dann würde man sehen, welche Hypothese am besten zu den Daten passt.</p>
 <p>Basteln wir zum Vergleich eine Bayes-Box mit Gitterwerte von von 60 bis 145:</p>
-<pre><code>n &lt;- 100
-
-set.seed(42)
-postvert2 &lt;-
-  tibble(p_grid = seq(from = 60, to = 145, length.out = n),
+<pre><code>postvert2 &lt;-
+  tibble(p_grid = seq(from = 60, to = 145, by = 0.1),
          prior  = 1) %&gt;% 
-  mutate(likelihood = dnorm(x = p_grid, mean = 92.5, sd = 7.5)) %&gt;% 
+  mutate(likelihood = dnorm(x = p_grid, mean = 92.5, sd = se)) %&gt;% 
   mutate(unstand_post = likelihood * prior,
          post = unstand_post / sum(unstand_post))
 
@@ -343,22 +337,17 @@ postvert_stipros2 &lt;-
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">FALSE</td>
-<td style="text-align: right;">5455</td>
-<td style="text-align: right;">0.5455</td>
-</tr>
-<tr class="even">
 <td style="text-align: left;">TRUE</td>
-<td style="text-align: right;">4545</td>
-<td style="text-align: right;">0.4545</td>
+<td style="text-align: right;">10000</td>
+<td style="text-align: right;">1</td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>Die Ergebnisse sind leicht anders als oben, wo wir den engeren Wertebereich als mögliche Werte angegeben haben.</p>
+<p>Das Ergebnis ist das gleiche wie oben, wo wir den engeren Wertebereich als mögliche Werte angegeben haben. Bei einer großen Stichprobe bestimmen die Daten die Post-Verteilung; die Priori-Verteilung spielt kaum eine Rolle.</p>
 <p>Aber bedenken Sie: Wir behaupten in <code>postvert2</code> ernsthaft, dass ein <em>Mittelwert</em> der Intelligenz in dieser Population mit gleicher Wascheinlichkeit 60 oder 145 sein könnte! Laut <a href="https://de.wikipedia.org/wiki/Intelligenzminderung">Wikipedia</a> beginnt mit 130 die Hochbegabung und unter 85 fängt die Lernbehinderung an. Dass diese Menschen super schlau oder mental behindert sind, erscheint uns gleich plausibel. Das ist eine <em>sehr starke</em> Apriori-Verteilung!</p>
 <p>Viel konservativer wäre zu sagen: “Okay, vermutlich sind diese Menschen so schlau wie alle anderen auch, vielleicht etwas mehr oder etwas weniger. Aber mit sehr hoher Wahrscheinlichkeit sind sie im Durchschnitt keine Einsteins oder nicht extrem mental eingeschränkt.”</p>
-<p>Wir brauchen also besser <em>nicht</em> gleichverteilte Priori-Verteilungen. Dazu an anderer Stelle mehr.</p>
+<p>Gerade bei kleinen Stichproben brauchen wir also besser <em>nicht</em> gleichverteilte Priori-Verteilungen. Dazu an anderer Stelle mehr.</p>
 <p>Aufgabenname: <code>iq10</code></p>
 <hr>
 <p>Categories:</p>
@@ -369,6 +358,7 @@ postvert_stipros2 &lt;-
 <li>bayes</li>
 <li>bayesbox</li>
 <li>num</li>
+<li>schwer</li>
 </ul>
 </div>
 </div>
@@ -1576,40 +1566,41 @@ window.addEventListener("DOMContentLoaded", function () {
 <span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="co">- num</span></span>
 <span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co">- qm2</span></span>
 <span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="co">- qm2-pruefung2023</span></span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> '2023-11-08'</span></span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="an">slug:</span><span class="co"> iq10</span></span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> iq10</span></span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. --&gt;</span></span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- quelle: _iq10.qmd | stand: 028365bc6a6f300a786eebbe46771ac0-bd75cad5163f --&gt;</span></span>
-<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
-<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache: false</span></span>
-<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>root <span class="ot">&lt;-</span> <span class="fu">Sys.getenv</span>(<span class="st">"QUARTO_PROJECT_DIR"</span>, <span class="at">unset =</span> <span class="fu">normalizePath</span>(<span class="st">"../.."</span>))</span>
-<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="fu">file.path</span>(root, <span class="st">"specifics"</span>, <span class="st">"quiz.R"</span>))</span>
-<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a><span class="co">#| results: asis</span></span>
-<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache.extra: "028365bc6a6f300a786eebbe46771ac0-bd75cad5163f"</span></span>
-<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a><span class="fu">quiz</span>(<span class="st">"_iq10.qmd"</span>, <span class="at">seed =</span> <span class="dv">670</span>)</span>
-<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="co">- schwer</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> '2023-11-08'</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="an">slug:</span><span class="co"> iq10</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> iq10</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. --&gt;</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- quelle: _iq10.qmd | stand: b44b4dd250fff08f001088da25e9253e-bd75cad5163f --&gt;</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache: false</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>root <span class="ot">&lt;-</span> <span class="fu">Sys.getenv</span>(<span class="st">"QUARTO_PROJECT_DIR"</span>, <span class="at">unset =</span> <span class="fu">normalizePath</span>(<span class="st">"../.."</span>))</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="fu">file.path</span>(root, <span class="st">"specifics"</span>, <span class="st">"quiz.R"</span>))</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a><span class="co">#| results: asis</span></span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache.extra: "b44b4dd250fff08f001088da25e9253e-bd75cad5163f"</span></span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a><span class="fu">quiz</span>(<span class="st">"_iq10.qmd"</span>, <span class="at">seed =</span> <span class="dv">670</span>)</span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>Powered by <a href="https://quarto.org">Quarto</a> · Stand: 13.12.2026</p>
+<p>Powered by <a href="https://quarto.org">Quarto</a> · Stand: 23.12.2026</p>
 </div>   
     <div class="nav-footer-center">
-<p><a href="imprint.qmd">Impressum</a></p>
+<p><a href="../../imprint.html">Impressum</a></p>
 <div class="toc-actions"><ul><li><a href="https://github.com/sebastiansauer/datenwerk/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
-<p><a href="data-privacy.qmd">Datenschutzhinweise</a></p>
+<p><a href="../../data-privacy.html">Datenschutzhinweise</a></p>
 </div>
   </div>
 </footer>

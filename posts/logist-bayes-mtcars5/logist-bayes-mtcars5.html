@@ -202,7 +202,11 @@ window.Quarto = {
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
 <div class="quarto-title-block"><div><h1 class="title">logist-bayes-mtcars5</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
-</div>
+  <div class="quarto-categories">
+    <div class="quarto-category">todo</div>
+    <div class="quarto-category">schwer</div>
+  </div>
+  </div>
 
 
 
@@ -225,11 +229,11 @@ window.Quarto = {
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _logist-bayes-mtcars5.rmd | stand: 0493a748027507025c9d2461562d7c2d-bd75cad5163f -->
-<div class="cell" data-cache.extra="0493a748027507025c9d2461562d7c2d-bd75cad5163f">
+<!-- quelle: _logist-bayes-mtcars5.rmd | stand: d30e4683e290d39a9b3b35bd75437b49-bd75cad5163f -->
+<div class="cell" data-cache.extra="d30e4683e290d39a9b3b35bd75437b49-bd75cad5163f">
 <div class="webex-question">
 <div class="webex-check webex-box">
-<p>Betrachten Sie den Datensatz <code>mtcars</code>. Die Forschungsfrage betreffe den (statistischen) Einfluss von der Zahl der Zylinder, <span class="math inline">\(x_2\)</span>, UV, auf die Wahrscheinlichkeit, dass es sich um ein Auto mit Automatik-Schaltung, <span class="math inline">\(y\)</span>, AV, handelt. Modellieren Sie keinen Interaktionseffekt.</p>
+<p>Betrachten Sie den Datensatz <code>mtcars</code>. Die Forschungsfrage betreffe den (statistischen) Einfluss von der Zahl der Zylinder, <span class="math inline">\(x_2\)</span>, UV, auf die Wahrscheinlichkeit, dass es sich um ein Auto mit manueller Schaltung (<code>am = 1</code>), <span class="math inline">\(y\)</span>, AV, handelt. Modellieren Sie keinen Interaktionseffekt.</p>
 <p>Hinweise:</p>
 <ul>
 <li>Runden Sie auf zwei Dezimalstellen.</li>
@@ -241,8 +245,8 @@ window.Quarto = {
 <li>Entfernen Sie fehlende Werte wo nötig.</li>
 </ul>
 <p>Aufgaben:</p>
-<p>Ist die Wahrscheinlichkeit für ein Automatik-Getriebe höher bei <code>cyl=4</code> im Vergleich zu <code>cyl=6</code>, laut dem Modell? Beziehen Sie sich auf die den Punktschätzer der Post-Verteilung. <input class="webex-solveme nospaces" id="webex-6680448b9f41d3c654f1b00f9f6b45d1" data-tol="0.02" size="20" data-answer="bRQIEmk="></p>
-<p>Um welchen Wert unterscheidet sich die Wahrscheinlichkeit? <input class="webex-solveme nospaces" id="webex-eec12723abe4e2b0e00cf3343ac3792d" data-tol="0.02" size="20" data-answer="PkdSE28="></p>
+<p>Ist die Wahrscheinlichkeit für ein Automatik-Getriebe höher bei <code>cyl=4</code> im Vergleich zu <code>cyl=6</code>, laut dem Modell? Beziehen Sie sich auf die den Punktschätzer der Post-Verteilung. <input class="webex-solveme nospaces" id="webex-88bc455a22032f8a38dccc204886fd41" data-tol="0.02" size="20" data-answer="YxpSQWk="></p>
+<p>Um welchen Wert unterscheidet sich die Wahrscheinlichkeit zwischen <code>cyl=4</code> und <code>cyl=6</code> (Punktschätzer; Betrag, also ohne Vorzeichen)? <input class="webex-solveme nospaces" id="webex-7224c4b9015939bd61212a83cdc5bf0e" data-tol="0.02" size="20" data-answer="bBACGlAGQGQ="></p>
 </div>
 <div class="webex-solution">
 <ol type="a">
@@ -311,7 +315,7 @@ pred_pr %&gt;%
 </tbody>
 </table>
 </div>
-<p>Wir haben hier geprüft, wie oft <code>1</code> &lt; <code>2</code> gilt. Also: wie oft die Wahrscheinlichkeit für Manuell-Getriebe (<code>am=1</code>) bei <code>cyl=4</code> höher ist als bei <code>cyl=6</code>.</p>
+<p>Wir haben hier geprüft, wie oft <code>1</code> &gt; <code>2</code> gilt. Also: wie oft die Wahrscheinlichkeit für Manuell-Getriebe (<code>am=1</code>) bei <code>cyl=4</code> höher ist als bei <code>cyl=6</code>.</p>
 <pre><code>pred_pr %&gt;% 
   summarise(cyl4_rather_manuell = mean(cyl4_rather_manuell))</code></pre>
 <div class="kable-table">
@@ -328,12 +332,19 @@ pred_pr %&gt;%
 </tbody>
 </table>
 </div>
-<p>Diese Wahrscheinlichkeit ist (praktisch) 1, laut dem Modell.</p>
-<pre><code>sol_b &lt;- 1</code></pre>
+<p>Diese Wahrscheinlichkeit ist (praktisch) 1, laut dem Modell. Wir sind uns also sehr sicher, <em>dass</em> es einen Unterschied gibt.</p>
+<p>Gefragt ist aber, <em>wie groß</em> der Unterschied ist. Dazu berechnen wir die Differenz in jeder Stichprobe und fassen sie mit dem Median zusammen:</p>
+<pre><code>sol_b &lt;- 
+  pred_pr %&gt;% 
+  summarise(diff = median(`1` - `2`)) %&gt;% 
+  pull(diff) %&gt;% 
+  round(2)
+sol_b</code></pre>
+<pre><code>## [1] 0.32</code></pre>
 <p>Aufgabenname: <code>logist-bayes-mtcars5</code></p>
 <ul>
 <li>Nein, je höher die Zylinderzahl, desto geringer der Logit (und damit die Wahrscheinlichkeit) für ein manuelles Getriebe bzw. umso höher für ein Automatik-Getriebe.</li>
-<li>1</li>
+<li>0.32</li>
 </ul>
 </div>
 </div>
@@ -1531,41 +1542,43 @@ window.addEventListener("DOMContentLoaded", function () {
   <script type="application/javascript">
   window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> logist-bayes-mtcars5</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> '2026-07-14'</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span><span class="co"> ~</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. --&gt;</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- quelle: _logist-bayes-mtcars5.rmd | stand: 0493a748027507025c9d2461562d7c2d-bd75cad5163f --&gt;</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache: false</span></span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>root <span class="ot">&lt;-</span> <span class="fu">Sys.getenv</span>(<span class="st">"QUARTO_PROJECT_DIR"</span>, <span class="at">unset =</span> <span class="fu">normalizePath</span>(<span class="st">"../.."</span>))</span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="fu">file.path</span>(root, <span class="st">"specifics"</span>, <span class="st">"quiz.R"</span>))</span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a><span class="co">#| results: asis</span></span>
-<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache.extra: "0493a748027507025c9d2461562d7c2d-bd75cad5163f"</span></span>
-<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a><span class="fu">quiz</span>(<span class="st">"_logist-bayes-mtcars5.rmd"</span>, <span class="at">seed =</span> <span class="dv">20384</span>)</span>
-<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> logist-bayes-mtcars5</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> '2026-07-14'</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="an">categories:</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co">- todo</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="co">- schwer</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. --&gt;</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- quelle: _logist-bayes-mtcars5.rmd | stand: d30e4683e290d39a9b3b35bd75437b49-bd75cad5163f --&gt;</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache: false</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>root <span class="ot">&lt;-</span> <span class="fu">Sys.getenv</span>(<span class="st">"QUARTO_PROJECT_DIR"</span>, <span class="at">unset =</span> <span class="fu">normalizePath</span>(<span class="st">"../.."</span>))</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="fu">file.path</span>(root, <span class="st">"specifics"</span>, <span class="st">"quiz.R"</span>))</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a><span class="co">#| echo: false</span></span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a><span class="co">#| results: asis</span></span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a><span class="co">#| cache.extra: "d30e4683e290d39a9b3b35bd75437b49-bd75cad5163f"</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a><span class="fu">quiz</span>(<span class="st">"_logist-bayes-mtcars5.rmd"</span>, <span class="at">seed =</span> <span class="dv">20384</span>)</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>Powered by <a href="https://quarto.org">Quarto</a> · Stand: 13.12.2026</p>
+<p>Powered by <a href="https://quarto.org">Quarto</a> · Stand: 23.12.2026</p>
 </div>   
     <div class="nav-footer-center">
-<p><a href="imprint.qmd">Impressum</a></p>
+<p><a href="../../imprint.html">Impressum</a></p>
 <div class="toc-actions"><ul><li><a href="https://github.com/sebastiansauer/datenwerk/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
-<p><a href="data-privacy.qmd">Datenschutzhinweise</a></p>
+<p><a href="../../data-privacy.html">Datenschutzhinweise</a></p>
 </div>
   </div>
 </footer>

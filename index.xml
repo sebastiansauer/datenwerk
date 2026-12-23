@@ -10,133 +10,63 @@
 <atom:link href="https://sebastiansauer.github.io/datenwerk/index.xml" rel="self" type="application/rss+xml"/>
 <description></description>
 <generator>quarto-1.11.9</generator>
-<lastBuildDate>Thu, 03 Dec 2026 23:00:00 GMT</lastBuildDate>
+<lastBuildDate>Mon, 21 Dec 2026 23:00:00 GMT</lastBuildDate>
 <item>
-  <title>balkendiagramm-verteilung</title>
-  <link>https://sebastiansauer.github.io/datenwerk/posts/balkendiagramm-verteilung/balkendiagramm-verteilung.html</link>
+  <title>Diagramm verbessern: Balkendiagramm</title>
+  <link>https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-balken/diagramm-verbessern-balken.html</link>
   <description><![CDATA[ 
 
 
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _balkendiagramm-verteilung.rmd | stand: c43844a0bc8bb8c9247f0f8ae51c84de-bd75cad5163f -->
-<div class="cell" data-cache.extra="c43844a0bc8bb8c9247f0f8ae51c84de-bd75cad5163f">
+<!-- quelle: _diagramm-verbessern-balken.rmd | stand: faba243192cb7aeb25647174058b4684-bd75cad5163f -->
+<div class="cell" data-cache.extra="faba243192cb7aeb25647174058b4684-bd75cad5163f">
 <div class="webex-question">
-<div class="webex-check webex-box">
-<p>Zwei Gruppen haben (fast) denselben Mittelwert und dieselbe Streuung, aber sehr unterschiedliche Verteilungen. Ein Balkendiagramm mit Fehlerbalken verschweigt das.</p>
-<p>Erzeugen Sie zuerst die Daten:</p>
-<pre><code>library(tidyverse)
-
-set.seed(666)
-gruppe1 &lt;- rnorm(n = 100, mean = 1, sd = 1)
-gruppe2 &lt;- rlnorm(n = 100,
-                  meanlog = log(1 / sqrt(2)),
-                  sdlog = sqrt(log(2)))</code></pre>
-<p><code>gruppe1</code> stammt aus einer Normalverteilung, <code>gruppe2</code> aus einer Lognormalverteilung. Beide Verteilungen haben den Mittelwert 1 und die Standardabweichung 1.</p>
-<p>Bearbeiten Sie folgende Aufgaben:</p>
-<ol type="1">
-<li>Bringen Sie die Daten in das “lange” Format: ein Datensatz <code>d</code> mit zwei Spalten, <code>gruppe</code> und <code>wert</code>, und 200 Zeilen.</li>
-<li>Berechnen Sie pro Gruppe Mittelwert, Standardabweichung, Median und Interquartilsabstand (IQR).</li>
-<li>Erstellen Sie ein Balkendiagramm der Mittelwerte pro Gruppe, mit Fehlerbalken von <img src="https://latex.codecogs.com/png.latex?%5Cpm%201"> Standardfehler.</li>
-<li>Erstellen Sie ein Boxplot der Werte pro Gruppe.</li>
-<li>Erstellen Sie ein Diagramm, das alle Einzelwerte zeigt (Punktdiagramm mit <code>geom_jitter()</code>).</li>
-<li>Vergleichen Sie die drei Diagramme: Welche Unterschiede zwischen den Gruppen sind jeweils zu sehen, welche nicht? Warum ist das Balkendiagramm hier irreführend?</li>
+<p>Das folgende Diagramm zeigt die Anzahl der Studierenden pro Studiengang an einer (fiktiven) Hochschule. Es soll die Frage beantworten: <em>Welche Studiengänge haben die meisten Studierenden?</em></p>
+<p><img src="https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-balken/vorschau-cd591a95.png" alt="" width="100%"></p>
+<ol type="a">
+<li>Nennen Sie <em>fünf</em> Mängel der Gestaltung dieses Diagramms.</li>
+<li>Schlagen Sie zu jedem Mangel eine konkrete Verbesserung vor.</li>
+<li>Skizzieren Sie (von Hand) eine verbesserte Version des Diagramms. Ungefähre Balkenlängen genügen.</li>
 </ol>
-<p>Hinweis: Das Beispiel stammt von <a href="https://github.com/cxli233/FriendsDontLetFriends">Chenxin Li, <em>Friends Don’t Let Friends</em></a>.</p>
 <p><br> <br> <br> <br> <br> <br> <br> <br> <br> <br></p>
-<p><input class="webex-solveme ignorecase nospaces" id="webex-c2aa1ce25c37ed68dffcf6b56a966148" size="20" data-answer="OBAPABM+"></p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
 </div>
-<div class="webex-solution">
-<p>Ad 1.</p>
-<pre><code>d &lt;- tibble(
-  gruppe = rep(c("gruppe1", "gruppe2"), each = 100),
-  wert = c(gruppe1, gruppe2))
-
-nrow(d)</code></pre>
-<pre><code>## [1] 200</code></pre>
-<p>Alternativ: <code>bind_rows()</code> oder <code>pivot_longer()</code> auf einem Datensatz mit zwei Spalten.</p>
-<p>Ad 2.</p>
-<pre><code>kennwerte &lt;- d %&gt;%
-  group_by(gruppe) %&gt;%
-  summarise(
-    mw = mean(wert),
-    sd = sd(wert),
-    md = median(wert),
-    iqr = IQR(wert),
-    se = sd(wert) / sqrt(n()))
-
-kennwerte</code></pre>
-<div class="kable-table">
-<table class="caption-top table table-sm table-striped small">
-<thead>
-<tr class="header">
-<th style="text-align: left;">gruppe</th>
-<th style="text-align: right;">mw</th>
-<th style="text-align: right;">sd</th>
-<th style="text-align: right;">md</th>
-<th style="text-align: right;">iqr</th>
-<th style="text-align: right;">se</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">gruppe1</td>
-<td style="text-align: right;">0.9333316</td>
-<td style="text-align: right;">1.0293765</td>
-<td style="text-align: right;">0.9479093</td>
-<td style="text-align: right;">1.4581956</td>
-<td style="text-align: right;">0.1029377</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">gruppe2</td>
-<td style="text-align: right;">0.9763980</td>
-<td style="text-align: right;">0.9349873</td>
-<td style="text-align: right;">0.6203760</td>
-<td style="text-align: right;">0.9991013</td>
-<td style="text-align: right;">0.0934987</td>
-</tr>
-</tbody>
-</table>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Lösung
 </div>
-<p>Mittelwerte und Standardabweichungen sind fast gleich. Median und IQR unterscheiden sich deutlich: Der Median von <code>gruppe2</code> ist kleiner, weil die Verteilung rechtsschief ist.</p>
-<p>Ad 3.</p>
-<pre><code>farben &lt;- c(gruppe1 = "#E69F00", gruppe2 = "#0072B2")
-
-ggplot(kennwerte, aes(x = gruppe, y = mw, fill = gruppe)) +
-  geom_col(width = 0.7) +
-  geom_errorbar(aes(ymin = mw - se, ymax = mw + se), width = 0.1) +
-  scale_fill_manual(values = farben, guide = "none") +
-  labs(x = "Gruppe", y = "Mittelwert ± 1 Standardfehler") +
-  theme_minimal()</code></pre>
-<p><img src="https://sebastiansauer.github.io/datenwerk/posts/balkendiagramm-verteilung/vorschau-92be2975.png" alt="" width="100%" style="display: block; margin: auto;"></p>
-<p>Alternativ ohne Vorberechnung: <code>geom_bar(stat = "summary", fun = mean)</code> plus <code>stat_summary(geom = "errorbar", fun.data = mean_se)</code>.</p>
-<p>Ad 4.</p>
-<pre><code>ggplot(d, aes(x = gruppe, y = wert, fill = gruppe)) +
-  geom_boxplot(width = 0.7) +
-  scale_fill_manual(values = farben, guide = "none") +
-  labs(x = "Gruppe", y = "Wert") +
-  theme_minimal()</code></pre>
-<p><img src="https://sebastiansauer.github.io/datenwerk/posts/balkendiagramm-verteilung/vorschau-4248dffe.png" alt="" width="100%" style="display: block; margin: auto;"></p>
-<p>Ad 5.</p>
-<pre><code>ggplot(d, aes(x = gruppe, y = wert, color = gruppe)) +
-  geom_jitter(width = 0.15, height = 0, size = 2) +
-  scale_color_manual(values = farben, guide = "none") +
-  labs(x = "Gruppe", y = "Wert") +
-  theme_minimal()</code></pre>
-<p><img src="https://sebastiansauer.github.io/datenwerk/posts/balkendiagramm-verteilung/vorschau-46c807e7.png" alt="" width="100%" style="display: block; margin: auto;"></p>
-<p>Ad 6.</p>
-<p>Das Balkendiagramm zeigt zwei fast gleich hohe Balken mit überlappenden Fehlerbalken: Die Gruppen wirken “gleich”. Das Boxplot zeigt, dass <code>gruppe2</code> einen niedrigeren Median, eine schmalere Box und einige hohe Ausreißer hat. Das Punktdiagramm macht die Form sichtbar: <code>gruppe1</code> ist symmetrisch verteilt, <code>gruppe2</code> ist rechtsschief, die meisten Werte liegen nahe 0.5, wenige sind sehr groß.</p>
-<p>Der Mittelwert und der Standardfehler fassen eine Verteilung zu stark zusammen. Zwei Gruppen mit gleichem Mittelwert können sehr verschieden aussehen. Darum: möglichst die Rohdaten zeigen, mindestens aber ein Boxplot.</p>
-<p>Aufgabenname: <code>balkendiagramm-verteilung</code></p>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>a) und b) Mängel und Verbesserungen</strong></p>
+<ol type="1">
+<li><em>Schräge Beschriftung</em>: Die Namen der Studiengänge stehen im 45-Grad-Winkel; man muss den Kopf neigen und liest langsamer. <strong>Besser</strong>: Achsen tauschen, also liegende Balken zeichnen. Dann stehen auch lange Namen waagerecht.</li>
+<li><em>Schwacher Kontrast</em>: Die hellgrauen Balken heben sich kaum vom weißen Hintergrund ab, dabei sind sie das Wichtigste im Bild. <strong>Besser</strong>: Balken in einem deutlich dunkleren Ton füllen.</li>
+<li><em>Zu dicke Achsen</em>: Die Achsenlinien und -striche ziehen den Blick auf sich, tragen aber kaum Information. <strong>Besser</strong>: dünne Linien oder ganz weglassen.</li>
+<li><em>Zu kräftiges Gitter</em>: Die Gitterlinien sind dunkler als die Daten. <strong>Besser</strong>: hellgraue, dünne Linien; oder gar kein Gitter, wenn die Werte am Balken stehen.</li>
+<li><em>Ungünstige Reihenfolge</em>: Die Balken sind alphabetisch sortiert, die Frage zielt aber auf die Rangfolge. <strong>Besser</strong>: nach der Anzahl sortieren.</li>
+<li><em>Unklare Achsentitel</em>: “fach” und “n” sind Variablennamen aus dem Datensatz. <strong>Besser</strong>: verständliche Namen wie “Anzahl der Studierenden”.</li>
+<li><em>Werte schlecht ablesbar</em>: Die genaue Anzahl muss man an der Achse schätzen. <strong>Besser</strong>: die Zahl direkt an den Balken schreiben.</li>
+</ol>
+<p>Fünf dieser Punkte genügen.</p>
+<p><strong>c) Verbesserte Version</strong></p>
+<p><img src="https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-balken/vorschau-1f87b75e.png" alt="" width="100%"></p>
+<p>Die Daten sind dieselben, aber jetzt ist die Frage auf einen Blick beantwortet.</p>
+<p>Aufgabenname: <code>diagramm-verbessern-balken</code></p>
 <hr>
 <p>Categories:</p>
 <ul>
 <li>vis</li>
-<li>eda</li>
-<li>ggplot</li>
 <li>string</li>
+<li>paper</li>
 </ul>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -147,1150 +77,95 @@ ggplot(kennwerte, aes(x = gruppe, y = mw, fill = gruppe)) +
 
  ]]></description>
   <category>vis</category>
-  <category>eda</category>
-  <category>ggplot</category>
   <category>string</category>
-  <category>computer</category>
-  <guid>https://sebastiansauer.github.io/datenwerk/posts/balkendiagramm-verteilung/balkendiagramm-verteilung.html</guid>
-  <pubDate>Thu, 03 Dec 2026 23:00:00 GMT</pubDate>
-</item>
-<item>
-  <title>anscombe-kennwerte-schoice</title>
-  <link>https://sebastiansauer.github.io/datenwerk/posts/anscombe-kennwerte-schoice/anscombe-kennwerte-schoice.html</link>
-  <description><![CDATA[ 
-
-
-
-
-<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _anscombe-kennwerte-schoice.rmd | stand: 7219f0e84ab68b6c3fe78c930d16e568-bd75cad5163f -->
-<div class="cell" data-cache.extra="7219f0e84ab68b6c3fe78c930d16e568-bd75cad5163f">
-<div class="webex-question">
-<div class="webex-check webex-box">
-<p>Der Statistiker Francis Anscombe veröffentlichte 1973 vier kleine Datensätze mit jeweils 11 Wertepaaren <img src="https://latex.codecogs.com/png.latex?(x,%20y)">, heute bekannt als <em>Anscombes Quartett</em>. Sie sind in R als <code>datasets::anscombe</code> verfügbar.</p>
-<p>Welche Aussage beschreibt zutreffend, was die vier Datensätze gemeinsam haben und warum sie berühmt sind?</p>
-<p><span style="display:none"><img src="https://latex.codecogs.com/png.latex?x"></span></p>
-<div class="webex-radiogroup" id="webex-1d1ad33176c146a1a222582ce13d2e20" data-answer="alQdUUgDHwAbBj4="><label><input type="radio" autocomplete="off" name="1d1ad33176c146a1a222582ce13d2e20"><span>Die Mittelwerte von \(x\) und \(y\) sind gleich, die Korrelationen reichen aber von nahe 0 bis nahe 1.</span></label><label><input type="radio" autocomplete="off" name="1d1ad33176c146a1a222582ce13d2e20"><span>Alle vier Datensätze haben denselben, schwach linearen Zusammenhang; deshalb ist eine Regressionsgerade in allen vier Fällen ein angemessenes Modell.</span></label><label><input type="radio" autocomplete="off" name="1d1ad33176c146a1a222582ce13d2e20"><span>Die Streudiagramme der vier Datensätze sehen gleich aus, aber ihre Mittelwerte, Streuungen und Korrelationen unterscheiden sich deutlich.</span></label><label><input type="radio" autocomplete="off" name="1d1ad33176c146a1a222582ce13d2e20"><span>Mittelwerte und Standardabweichungen von \(x\) und \(y\), die Korrelation (etwa \(r = 0.82\)) und die Regressionsgerade (etwa \(\hat{y} = 3 + 0.5 \cdot x\)) sind nahezu identisch – die Streudiagramme sehen aber völlig verschieden aus.</span></label><label><input type="radio" autocomplete="off" name="1d1ad33176c146a1a222582ce13d2e20"><span>Die vier Datensätze bestehen aus denselben 11 Wertepaaren, nur in jeweils anderer Reihenfolge.</span></label></div>
-</div>
-<div class="webex-solution">
-<p>Die Kennwerte der vier Datensätze (Datensatz I / II / III / IV):</p>
-<ul>
-<li>Mittelwert von <img src="https://latex.codecogs.com/png.latex?x">: 9.00 / 9.00 / 9.00 / 9.00</li>
-<li>Mittelwert von <img src="https://latex.codecogs.com/png.latex?y">: 7.50 / 7.50 / 7.50 / 7.50</li>
-<li>Standardabweichung von <img src="https://latex.codecogs.com/png.latex?x">: 3.32 / 3.32 / 3.32 / 3.32</li>
-<li>Standardabweichung von <img src="https://latex.codecogs.com/png.latex?y">: 2.03 / 2.03 / 2.03 / 2.03</li>
-<li>Korrelation <img src="https://latex.codecogs.com/png.latex?r">: 0.82 / 0.82 / 0.82 / 0.82</li>
-<li>Achsenabschnitt <img src="https://latex.codecogs.com/png.latex?%5Cbeta_0">: 3.00 / 3.00 / 3.00 / 3.00</li>
-<li>Steigung <img src="https://latex.codecogs.com/png.latex?%5Cbeta_1">: 0.50 / 0.50 / 0.50 / 0.50</li>
-</ul>
-<p>Die Kennwerte stimmen also praktisch überein. Die Streudiagramme zeigen dagegen vier ganz verschiedene Muster: (I) eine lineare Punktwolke mit Streuung, (II) einen gekrümmten Zusammenhang, (III) eine fast perfekte Gerade mit einem Ausreißer, (IV) fast alle Punkte bei demselben <img src="https://latex.codecogs.com/png.latex?x">-Wert und ein einzelner, weit entfernter Punkt. Die Lehre: Kennwerte allein verraten die Struktur der Daten nicht – man sollte die Daten immer auch visualisieren.</p>
-<p>Zu den falschen Optionen:</p>
-<ul>
-<li><em>Gleiche Bilder, verschiedene Kennwerte:</em> Das ist genau die Umkehrung des tatsächlichen Befunds.</li>
-<li><em>Korrelationen von 0 bis 1:</em> Hier wird übersehen, dass auch die Korrelation in allen vier Datensätzen gleich ist (etwa 0.82); gleich sind nicht nur die Mittelwerte.</li>
-<li><em>Überall ein linearer Zusammenhang, also überall eine Gerade angemessen:</em> Das ist der Fehlschluss, vor dem das Quartett warnt: Aus gleichen Kennwerten wird auf die gleiche Form geschlossen. In II ist der Zusammenhang gekrümmt, in III verzerrt ein Ausreißer die Gerade, und in IV hängt die Gerade an einem einzigen Punkt. Außerdem ist <img src="https://latex.codecogs.com/png.latex?r%20%5Capprox%200.82"> kein schwacher Zusammenhang.</li>
-<li><em>Dieselben Wertepaare in anderer Reihenfolge:</em> Wären es dieselben Wertepaare, wären auch die Streudiagramme identisch (die Reihenfolge der Zeilen spielt für ein Streudiagramm keine Rolle). Die Datensätze enthalten verschiedene Werte, die nur zufällig – genauer: absichtlich konstruiert – dieselben Kennwerte ergeben.</li>
-</ul>
-<p>Aufgabenname: <code>anscombe-kennwerte-schoice</code></p>
-<ul>
-<li>Falsch</li>
-<li>Falsch</li>
-<li>Falsch</li>
-<li>Wahr</li>
-<li>Falsch</li>
-</ul>
-</div>
-</div>
-</div>
-
-
-<!-- -->
-
-
- ]]></description>
-  <category>vis</category>
-  <category>association</category>
-  <category>regression</category>
-  <category>schoice</category>
   <category>paper</category>
-  <guid>https://sebastiansauer.github.io/datenwerk/posts/anscombe-kennwerte-schoice/anscombe-kennwerte-schoice.html</guid>
-  <pubDate>Thu, 26 Nov 2026 23:00:00 GMT</pubDate>
+  <guid>https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-balken/diagramm-verbessern-balken.html</guid>
+  <pubDate>Mon, 21 Dec 2026 23:00:00 GMT</pubDate>
 </item>
 <item>
-  <title>anscombe-panel-schoice</title>
-  <link>https://sebastiansauer.github.io/datenwerk/posts/anscombe-panel-schoice/anscombe-panel-schoice.html</link>
+  <title>Diagramm verbessern mit ggplot2</title>
+  <link>https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-code/diagramm-verbessern-code.html</link>
   <description><![CDATA[ 
 
 
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _anscombe-panel-schoice.rmd | stand: 1f911bd53475921f5fafc2b8391ee477-bd75cad5163f -->
-<div class="cell" data-cache.extra="1f911bd53475921f5fafc2b8391ee477-bd75cad5163f">
+<!-- quelle: _diagramm-verbessern-code.rmd | stand: 688f21b64c7e1fd3d4776ae182a3e40f-bd75cad5163f -->
+<div class="cell" data-cache.extra="688f21b64c7e1fd3d4776ae182a3e40f-bd75cad5163f">
 <div class="webex-question">
-<div class="webex-check webex-box">
-<p>Die Abbildung zeigt die vier Datensätze aus <em>Anscombes Quartett</em> (<code>datasets::anscombe</code>) in zufälliger Reihenfolge, jeweils mit der Regressionsgeraden nach der Methode der kleinsten Quadrate. In allen vier Panels ergibt sich etwa dieselbe Gerade <img src="https://latex.codecogs.com/png.latex?%5Chat%7By%7D%20=%203%20+%200.5%20%5Ccdot%20x"> und dieselbe Korrelation <img src="https://latex.codecogs.com/png.latex?r%20%5Capprox%200.82">.</p>
-<div class="figure">
-<img src="https://sebastiansauer.github.io/datenwerk/posts/anscombe-panel-schoice/vorschau-01d4c695.png" alt="Vier Streudiagramme A bis D mit jeweils derselben Regressionsgeraden">
-<p class="caption">
-plot of chunk anscombe-panels
-</p>
-</div>
-<p>In welchem Panel ist der Zusammenhang zwischen <img src="https://latex.codecogs.com/png.latex?x"> und <img src="https://latex.codecogs.com/png.latex?y"> <strong>gekrümmt</strong> (nichtlinear), sodass eine Gerade das Muster grundsätzlich nicht trifft?</p>
-<div class="webex-radiogroup" id="webex-1ff37d4e26961c6bad27fa1cab2b8d30" data-answer="alZKAhtUGFUeBmQ="><label><input type="radio" autocomplete="off" name="1ff37d4e26961c6bad27fa1cab2b8d30"><span>Panel A</span></label><label><input type="radio" autocomplete="off" name="1ff37d4e26961c6bad27fa1cab2b8d30"><span>Panel B</span></label><label><input type="radio" autocomplete="off" name="1ff37d4e26961c6bad27fa1cab2b8d30"><span>Panel C</span></label><label><input type="radio" autocomplete="off" name="1ff37d4e26961c6bad27fa1cab2b8d30"><span>Panel D</span></label><label><input type="radio" autocomplete="off" name="1ff37d4e26961c6bad27fa1cab2b8d30"><span>In keinem Panel – alle vier haben dieselbe Korrelation von etwa 0.82, also ist der Zusammenhang überall linear.</span></label></div>
-</div>
-<div class="webex-solution">
-<p>Gesucht ist Panel <strong>B</strong>: Es enthält Datensatz II des Quartetts mit einem gekrümmten Verlauf.</p>
-<p>Die Lehre aus dem Quartett: Kennwerte wie Mittelwert, Standardabweichung, Korrelation und Regressionsgerade fassen die Daten zusammen, verraten aber nicht die Form des Zusammenhangs. Dafür muss man die Daten ansehen.</p>
-<p>Aufgabenname: <code>anscombe-panel-schoice</code></p>
-<ul>
-<li>Falsch. Panel A zeigt fast alle Punkte beim selben x-Wert und einen einzelnen, weit entfernten Punkt, der die Gerade allein bestimmt. Das ist ein Problem eines einflussreichen Einzelpunkts, keine Krümmung.</li>
-<li>Wahr. Panel B zeigt einen deutlich gekrümmten (umgekehrt U-förmigen) Verlauf; die Gerade verfehlt das Muster systematisch.</li>
-<li>Falsch. Panel C zeigt eine lineare Punktwolke mit zufälliger Streuung um die Gerade; hier passt das lineare Modell recht gut.</li>
-<li>Falsch. Panel D zeigt einen fast perfekt linearen Zusammenhang; nur ein einzelner Ausreißer kippt die Gerade etwas. Das ist ein Ausreißer-Problem, keine Krümmung.</li>
-<li>Falsch. Gleiche Korrelation heißt nicht gleiche Form des Zusammenhangs. Genau das zeigt Anscombes Quartett.</li>
-</ul>
-</div>
-</div>
-</div>
+<p>Der folgende Code erzeugt ein misslungenes Diagramm. Es zeigt die mittlere Reichweite von Autos auf der Autobahn (in Meilen pro Gallone Kraftstoff) pro Fahrzeugklasse; der Datensatz <code>mpg</code> ist Teil von <code>ggplot2</code>.</p>
+<pre><code>library(dplyr)
+library(ggplot2)
 
-
-<!-- -->
-
-
- ]]></description>
-  <category>vis</category>
-  <category>association</category>
-  <category>regression</category>
-  <category>schoice</category>
-  <category>paper</category>
-  <category>dyn</category>
-  <guid>https://sebastiansauer.github.io/datenwerk/posts/anscombe-panel-schoice/anscombe-panel-schoice.html</guid>
-  <pubDate>Thu, 26 Nov 2026 23:00:00 GMT</pubDate>
-</item>
-<item>
-  <title>anscombe-r-einzelpunkt-schoice</title>
-  <link>https://sebastiansauer.github.io/datenwerk/posts/anscombe-r-einzelpunkt-schoice/anscombe-r-einzelpunkt-schoice.html</link>
-  <description><![CDATA[ 
-
-
-
-
-<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _anscombe-r-einzelpunkt-schoice.rmd | stand: f50963202414d96c636683bdbb1f60cf-bd75cad5163f -->
-<div class="cell" data-cache.extra="f50963202414d96c636683bdbb1f60cf-bd75cad5163f">
-<div class="webex-question">
-<div class="webex-check webex-box">
-<p>Die Abbildung zeigt Datensatz IV aus <em>Anscombes Quartett</em> (<code>datasets::anscombe</code>, Spalten <code>x4</code> und <code>y4</code>). Die Korrelation beträgt <img src="https://latex.codecogs.com/png.latex?r%20=%200.82">.</p>
-<div class="figure">
-<img src="https://sebastiansauer.github.io/datenwerk/posts/anscombe-r-einzelpunkt-schoice/vorschau-0454f385.png" alt="Streudiagramm: zehn Punkte übereinander bei x = 8, ein Punkt bei x = 19">
-<p class="caption">
-plot of chunk plot-d4
-</p>
-</div>
-<p>Welche Aussage zu diesem Korrelationswert ist richtig?</p>
-<p><span style="display:none"><img src="https://latex.codecogs.com/png.latex?x"></span></p>
-<div class="webex-radiogroup" id="webex-6301d073dc47e6803574323222df87a1" data-answer="bQMcAUgAGwNIUmk="><label><input type="radio" autocomplete="off" name="6301d073dc47e6803574323222df87a1"><span>Der Punkt rechts ist ein Ausreißer, der die Korrelation senkt; ohne ihn läge \(r\) nahe 1.</span></label><label><input type="radio" autocomplete="off" name="6301d073dc47e6803574323222df87a1"><span>\(r = 0.82\) bedeutet, dass 82 % der Streuung von \(y\) durch \(x\) erklärt werden.</span></label><label><input type="radio" autocomplete="off" name="6301d073dc47e6803574323222df87a1"><span>Da \(r = 0.82\) ist, liegt ein starker linearer Zusammenhang vor, und die Regressionsgerade beschreibt die Daten gut.</span></label><label><input type="radio" autocomplete="off" name="6301d073dc47e6803574323222df87a1"><span>Der Korrelationskoeffizient ist robust gegenüber einzelnen Extremwerten; ohne den Punkt rechts bliebe \(r\) also etwa gleich.</span></label><label><input type="radio" autocomplete="off" name="6301d073dc47e6803574323222df87a1"><span>Der Wert von \(r\) beruht praktisch allein auf dem einen Punkt rechts: Ohne ihn haben alle übrigen Punkte denselben \(x\)-Wert, und \(r\) wäre gar nicht berechenbar.</span></label></div>
-</div>
-<div class="webex-solution">
-<p>Zehn der elf Punkte liegen alle bei <img src="https://latex.codecogs.com/png.latex?x%20=%208">; nur ein Punkt liegt bei <img src="https://latex.codecogs.com/png.latex?x%20=%2019">. Lässt man diesen Punkt weg, ist die Standardabweichung von <img src="https://latex.codecogs.com/png.latex?x"> gleich <img src="https://latex.codecogs.com/png.latex?0">. Da <img src="https://latex.codecogs.com/png.latex?r%20=%20%5Cdfrac%7Bs_%7Bxy%7D%7D%7Bs_x%20%5Ccdot%20s_y%7D">, müsste man durch 0 teilen: <img src="https://latex.codecogs.com/png.latex?r"> ist dann nicht definiert (in R liefert <code>cor()</code> den Wert <code>NA</code> samt Warnung). Die ganze „Korrelation“ von <img src="https://latex.codecogs.com/png.latex?0.82"> entsteht also durch einen einzigen Punkt. Innerhalb der übrigen Punkte gibt es überhaupt keine Information darüber, wie <img src="https://latex.codecogs.com/png.latex?y"> von <img src="https://latex.codecogs.com/png.latex?x"> abhängt.</p>
-<p>Zu den falschen Optionen:</p>
-<ul>
-<li><em>Starker linearer Zusammenhang, Gerade passt gut:</em> Hier wird <img src="https://latex.codecogs.com/png.latex?r"> gedeutet, ohne die Daten anzusehen. Der Betrag von <img src="https://latex.codecogs.com/png.latex?r"> sagt nichts darüber, ob das Muster linear ist oder an einem Einzelpunkt hängt.</li>
-<li><em>82 % erklärte Streuung:</em> Verwechslung von <img src="https://latex.codecogs.com/png.latex?r"> mit dem Bestimmtheitsmaß. Der Anteil erklärter Streuung ist <img src="https://latex.codecogs.com/png.latex?R%5E2%20=%20r%5E2%20=%200.67">, also etwa 67 % – und auch dieser Wert ist hier wegen des Einzelpunkts wenig aussagekräftig.</li>
-<li><em>Ausreißer senkt <img src="https://latex.codecogs.com/png.latex?r">, ohne ihn <img src="https://latex.codecogs.com/png.latex?r%20%5Capprox%201">:</em> Das trifft auf Datensatz III des Quartetts zu (fast perfekte Gerade mit einem Ausreißer), nicht auf Datensatz IV. Hier erzeugt der Einzelpunkt die Korrelation erst.</li>
-<li><em><img src="https://latex.codecogs.com/png.latex?r"> ist robust:</em> Falsch. <img src="https://latex.codecogs.com/png.latex?r"> beruht auf Mittelwerten und Abweichungsquadraten und reagiert daher stark auf einzelne Extremwerte – Datensatz IV ist das Paradebeispiel dafür.</li>
-</ul>
-<p>Aufgabenname: <code>anscombe-r-einzelpunkt-schoice</code></p>
-<ul>
-<li>Falsch</li>
-<li>Falsch</li>
-<li>Falsch</li>
-<li>Falsch</li>
-<li>Wahr</li>
-</ul>
-</div>
-</div>
-</div>
-
-
-<!-- -->
-
-
- ]]></description>
-  <category>vis</category>
-  <category>association</category>
-  <category>schoice</category>
-  <category>paper</category>
-  <guid>https://sebastiansauer.github.io/datenwerk/posts/anscombe-r-einzelpunkt-schoice/anscombe-r-einzelpunkt-schoice.html</guid>
-  <pubDate>Thu, 26 Nov 2026 23:00:00 GMT</pubDate>
-</item>
-<item>
-  <title>cles_interpretation</title>
-  <link>https://sebastiansauer.github.io/datenwerk/posts/cles_interpretation/cles_interpretation.html</link>
-  <description><![CDATA[ 
-
-
-
-
-<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _cles_interpretation.rmd | stand: e8e7873752c670a62cd8d34ce67df2df-bd75cad5163f -->
-<div class="cell" data-cache.extra="e8e7873752c670a62cd8d34ce67df2df-bd75cad5163f">
-<div class="webex-question">
-<div class="webex-check webex-box">
-<p>Ein Vergleich der Verkaufspreise neuer und gebrauchter Spiele ergibt eine Common Language Effect Size (CLES) von 0.86 zugunsten der neuen Spiele. Welche Interpretation ist richtig?</p>
-<div class="webex-radiogroup" id="webex-1b58a596558d8aa3f6cd34aacf2ad57f" data-answer="alMZCE0FFQYZBWU="><label><input type="radio" autocomplete="off" name="1b58a596558d8aa3f6cd34aacf2ad57f"><span>Zieht man zufällig ein neues und ein gebrauchtes Spiel, so ist in etwa 86 von 100 Fällen das neue Spiel das teurere.</span></label><label><input type="radio" autocomplete="off" name="1b58a596558d8aa3f6cd34aacf2ad57f"><span>Die Mittelwerte der beiden Gruppen liegen 0.86 Standardabweichungen auseinander.</span></label><label><input type="radio" autocomplete="off" name="1b58a596558d8aa3f6cd34aacf2ad57f"><span>Neue Spiele sind im Mittel 86 % teurer als gebrauchte Spiele.</span></label><label><input type="radio" autocomplete="off" name="1b58a596558d8aa3f6cd34aacf2ad57f"><span>86 % der neuen Spiele sind teurer als der Mittelwert der gebrauchten Spiele.</span></label><label><input type="radio" autocomplete="off" name="1b58a596558d8aa3f6cd34aacf2ad57f"><span>Die Preise der beiden Gruppen überlappen zu 86 %.</span></label></div>
-</div>
-<div class="webex-solution">
-<p>Die CLES ist die Wahrscheinlichkeit, dass ein zufällig gezogener Wert aus der einen Gruppe größer ist als ein zufällig gezogener Wert aus der anderen Gruppe. Ein Wert von 0.5 hieße: kein Unterschied; ein Wert von 1 hieße: jedes neue Spiel ist teurer als jedes gebrauchte. Die Aussage über Standardabweichungen beschreibt dagegen Cohens <em>d</em>.</p>
-<p>Aufgabenname: <code>cles_interpretation</code></p>
-<ul>
-<li>Richtig</li>
-<li>Falsch. Das wäre die Interpretation von Cohens <em>d</em>.</li>
-<li>Falsch</li>
-<li>Falsch</li>
-<li>Falsch</li>
-</ul>
-</div>
-</div>
-</div>
-
-
-<!-- -->
-
-
- ]]></description>
-  <category>eda</category>
-  <category>schoice</category>
-  <category>quiz</category>
-  <category>paper</category>
-  <guid>https://sebastiansauer.github.io/datenwerk/posts/cles_interpretation/cles_interpretation.html</guid>
-  <pubDate>Thu, 26 Nov 2026 23:00:00 GMT</pubDate>
-</item>
-<item>
-  <title>cles_paare_zaehlen</title>
-  <link>https://sebastiansauer.github.io/datenwerk/posts/cles_paare_zaehlen/cles_paare_zaehlen.html</link>
-  <description><![CDATA[ 
-
-
-
-
-<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _cles_paare_zaehlen.rmd | stand: 10f26157a830f93c6498d7707ef69b9e-bd75cad5163f -->
-<div class="cell" data-cache.extra="10f26157a830f93c6498d7707ef69b9e-bd75cad5163f">
-<div class="webex-question">
-<div class="webex-check webex-box">
-<p>Gegeben sind die Verkaufspreise (in Dollar) zweier kleiner Gruppen:</p>
-<ul>
-<li>Gruppe A: 30, 45</li>
-<li>Gruppe B: 35, 40</li>
-</ul>
-<p>Berechnen Sie die Common Language Effect Size (CLES), also die Wahrscheinlichkeit, dass ein zufälliger Preis aus A größer ist als ein zufälliger Preis aus B, indem Sie alle Paare vergleichen.</p>
-<div class="webex-radiogroup" id="webex-6784fb1de82572d27f7fd025a52a8a34" data-answer="bQcUBEpSHVVJCG8="><label><input type="radio" autocomplete="off" name="6784fb1de82572d27f7fd025a52a8a34"><span>0.75</span></label><label><input type="radio" autocomplete="off" name="6784fb1de82572d27f7fd025a52a8a34"><span>0.25</span></label><label><input type="radio" autocomplete="off" name="6784fb1de82572d27f7fd025a52a8a34"><span>1</span></label><label><input type="radio" autocomplete="off" name="6784fb1de82572d27f7fd025a52a8a34"><span>0.5</span></label><label><input type="radio" autocomplete="off" name="6784fb1de82572d27f7fd025a52a8a34"><span>0</span></label></div>
-</div>
-<div class="webex-solution">
-<p>Es gibt <img src="https://latex.codecogs.com/png.latex?2%20%5Ccdot%202%20=%204"> Paare: 30 vs.&nbsp;35 (nein), 30 vs.&nbsp;40 (nein), 45 vs.&nbsp;35 (ja), 45 vs.&nbsp;40 (ja). In 2 von 4 Paaren ist der Preis aus A größer, also ist <img src="https://latex.codecogs.com/png.latex?%5Ctext%7BCLES%7D%20=%202/4%20=%200.5">. Keine der beiden Gruppen ist also “überlegen” – passend dazu haben beide Gruppen denselben Mittelwert (37.5).</p>
-<p>Aufgabenname: <code>cles_paare_zaehlen</code></p>
-<ul>
-<li>Falsch</li>
-<li>Falsch</li>
-<li>Falsch</li>
-<li>Richtig</li>
-<li>Falsch</li>
-</ul>
-</div>
-</div>
-</div>
-
-
-<!-- -->
-
-
- ]]></description>
-  <category>eda</category>
-  <category>schoice</category>
-  <category>quiz</category>
-  <category>paper</category>
-  <guid>https://sebastiansauer.github.io/datenwerk/posts/cles_paare_zaehlen/cles_paare_zaehlen.html</guid>
-  <pubDate>Thu, 26 Nov 2026 23:00:00 GMT</pubDate>
-</item>
-<item>
-  <title>cohens_d_berechnen</title>
-  <link>https://sebastiansauer.github.io/datenwerk/posts/cohens_d_berechnen/cohens_d_berechnen.html</link>
-  <description><![CDATA[ 
-
-
-
-
-<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _cohens_d_berechnen.rmd | stand: 67318cebfe70307b446a7e6e0d3a67ec-bd75cad5163f -->
-<div class="cell" data-cache.extra="67318cebfe70307b446a7e6e0d3a67ec-bd75cad5163f">
-<div class="webex-question">
-<div class="webex-check webex-box">
-<p>In einer Studie wird die Lernzeit pro Woche (in Stunden) von zwei Gruppen verglichen. Gruppe A hat einen Mittelwert von 12 Stunden, Gruppe B einen Mittelwert von 10 Stunden. Die Standardabweichung innerhalb der beiden Gruppen beträgt jeweils 4 Stunden. Wie groß ist Cohens <em>d</em>?</p>
-<div class="webex-radiogroup" id="webex-edd80b3e0186d13a064869e676a9903a" data-answer="PlRICRxSH1UcAWU="><label><input type="radio" autocomplete="off" name="edd80b3e0186d13a064869e676a9903a"><span>2</span></label><label><input type="radio" autocomplete="off" name="edd80b3e0186d13a064869e676a9903a"><span>0.5</span></label><label><input type="radio" autocomplete="off" name="edd80b3e0186d13a064869e676a9903a"><span>0.2</span></label><label><input type="radio" autocomplete="off" name="edd80b3e0186d13a064869e676a9903a"><span>8</span></label><label><input type="radio" autocomplete="off" name="edd80b3e0186d13a064869e676a9903a"><span>0.33</span></label></div>
-</div>
-<div class="webex-solution">
-<p>Cohens <em>d</em> ist der Mittelwertsunterschied in Einheiten der Standardabweichung: <img src="https://latex.codecogs.com/png.latex?d%20=%20(12%20-%2010)%20/%204%20=%200.5">. Nach den groben Richtlinien von Cohen ist das ein mittlerer Effekt.</p>
-<p>Aufgabenname: <code>cohens_d_berechnen</code></p>
-<ul>
-<li>Falsch. Das ist nur die Differenz der Mittelwerte (in Stunden), nicht durch die Standardabweichung geteilt.</li>
-<li>Richtig</li>
-<li>Falsch</li>
-<li>Falsch</li>
-<li>Falsch</li>
-</ul>
-</div>
-</div>
-</div>
-
-
-<!-- -->
-
-
- ]]></description>
-  <category>eda</category>
-  <category>schoice</category>
-  <category>quiz</category>
-  <category>paper</category>
-  <guid>https://sebastiansauer.github.io/datenwerk/posts/cohens_d_berechnen/cohens_d_berechnen.html</guid>
-  <pubDate>Thu, 26 Nov 2026 23:00:00 GMT</pubDate>
-</item>
-<item>
-  <title>diagramm_gestaltung</title>
-  <link>https://sebastiansauer.github.io/datenwerk/posts/diagramm_gestaltung/diagramm_gestaltung.html</link>
-  <description><![CDATA[ 
-
-
-
-
-<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _diagramm_gestaltung.rmd | stand: 4d0ba86ff5a1ab2720139d8c6c108a7b-bd75cad5163f -->
-<div class="cell" data-cache.extra="4d0ba86ff5a1ab2720139d8c6c108a7b-bd75cad5163f">
-<div class="webex-question">
-<div class="webex-check webex-box">
-<p>Eine Kollegin zeigt Ihnen ein Liniendiagramm mit drei Gruppen. Die Gruppen sind nur über eine Legende am Rand zu erkennen, der Hintergrund ist grau, und dichte schwarze Gitterlinien durchziehen das Diagramm. Welche Änderung macht das Diagramm <em>nicht</em> besser lesbar?</p>
-<div class="webex-radiogroup" id="webex-5bee80e2d50193c305890829f814dd9b" data-answer="blNJVRQASQJIBW0="><label><input type="radio" autocomplete="off" name="5bee80e2d50193c305890829f814dd9b"><span>Den Linien einen 3D-Effekt mit Schatten geben, damit sie stärker hervortreten.</span></label><label><input type="radio" autocomplete="off" name="5bee80e2d50193c305890829f814dd9b"><span>Die Gruppen zusätzlich zur Farbe durch unterschiedliche Linienarten oder Punktformen unterscheiden.</span></label><label><input type="radio" autocomplete="off" name="5bee80e2d50193c305890829f814dd9b"><span>Die Legende entfernen und jede Linie direkt an ihrem Ende beschriften.</span></label><label><input type="radio" autocomplete="off" name="5bee80e2d50193c305890829f814dd9b"><span>Den grauen Hintergrund entfernen und die Gitterlinien hellgrau zeichnen.</span></label><label><input type="radio" autocomplete="off" name="5bee80e2d50193c305890829f814dd9b"><span>Die Achsen mit einem verständlichen Namen und der Einheit beschriften.</span></label></div>
-</div>
-<div class="webex-solution">
-<p>3D-Effekte und Schatten tragen keine Information; sie lenken ab und erschweren das Ablesen der Werte (Faustregel „Weniger ist mehr“). Alle anderen Änderungen machen das Diagramm lesbarer: direkt beschriften statt Legende, weniger Schnickschnack, verständliche Achsen, und Gruppen bleiben auch in Graustufen unterscheidbar.</p>
-<p>Aufgabenname: <code>diagramm_gestaltung</code></p>
-<ul>
-<li>Richtig: Ein 3D-Effekt ist Schnickschnack und verschlechtert die Lesbarkeit.</li>
-<li>Falsch: So bleiben die Gruppen auch im Schwarz-Weiß-Druck unterscheidbar.</li>
-<li>Falsch: Direkte Beschriftung erspart das Hin- und Herspringen zur Legende.</li>
-<li>Falsch: Weniger Tinte, die keine Daten zeigt, verbessert die Lesbarkeit.</li>
-<li>Falsch: Achsen mit Namen und Einheit machen das Diagramm verständlicher.</li>
-</ul>
-</div>
-</div>
-</div>
-
-
-<!-- -->
-
-
- ]]></description>
-  <category>vis</category>
-  <category>schoice</category>
-  <category>quiz</category>
-  <category>paper</category>
-  <guid>https://sebastiansauer.github.io/datenwerk/posts/diagramm_gestaltung/diagramm_gestaltung.html</guid>
-  <pubDate>Thu, 26 Nov 2026 23:00:00 GMT</pubDate>
-</item>
-<item>
-  <title>fallstudie-umfrage-aufraeumen</title>
-  <link>https://sebastiansauer.github.io/datenwerk/posts/fallstudie-umfrage-aufraeumen/fallstudie-umfrage-aufraeumen.html</link>
-  <description><![CDATA[ 
-
-
-
-
-<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _fallstudie-umfrage-aufraeumen.qmd | stand: 93932cfc45b8a09de6971b833eddcb8c-bd75cad5163f -->
-<div class="cell" data-cache.extra="93932cfc45b8a09de6971b833eddcb8c-bd75cad5163f">
-<div class="webex-question">
-<div class="webex-check webex-box">
-<p>Ein Kommilitone hat eine Umfrage unter Studierenden durchgeführt: Alter, Studiengang, Pendelweg, Verkehrsmittel, Schlafdauer und Zufriedenheit mit dem Studium. Die Ergebnisse hat er aus zwei Excel-Listen zusammengeführt und als CSV-Datei exportiert. Seine Frage an Sie:</p>
-<blockquote class="blockquote">
-<p>Wie lange pendeln unsere Studis im Mittel?</p>
-</blockquote>
-<p>Die Daten sind simuliert. Die Probleme darin sind aber typisch für echte Daten.</p>
-<section id="material" class="level3" data-number="0.1">
-<h3 data-number="0.1" class="anchored" data-anchor-id="material"><span class="header-section-number">0.1</span> Material</h3>
-<ul>
-<li><code>umfrage_roh.csv</code>: die Datei des Kommilitonen</li>
-<li><code>umfrage_dictionary.md</code>: das Data-Dictionary (Spalten, erlaubte Werte, Fehlcodes)</li>
-<li><code>umfrage_sauber.csv</code>: die aufgeräumte Fassung, nur zum Vergleich am Schluss</li>
-</ul>
-<p>Sie finden die Dateien im Ordner <code>data</code> des Buchs <a href="https://github.com/sebastiansauer/statistik1/tree/main/data">Statistik1</a>. Die Rohdatei können Sie direkt einlesen:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="fu" style="color: #4758AB;
-background-color: null;
-font-style: inherit;">library</span>(tidyverse)</span>
-<span id="cb1-2">umfrage_path <span class="ot" style="color: #003B4F;
-background-color: null;
-font-style: inherit;">&lt;-</span> <span class="st" style="color: #20794D;
-background-color: null;
-font-style: inherit;">"https://raw.githubusercontent.com/sebastiansauer/statistik1/main/data/umfrage_roh.csv"</span></span></code></pre></div></div>
-</section>
-<section id="teil-a-einlesen" class="level3" data-number="0.2">
-<h3 data-number="0.2" class="anchored" data-anchor-id="teil-a-einlesen"><span class="header-section-number">0.2</span> Teil A: Einlesen</h3>
-<p>Lesen Sie die Datei so ein, dass Sie einen Datensatz mit den Spaltennamen aus dem Data-Dictionary erhalten, ein Fall pro Zeile. Die Anleitung dazu steht im Buch im Abschnitt <a href="https://sebastiansauer.github.io/statistik1/030-aufbereiten.html#sec-einleseprobleme">Probleme schon beim Einlesen</a>.</p>
-</section>
-<section id="teil-b-aufräumen" class="level3" data-number="0.3">
-<h3 data-number="0.3" class="anchored" data-anchor-id="teil-b-aufräumen"><span class="header-section-number">0.3</span> Teil B: Aufräumen</h3>
-<p>Räumen Sie den Datensatz auf. Gehen Sie dabei Problem für Problem vor:</p>
-<ol type="1">
-<li>Dubletten (Tipp: Es reicht nicht, nur nach identischen Zeilen zu suchen.)</li>
-<li>Zahlen, die als Text gespeichert sind</li>
-<li>uneinheitliche Kodierung und Tippfehler in den kategorialen Spalten</li>
-<li>unplausible Werte</li>
-<li>Extremwerte</li>
-</ol>
-<p>Halten Sie jede Entscheidung als Kommentar im Code fest. Am Ende sollte Ihr Datensatz 120 Zeilen haben.</p>
-<p><em>Bonus:</em> Manche Werte sind für sich genommen plausibel und passen trotzdem nicht zu einer anderen Spalte derselben Person. Finden Sie solche Fälle?</p>
-</section>
-<section id="teil-c-antwort" class="level3" data-number="0.4">
-<h3 data-number="0.4" class="anchored" data-anchor-id="teil-c-antwort"><span class="header-section-number">0.4</span> Teil C: Antwort</h3>
-<ol type="1">
-<li>Beantworten Sie die Frage des Kommilitonen in zwei bis drei Sätzen. Nennen Sie dabei, welche Fälle Sie warum verändert oder ausgeschlossen haben.</li>
-<li>Vergleichen Sie Ihren Datensatz mit <code>umfrage_sauber.csv</code>. Wo weichen Sie ab, und warum?</li>
-</ol>
-<p>Hinweise:</p>
-<ul>
-<li>Beachten Sie die üblichen <a href="https://sebastiansauer.github.io/datenwerk/Hinweise.html">Hinweise</a> des Datenwerks.</li>
-<li>Diese Aufgabe wird nicht automatisch ausgewertet, sondern als Freitext beantwortet.</li>
-<li>Einige Fälle sind bewusst Grenzfälle. Dort gibt es keine eindeutig richtige Lösung, es zählt die begründete Entscheidung.</li>
-</ul>
-<p><br> <br> <br></p>
-<p><br> <br> <br></p>
-<p><br> <br> <br></p>
-<p><input class="webex-solveme ignorecase nospaces" id="webex-8e6517bba5990d404538ba2bccc3c29b" size="20" data-answer="Y0dqF20VQD8="></p>
-</section>
-</div>
-<div class="webex-solution">
-<pre><code>library(tidyverse)</code></pre>
-<section id="teil-a-einlesen-1" class="level3" data-number="0.5">
-<h3 data-number="0.5" class="anchored" data-anchor-id="teil-a-einlesen-1"><span class="header-section-number">0.5</span> Teil A: Einlesen</h3>
-<p>Die Datei hat vier Probleme im Aufbau: eine Notizzeile über der Kopfzeile, unbrauchbare Spaltennamen, drei Kennzeichnungen für fehlende Werte (leer, <code>k.A.</code>, <code>-99</code>) und Zeilen, die keine Fälle sind (leere Zeilen, eine wiederholte Kopfzeile, eine Summenzeile).</p>
-<pre><code>umfrage &lt;-
-  read_csv(umfrage_path,
-           skip = 1,                            # Notizzeile überspringen
-           na = c("", "NA", "k.A.", "-99")) |&gt;  # Fehlcodes laut Data-Dictionary
-  rename(id = ID,
-         alter = `alter (Jahre)`,
-         geschlecht = Geschlecht,
-         studiengang = STUDIENGANG,
-         semester = Semester,
-         pendelweg_min = `Pendelweg [min]`,
-         verkehrsmittel = `verkehrsmittel (häufigstes)`,
-         zufriedenheit = `Zufriedenheit (1-5)`,
-         schlaf_std = `Schlaf in Std.`,
-         wohnort_entfernung_km = `Wohnort-Entfernung (km)`) |&gt;
-  # leere Zeilen, wiederholte Kopfzeile und Summenzeile entfernen
-  filter(!is.na(id), id != "ID", id != "Summe") |&gt;
-  # Spaltentypen neu bestimmen, jetzt ohne die störenden Zeilen
-  type_convert()</code></pre>
-<pre><code>## Rows: 128 Columns: 10
-## ── Column specification ────────────────────────────────────────────────────────
-## Delimiter: ","
-## chr (10): ID, alter (Jahre), Geschlecht, STUDIENGANG, Semester, Pendelweg [m...
-## 
-## ℹ Use `spec()` to retrieve the full column specification for this data.
-## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
-## 
-## ── Column specification ────────────────────────────────────────────────────────
-## cols(
-##   id = col_character(),
-##   alter = col_double(),
-##   geschlecht = col_character(),
-##   studiengang = col_character(),
-##   semester = col_character(),
-##   pendelweg_min = col_character(),
-##   verkehrsmittel = col_character(),
-##   zufriedenheit = col_double(),
-##   schlaf_std = col_double(),
-##   wohnort_entfernung_km = col_double()
-## )</code></pre>
-<pre><code>nrow(umfrage)</code></pre>
-<pre><code>## [1] 123</code></pre>
-</section>
-<section id="teil-b-aufräumen-1" class="level3" data-number="0.6">
-<h3 data-number="0.6" class="anchored" data-anchor-id="teil-b-aufräumen-1"><span class="header-section-number">0.6</span> Teil B: Aufräumen</h3>
-<section id="dubletten" class="level4" data-number="0.6.1">
-<h4 data-number="0.6.1" class="anchored" data-anchor-id="dubletten"><span class="header-section-number">0.6.1</span> Dubletten</h4>
-<p><code>distinct()</code> entfernt Zeilen, die in <em>allen</em> Spalten gleich sind:</p>
-<pre><code>umfrage_1 &lt;- umfrage |&gt; distinct()
-nrow(umfrage_1)</code></pre>
-<pre><code>## [1] 121</code></pre>
-<p>Eine <code>id</code> kommt aber immer noch doppelt vor:</p>
-<pre><code>umfrage_1 |&gt; count(id) |&gt; filter(n &gt; 1)</code></pre>
-<div class="kable-table">
-<table class="caption-top table table-sm table-striped small">
-<thead>
-<tr class="header">
-<th style="text-align: left;">id</th>
-<th style="text-align: right;">n</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">S112</td>
-<td style="text-align: right;">2</td>
-</tr>
-</tbody>
-</table>
-</div>
-<pre><code>umfrage_1 |&gt; filter(id == "S112")</code></pre>
-<div class="kable-table">
-<table class="caption-top table table-sm table-striped small">
-<colgroup>
-<col style="width: 4%">
-<col style="width: 4%">
-<col style="width: 9%">
-<col style="width: 12%">
-<col style="width: 7%">
-<col style="width: 11%">
-<col style="width: 12%">
-<col style="width: 11%">
-<col style="width: 9%">
-<col style="width: 18%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;">id</th>
-<th style="text-align: right;">alter</th>
-<th style="text-align: left;">geschlecht</th>
-<th style="text-align: left;">studiengang</th>
-<th style="text-align: left;">semester</th>
-<th style="text-align: left;">pendelweg_min</th>
-<th style="text-align: left;">verkehrsmittel</th>
-<th style="text-align: right;">zufriedenheit</th>
-<th style="text-align: right;">schlaf_std</th>
-<th style="text-align: right;">wohnort_entfernung_km</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">S112</td>
-<td style="text-align: right;">23</td>
-<td style="text-align: left;">weiblich</td>
-<td style="text-align: left;">Soziale Arbeit</td>
-<td style="text-align: left;">6</td>
-<td style="text-align: left;">9</td>
-<td style="text-align: left;">Auto</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">5.5</td>
-<td style="text-align: right;">3.1</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">S112</td>
-<td style="text-align: right;">23</td>
-<td style="text-align: left;">weiblich</td>
-<td style="text-align: left;">Soziale Arbeit</td>
-<td style="text-align: left;">6</td>
-<td style="text-align: left;">19</td>
-<td style="text-align: left;">Auto</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">5.5</td>
-<td style="text-align: right;">3.1</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Die beiden Zeilen unterscheiden sich nur im Pendelweg (9 oder 19 Minuten). Welche stimmt, lässt sich nicht sicher sagen. Für 3,1 km mit dem Auto passen 9 Minuten besser. Wir behalten deshalb die erste Zeile. Ebenso vertretbar wäre, den Pendelweg dieser Person auf <code>NA</code> zu setzen.</p>
-<pre><code>umfrage_2 &lt;- umfrage_1 |&gt; distinct(id, .keep_all = TRUE)
-nrow(umfrage_2)</code></pre>
-<pre><code>## [1] 120</code></pre>
-</section>
-<section id="zahlen-als-text" class="level4" data-number="0.6.2">
-<h4 data-number="0.6.2" class="anchored" data-anchor-id="zahlen-als-text"><span class="header-section-number">0.6.2</span> Zahlen als Text</h4>
-<p><code>glimpse()</code> zeigt, dass <code>semester</code> und <code>pendelweg_min</code> Text sind. Die Übeltäter:</p>
-<pre><code>umfrage_2 |&gt;
-  filter(is.na(suppressWarnings(as.numeric(semester))) &amp; !is.na(semester) |
-         is.na(suppressWarnings(as.numeric(pendelweg_min))) &amp; !is.na(pendelweg_min)) |&gt;
-  select(id, semester, pendelweg_min)</code></pre>
-<div class="kable-table">
-<table class="caption-top table table-sm table-striped small">
-<thead>
-<tr class="header">
-<th style="text-align: left;">id</th>
-<th style="text-align: left;">semester</th>
-<th style="text-align: left;">pendelweg_min</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">S014</td>
-<td style="text-align: left;">5. Sem.</td>
-<td style="text-align: left;">143</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">S047</td>
-<td style="text-align: left;">10</td>
-<td style="text-align: left;">17 min</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Hier ist klar, was gemeint ist. <code>parse_number()</code> holt die Zahl aus dem Text:</p>
-<pre><code>umfrage_3 &lt;-
-  umfrage_2 |&gt;
-  mutate(semester = parse_number(semester),
-         pendelweg_min = parse_number(pendelweg_min))</code></pre>
-</section>
-<section id="kodierung-und-tippfehler" class="level4" data-number="0.6.3">
-<h4 data-number="0.6.3" class="anchored" data-anchor-id="kodierung-und-tippfehler"><span class="header-section-number">0.6.3</span> Kodierung und Tippfehler</h4>
-<pre><code>umfrage_3 |&gt; count(geschlecht)</code></pre>
-<div class="kable-table">
-<table class="caption-top table table-sm table-striped small">
-<thead>
-<tr class="header">
-<th style="text-align: left;">geschlecht</th>
-<th style="text-align: right;">n</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">W</td>
-<td style="text-align: right;">1</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">divers</td>
-<td style="text-align: right;">3</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">m</td>
-<td style="text-align: right;">1</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">maennlich</td>
-<td style="text-align: right;">43</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">w</td>
-<td style="text-align: right;">1</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">weiblich</td>
-<td style="text-align: right;">71</td>
-</tr>
-</tbody>
-</table>
-</div>
-<pre><code>umfrage_3 |&gt; count(studiengang)</code></pre>
-<div class="kable-table">
-<table class="caption-top table table-sm table-striped small">
-<thead>
-<tr class="header">
-<th style="text-align: left;">studiengang</th>
-<th style="text-align: right;">n</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">BW</td>
-<td style="text-align: right;">1</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">BWL</td>
-<td style="text-align: right;">38</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Pschologie</td>
-<td style="text-align: right;">1</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Psycholgie</td>
-<td style="text-align: right;">1</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Psychologie</td>
-<td style="text-align: right;">33</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Soziale Arbeit</td>
-<td style="text-align: right;">14</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Wirtschaftsinformatik</td>
-<td style="text-align: right;">30</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Wirtschaftsinformatk</td>
-<td style="text-align: right;">1</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">psychologie</td>
-<td style="text-align: right;">1</td>
-</tr>
-</tbody>
-</table>
-</div>
-<pre><code>umfrage_3 |&gt; count(verkehrsmittel)</code></pre>
-<div class="kable-table">
-<table class="caption-top table table-sm table-striped small">
-<thead>
-<tr class="header">
-<th style="text-align: left;">verkehrsmittel</th>
-<th style="text-align: right;">n</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">Auto</td>
-<td style="text-align: right;">37</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Bahn</td>
-<td style="text-align: right;">25</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Bus</td>
-<td style="text-align: right;">34</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">Fahrad</td>
-<td style="text-align: right;">1</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">Fahrrad</td>
-<td style="text-align: right;">17</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">bahn</td>
-<td style="text-align: right;">1</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">zu Fuss</td>
-<td style="text-align: right;">4</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">NA</td>
-<td style="text-align: right;">1</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Die meisten Varianten sind eindeutig (<code>W</code>, <code>Psycholgie</code>, <code>Fahrad</code> usw.). Bei <code>BW</code> ist das anders: BWL liegt nahe, Wirtschaftsinformatik ist aber nicht ausgeschlossen. Im Zweifel setzen wir den Wert auf <code>NA</code>.</p>
-<pre><code>umfrage_4 &lt;-
-  umfrage_3 |&gt;
-  mutate(
-    geschlecht = case_when(
-      geschlecht %in% c("w", "W") ~ "weiblich",
-      geschlecht == "m" ~ "maennlich",
-      .default = geschlecht),
-    studiengang = case_when(
-      str_to_lower(studiengang) %in% c("psychologie", "psycholgie", "pschologie") ~ "Psychologie",
-      studiengang == "Wirtschaftsinformatk" ~ "Wirtschaftsinformatik",
-      studiengang == "BW" ~ NA,   # mehrdeutig: BWL oder Wirtschaftsinformatik?
-      .default = studiengang),
-    verkehrsmittel = case_when(
-      verkehrsmittel == "bahn" ~ "Bahn",
-      verkehrsmittel == "Fahrad" ~ "Fahrrad",
-      .default = verkehrsmittel)
+verbrauch &lt;- mpg |&gt;
+  group_by(class) |&gt;
+  summarise(hwy = mean(hwy))</code></pre>
+<pre><code>ggplot(verbrauch, aes(x = class, y = hwy)) +
+  geom_col(fill = "lightyellow") +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    axis.line = element_line(linewidth = 3),
+    axis.ticks = element_line(linewidth = 2),
+    panel.grid.major = element_line(color = "black")
   )</code></pre>
-</section>
-<section id="unplausible-werte" class="level4" data-number="0.6.4">
-<h4 data-number="0.6.4" class="anchored" data-anchor-id="unplausible-werte"><span class="header-section-number">0.6.4</span> Unplausible Werte</h4>
-<pre><code>umfrage_4 |&gt;
-  summarise(across(where(is.numeric),
-                   list(min = \(x) min(x, na.rm = TRUE),
-                        max = \(x) max(x, na.rm = TRUE)))) |&gt;
-  pivot_longer(everything())</code></pre>
-<div class="kable-table">
-<table class="caption-top table table-sm table-striped small">
-<thead>
-<tr class="header">
-<th style="text-align: left;">name</th>
-<th style="text-align: right;">value</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">alter_min</td>
-<td style="text-align: right;">3.0</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">alter_max</td>
-<td style="text-align: right;">199.0</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">semester_min</td>
-<td style="text-align: right;">1.0</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">semester_max</td>
-<td style="text-align: right;">12.0</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">pendelweg_min_min</td>
-<td style="text-align: right;">5.0</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">pendelweg_min_max</td>
-<td style="text-align: right;">180.0</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">zufriedenheit_min</td>
-<td style="text-align: right;">1.0</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">zufriedenheit_max</td>
-<td style="text-align: right;">6.0</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">schlaf_std_min</td>
-<td style="text-align: right;">5.0</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">schlaf_std_max</td>
-<td style="text-align: right;">14.0</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">wohnort_entfernung_km_min</td>
-<td style="text-align: right;">1.1</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">wohnort_entfernung_km_max</td>
-<td style="text-align: right;">80.0</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Ein Alter von 3 oder 199 Jahren ist unmöglich, eine Zufriedenheit von 6 liegt außerhalb der Skala (1 bis 5). Den wahren Wert kennen wir nicht, also <code>NA</code>:</p>
-<pre><code>umfrage_5 &lt;-
-  umfrage_4 |&gt;
-  mutate(alter = if_else(alter &lt; 16 | alter &gt; 80, NA, alter),
-         zufriedenheit = if_else(zufriedenheit %in% 1:5, zufriedenheit, NA))</code></pre>
-</section>
-<section id="extremwerte" class="level4" data-number="0.6.5">
-<h4 data-number="0.6.5" class="anchored" data-anchor-id="extremwerte"><span class="header-section-number">0.6.5</span> Extremwerte</h4>
-<p>Zwei Werte fallen auf: 180 Minuten Pendelweg und 14 Stunden Schlaf.</p>
-<pre><code>umfrage_5 |&gt;
-  filter(pendelweg_min &gt; 120 | schlaf_std &gt; 11) |&gt;
-  select(id, pendelweg_min, wohnort_entfernung_km, verkehrsmittel, schlaf_std)</code></pre>
-<div class="kable-table">
-<table class="caption-top table table-sm table-striped small">
-<colgroup>
-<col style="width: 7%">
-<col style="width: 20%">
-<col style="width: 32%">
-<col style="width: 22%">
-<col style="width: 16%">
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: left;">id</th>
-<th style="text-align: right;">pendelweg_min</th>
-<th style="text-align: right;">wohnort_entfernung_km</th>
-<th style="text-align: left;">verkehrsmittel</th>
-<th style="text-align: right;">schlaf_std</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">S014</td>
-<td style="text-align: right;">143</td>
-<td style="text-align: right;">40</td>
-<td style="text-align: left;">Bus</td>
-<td style="text-align: right;">8.0</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">S068</td>
-<td style="text-align: right;">180</td>
-<td style="text-align: right;">70</td>
-<td style="text-align: left;">Bahn</td>
-<td style="text-align: right;">7.5</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">S098</td>
-<td style="text-align: right;">14</td>
-<td style="text-align: right;">5</td>
-<td style="text-align: left;">Bahn</td>
-<td style="text-align: right;">14.0</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Beide Werte sind <em>möglich</em>: Die Person mit 180 Minuten wohnt 70 km entfernt und fährt Bahn. Wir behalten sie, prüfen aber in Teil C, wie stark sie das Ergebnis beeinflusst. 14 Stunden Schlaf sind ungewöhnlich, aber für die Frage nach dem Pendelweg unerheblich.</p>
-</section>
-<section id="bonus-konsistenz-zwischen-spalten" class="level4" data-number="0.6.6">
-<h4 data-number="0.6.6" class="anchored" data-anchor-id="bonus-konsistenz-zwischen-spalten"><span class="header-section-number">0.6.6</span> Bonus: Konsistenz zwischen Spalten</h4>
-<p>Aus Entfernung und Pendelweg lässt sich eine Geschwindigkeit berechnen. Mehr als 150 km/h im Mittel ist im Alltag nicht zu schaffen.</p>
-<pre><code>umfrage_5 |&gt;
-  mutate(kmh = wohnort_entfernung_km / (pendelweg_min / 60)) |&gt;
-  arrange(-kmh) |&gt;
-  select(id, wohnort_entfernung_km, pendelweg_min, verkehrsmittel, kmh) |&gt;
-  head(3)</code></pre>
-<div class="kable-table">
-<table class="caption-top table table-sm table-striped small">
-<thead>
-<tr class="header">
-<th style="text-align: left;">id</th>
-<th style="text-align: right;">wohnort_entfernung_km</th>
-<th style="text-align: right;">pendelweg_min</th>
-<th style="text-align: left;">verkehrsmittel</th>
-<th style="text-align: right;">kmh</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">S036</td>
-<td style="text-align: right;">80.0</td>
-<td style="text-align: right;">5</td>
-<td style="text-align: left;">Auto</td>
-<td style="text-align: right;">960.00000</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">S073</td>
-<td style="text-align: right;">24.1</td>
-<td style="text-align: right;">33</td>
-<td style="text-align: left;">Auto</td>
-<td style="text-align: right;">43.81818</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">S108</td>
-<td style="text-align: right;">17.3</td>
-<td style="text-align: right;">24</td>
-<td style="text-align: left;">Auto</td>
-<td style="text-align: right;">43.25000</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>80 km in 5 Minuten sind 960 km/h. Welcher der beiden Werte falsch ist, wissen wir nicht, also setzen wir beide auf <code>NA</code>.</p>
-<p>Ähnlich bei Alter und Semester: Wer mit 17 Jahren anfängt, kann mit 19 höchstens im 4. Semester sein.</p>
-<pre><code>umfrage_5 |&gt; filter(semester &gt; (alter - 17) * 2) |&gt; select(id, alter, semester)</code></pre>
-<div class="kable-table">
-<table class="caption-top table table-sm table-striped small">
-<thead>
-<tr class="header">
-<th style="text-align: left;">id</th>
-<th style="text-align: right;">alter</th>
-<th style="text-align: right;">semester</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">S092</td>
-<td style="text-align: right;">19</td>
-<td style="text-align: right;">12</td>
-</tr>
-</tbody>
-</table>
-</div>
-<pre><code>umfrage_bereinigt &lt;-
-  umfrage_5 |&gt;
-  mutate(
-    zu_schnell = !is.na(pendelweg_min) &amp; !is.na(wohnort_entfernung_km) &amp;
-      wohnort_entfernung_km / (pendelweg_min / 60) &gt; 150,
-    pendelweg_min = if_else(zu_schnell, NA, pendelweg_min),
-    wohnort_entfernung_km = if_else(zu_schnell, NA, wohnort_entfernung_km),
-    semester = if_else(!is.na(alter) &amp; semester &gt; (alter - 17) * 2, NA, semester)
-  ) |&gt;
-  select(-zu_schnell)
-
-nrow(umfrage_bereinigt)</code></pre>
-<pre><code>## [1] 120</code></pre>
-</section>
-</section>
-<section id="teil-c-antwort-1" class="level3" data-number="0.7">
-<h3 data-number="0.7" class="anchored" data-anchor-id="teil-c-antwort-1"><span class="header-section-number">0.7</span> Teil C: Antwort</h3>
-<pre><code>umfrage_bereinigt |&gt;
-  summarise(mw = mean(pendelweg_min, na.rm = TRUE),
-            md = median(pendelweg_min, na.rm = TRUE),
-            mw_ohne_fernpendler = mean(pendelweg_min[pendelweg_min &lt; 120], na.rm = TRUE),
-            n = sum(!is.na(pendelweg_min)))</code></pre>
-<div class="kable-table">
-<table class="caption-top table table-sm table-striped small">
-<thead>
-<tr class="header">
-<th style="text-align: right;">mw</th>
-<th style="text-align: right;">md</th>
-<th style="text-align: right;">mw_ohne_fernpendler</th>
-<th style="text-align: right;">n</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: right;">32.30508</td>
-<td style="text-align: right;">26</td>
-<td style="text-align: right;">30.07759</td>
-<td style="text-align: right;">118</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Eine mögliche Antwort an den Kommilitonen:</p>
-<blockquote class="blockquote">
-<p>Die Befragten pendeln im Mittel 32,3 Minuten pro Strecke (Median: 26 Minuten, 118 gültige Angaben). Ohne die eine Person mit 180 Minuten (Fernpendlerin bzw. Fernpendler mit 70 km Weg) sind es 30,1 Minuten. Entfernt habe ich drei doppelt erfasste Personen; bei einer davon wichen die Angaben ab, ich habe die erste behalten. Zwei Pendelzeiten fehlen, eine davon, weil sie nicht zur angegebenen Entfernung passte (80 km in 5 Minuten).</p>
-</blockquote>
-<p>Zum Vergleich mit der Referenz:</p>
-<pre><code>sauber &lt;- read_csv(sauber_path)
-bereinigt_sortiert &lt;- umfrage_bereinigt |&gt; arrange(id)
-
-map_dfr(names(sauber)[-1], \(v) tibble(
-  spalte = v,
-  id = sauber$id,
-  meins = as.character(bereinigt_sortiert[[v]]),
-  referenz = as.character(sauber[[v]]))) |&gt;
-  filter(is.na(meins) != is.na(referenz) | meins != referenz)</code></pre>
-<div class="kable-table">
-<table class="caption-top table table-sm table-striped small">
-<thead>
-<tr class="header">
-<th style="text-align: left;">spalte</th>
-<th style="text-align: left;">id</th>
-<th style="text-align: left;">meins</th>
-<th style="text-align: left;">referenz</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: left;">alter</td>
-<td style="text-align: left;">S009</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">20</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">alter</td>
-<td style="text-align: left;">S029</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">25</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">alter</td>
-<td style="text-align: left;">S092</td>
-<td style="text-align: left;">19</td>
-<td style="text-align: left;">20</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">alter</td>
-<td style="text-align: left;">S109</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">23</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">studiengang</td>
-<td style="text-align: left;">S021</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">BWL</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">semester</td>
-<td style="text-align: left;">S085</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">2</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">semester</td>
-<td style="text-align: left;">S092</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">3</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">pendelweg_min</td>
-<td style="text-align: left;">S034</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">23</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">pendelweg_min</td>
-<td style="text-align: left;">S036</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">26</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">pendelweg_min</td>
-<td style="text-align: left;">S068</td>
-<td style="text-align: left;">180</td>
-<td style="text-align: left;">24</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">verkehrsmittel</td>
-<td style="text-align: left;">S028</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">Bus</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">zufriedenheit</td>
-<td style="text-align: left;">S013</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">4</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">zufriedenheit</td>
-<td style="text-align: left;">S096</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">3</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">schlaf_std</td>
-<td style="text-align: left;">S023</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">4.5</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">schlaf_std</td>
-<td style="text-align: left;">S098</td>
-<td style="text-align: left;">14</td>
-<td style="text-align: left;">7</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">wohnort_entfernung_km</td>
-<td style="text-align: left;">S036</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">11.2</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">wohnort_entfernung_km</td>
-<td style="text-align: left;">S045</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">40</td>
-</tr>
-<tr class="even">
-<td style="text-align: left;">wohnort_entfernung_km</td>
-<td style="text-align: left;">S068</td>
-<td style="text-align: left;">70</td>
-<td style="text-align: left;">7.8</td>
-</tr>
-<tr class="odd">
-<td style="text-align: left;">wohnort_entfernung_km</td>
-<td style="text-align: left;">S099</td>
-<td style="text-align: left;">NA</td>
-<td style="text-align: left;">19</td>
-</tr>
-</tbody>
-</table>
-</div>
-<p>Die verbleibenden Abweichungen sind keine Fehler der Bereinigung:</p>
-<ul>
-<li>Die meisten sind Werte, die wir auf <code>NA</code> gesetzt haben, weil der wahre Wert aus den Daten nicht zu erkennen ist.</li>
-<li>Bei S068 (180 Minuten, 70 km) und S098 (14 Stunden Schlaf) haben wir die Extremwerte bewusst behalten.</li>
-<li>Bei S092 (19 Jahre, 12. Semester) haben wir das Semester auf <code>NA</code> gesetzt. Ebenso gut hätte das Alter falsch sein können, und so war es hier auch.</li>
-</ul>
-<p>Mehr kann man aus den Rohdaten nicht herausholen.</p>
-</section>
-<section id="was-sie-mitnehmen-sollten" class="level3" data-number="0.8">
-<h3 data-number="0.8" class="anchored" data-anchor-id="was-sie-mitnehmen-sollten"><span class="header-section-number">0.8</span> Was Sie mitnehmen sollten</h3>
+<p><img src="https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-code/vorschau-0783b8d7.png" alt="" width="100%"></p>
+<p>Verbessern Sie den Code, so dass</p>
 <ol type="1">
-<li>Erst die Datei ansehen, dann einlesen: Notizzeilen, Kopfzeilen und Summenzeilen gehören nicht in den Datensatz.</li>
-<li>Fehlcodes wie <code>-99</code> sind gefährlich, weil R klaglos mit ihnen rechnet. Das Data-Dictionary verrät sie.</li>
-<li><code>distinct()</code> findet nur exakte Dubletten. <code>count(id)</code> findet auch die anderen.</li>
-<li>Korrigieren, wenn man sicher ist, sonst <code>NA</code>. Extremwerte nicht löschen, nur weil sie stören.</li>
-<li>Jede Entscheidung gehört als Kommentar in den Code.</li>
+<li>sich die Balken deutlich vom Hintergrund abheben,</li>
+<li>die Namen der Fahrzeugklassen waagerecht stehen,</li>
+<li>die Balken nach der Reichweite sortiert sind,</li>
+<li>Achsen und Gitter nicht mehr von den Daten ablenken,</li>
+<li>der Mittelwert (auf eine Nachkommastelle gerundet) am Balken steht,</li>
+<li>Titel und Achsentitel verständlich sind.</li>
 </ol>
-<p>Aufgabenname: <code>fallstudie-umfrage-aufraeumen</code></p>
+<p><br> <br> <br> <br> <br> <br> <br> <br> <br> <br></p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Lösung
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Eine mögliche Lösung:</p>
+<pre><code>ggplot(verbrauch, aes(x = hwy, y = reorder(class, hwy))) +   # 2, 3
+  geom_col(fill = "grey45", width = 0.7) +                   # 1
+  geom_text(aes(label = sprintf("%.1f", hwy)), hjust = -0.3) +  # 5
+  scale_x_continuous(expand = expansion(mult = c(0, 0.12))) +
+  labs(title = "Kleine Autos kommen mit einer Gallone am weitesten",  # 6
+       x = "Mittlere Reichweite (Meilen pro Gallone)",
+       y = NULL) +
+  theme_minimal() +
+  theme(panel.grid = element_blank(),                        # 4
+        axis.text.x = element_blank())</code></pre>
+<p><img src="https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-code/vorschau-99519615.png" alt="" width="100%"></p>
+<p>Erläuterung:</p>
+<ol type="1">
+<li><code>fill = "grey45"</code> statt <code>"lightyellow"</code> sorgt für Kontrast.</li>
+<li>Die Fahrzeugklasse steht jetzt auf der Y-Achse. So passen die Namen waagerecht, und <code>angle = 45</code> entfällt.</li>
+<li><code>reorder(class, hwy)</code> sortiert die Klassen nach der Reichweite statt nach dem Alphabet.</li>
+<li>Ohne <code>axis.line</code> und <code>axis.ticks</code> zeichnet <code>theme_minimal()</code> keine Achsenlinien; <code>panel.grid = element_blank()</code> entfernt das Gitter.</li>
+<li><code>geom_text()</code> schreibt den Wert an den Balken; <code>sprintf("%.1f", hwy)</code> gibt immer genau eine Nachkommastelle aus. Damit sind die Zahlen an der X-Achse überflüssig. <code>expansion()</code> schafft rechts Platz für die Zahlen.</li>
+<li><code>labs()</code> setzt Titel und Achsentitel.</li>
+</ol>
+<p>Andere Lösungen sind ebenso richtig, etwa <code>coord_flip()</code> statt vertauschter Achsen.</p>
+<p>Aufgabenname: <code>diagramm-verbessern-code</code></p>
 <hr>
 <p>Categories:</p>
 <ul>
-<li>datawrangling</li>
-<li>eda</li>
+<li>vis</li>
+<li>R</li>
 <li>string</li>
 <li>computer</li>
 </ul>
-</section>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -1300,44 +175,118 @@ map_dfr(names(sauber)[-1], \(v) tibble(
 
 
  ]]></description>
-  <category>datawrangling</category>
-  <category>eda</category>
+  <category>vis</category>
+  <category>R</category>
   <category>string</category>
   <category>computer</category>
-  <guid>https://sebastiansauer.github.io/datenwerk/posts/fallstudie-umfrage-aufraeumen/fallstudie-umfrage-aufraeumen.html</guid>
-  <pubDate>Thu, 26 Nov 2026 23:00:00 GMT</pubDate>
+  <guid>https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-code/diagramm-verbessern-code.html</guid>
+  <pubDate>Mon, 21 Dec 2026 23:00:00 GMT</pubDate>
 </item>
 <item>
-  <title>ki_code_pruefen</title>
-  <link>https://sebastiansauer.github.io/datenwerk/posts/ki_code_pruefen/ki_code_pruefen.html</link>
+  <title>Diagramm verbessern: Liniendiagramm</title>
+  <link>https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-linien/diagramm-verbessern-linien.html</link>
   <description><![CDATA[ 
 
 
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _ki_code_pruefen.rmd | stand: 6d4c4e43d5d622f414de77d8188c5f96-bd75cad5163f -->
-<div class="cell" data-cache.extra="6d4c4e43d5d622f414de77d8188c5f96-bd75cad5163f">
+<!-- quelle: _diagramm-verbessern-linien.rmd | stand: b163ee1d851bb38badcc556598c5db39-bd75cad5163f -->
+<div class="cell" data-cache.extra="b163ee1d851bb38badcc556598c5db39-bd75cad5163f">
+<div class="webex-question">
+<p>Das folgende Diagramm zeigt die Entwicklung der Lebenserwartung in fünf Ländern (Datensatz <code>gapminder</code>). Es soll die Frage beantworten: <em>Wie hat sich die Lebenserwartung in Nigeria im Vergleich zu den anderen Ländern entwickelt?</em></p>
+<p><img src="https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-linien/vorschau-3b5d4305.png" alt="" width="100%"></p>
+<ol type="a">
+<li>Nennen Sie <em>vier</em> Mängel, die es erschweren, die Frage zu beantworten.</li>
+<li>Schlagen Sie zu jedem Mangel eine konkrete Verbesserung vor.</li>
+<li>Eine Kommilitonin schlägt vor: “Gib einfach jeder Linie eine eigene, knallige Farbe, dann ist alles gut.” Nehmen Sie Stellung: Was wird dadurch besser, was nicht?</li>
+</ol>
+<p><br> <br> <br> <br> <br> <br> <br> <br> <br> <br></p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Lösung
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>a) und b) Mängel und Verbesserungen</strong></p>
+<ol type="1">
+<li><em>Linien nicht unterscheidbar</em>: Alle fünf Linien haben fast denselben Grünton. <strong>Besser</strong>: Nigeria in einer kräftigen Farbe hervorheben, die übrigen Länder grau zeichnen.</li>
+<li><em>Schwacher Kontrast</em>: Dünne, blasse Linien auf grauem Hintergrund. <strong>Besser</strong>: dickere, dunklere Linien auf weißem Hintergrund.</li>
+<li><em>Legende statt direkter Beschriftung</em>: Man muss jede Linie in der Legende suchen, hier wegen der ähnlichen Farben fast ohne Erfolg. <strong>Besser</strong>: den Ländernamen direkt an das Linienende schreiben.</li>
+<li><em>Zu dicke Achsen, grauer Hintergrund, breite Gitterlinien</em>: Das Beiwerk ist auffälliger als die Daten. <strong>Besser</strong>: dünne Achsen, weißer Hintergrund, wenig oder kein Gitter.</li>
+<li><em>Schräge Jahreszahlen</em>: Es stehen zu viele Jahre an der Achse. <strong>Besser</strong>: nur etwa alle 10 oder 20 Jahre beschriften, dann passen die Zahlen waagerecht.</li>
+<li><em>Unklare Achsentitel</em>: “lifeExp” und “year” sind Variablennamen. <strong>Besser</strong>: “Lebenserwartung (Jahre)” und “Jahr”.</li>
+</ol>
+<p>Vier dieser Punkte genügen.</p>
+<p><strong>c) Stellungnahme</strong></p>
+<p><em>Besser</em> wird, dass man die Linien voneinander unterscheiden und in der Legende wiederfinden kann. <em>Nicht besser</em> wird Folgendes:</p>
+<ul>
+<li>Das Auge pendelt weiterhin zwischen Linien und Legende.</li>
+<li>Fünf knallige Farben sind gleich auffällig. Die Frage dreht sich aber um Nigeria; dieses Land sticht so nicht hervor.</li>
+<li>Bei Farbsehschwäche oder im Schwarz-Weiß-Druck sind die Linien womöglich wieder nicht zu trennen.</li>
+<li>Dicke Achsen und schräge Schrift bleiben.</li>
+</ul>
+<p>Farbe sollte also eine Bedeutung haben, hier: “Schau auf Nigeria!”</p>
+<p><strong>Verbesserte Version</strong></p>
+<p><img src="https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-linien/vorschau-a1a1905f.png" alt="" width="100%"></p>
+<p>Aufgabenname: <code>diagramm-verbessern-linien</code></p>
+<hr>
+<p>Categories:</p>
+<ul>
+<li>vis</li>
+<li>string</li>
+<li>paper</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+
+<!-- -->
+
+
+ ]]></description>
+  <category>vis</category>
+  <category>string</category>
+  <category>paper</category>
+  <guid>https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-linien/diagramm-verbessern-linien.html</guid>
+  <pubDate>Mon, 21 Dec 2026 23:00:00 GMT</pubDate>
+</item>
+<item>
+  <title>Diagramm verbessern: Welcher Mangel bleibt?</title>
+  <link>https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-restmangel/diagramm-verbessern-restmangel.html</link>
+  <description><![CDATA[ 
+
+
+
+
+<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
+<!-- quelle: _diagramm-verbessern-restmangel.rmd | stand: 91647700f83bf1d2b0eb48746060a632-bd75cad5163f -->
+<div class="cell" data-cache.extra="91647700f83bf1d2b0eb48746060a632-bd75cad5163f">
 <div class="webex-question">
 <div class="webex-check webex-box">
-<p>Eine KI hat Ihnen Code geschrieben, der den mittleren Preis getrennt nach Zustand (<code>cond</code>) berechnet. Der Code läuft ohne Fehlermeldung. Sie vermuten, dass <code>cond</code> in den Rohdaten uneinheitlich geschrieben ist (z. B. <code>new</code>, <code>New</code>, <code>gebraucht</code>). Welche Prüfung deckt dieses Problem am direktesten auf?</p>
-<div class="webex-radiogroup" id="webex-e70a13d2ce2965a38fee8da8097817ba" data-answer="PgYcUR0DSAJPVW8="><label><input type="radio" autocomplete="off" name="e70a13d2ce2965a38fee8da8097817ba"><span>Die Häufigkeiten der Kategorien ansehen, z. B. mit <code>count(cond)</code> oder <code>n = n()</code> in der Zusammenfassung.</span></label><label><input type="radio" autocomplete="off" name="e70a13d2ce2965a38fee8da8097817ba"><span>Die Daten absteigend nach Preis sortieren.</span></label><label><input type="radio" autocomplete="off" name="e70a13d2ce2965a38fee8da8097817ba"><span>Die KI fragen, ob ihr Code korrekt ist.</span></label><label><input type="radio" autocomplete="off" name="e70a13d2ce2965a38fee8da8097817ba"><span>Prüfen, ob der Code ohne Fehlermeldung durchläuft.</span></label><label><input type="radio" autocomplete="off" name="e70a13d2ce2965a38fee8da8097817ba"><span>Den Gesamtmittelwert des Preises mit <code>mean(total_pr)</code> berechnen.</span></label></div>
+<p>Diagramm A zeigt Messwerte von Pinguinen (Datensatz <code>penguins</code>) und hat mehrere Mängel. Diagramm B ist eine überarbeitete Version mit denselben Daten.</p>
+<p><img src="https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-restmangel/vorschau-505be17d.png" alt="" width="100%"></p>
+<p>Welcher Mangel von Diagramm A besteht in Diagramm B <em>weiterhin</em>?</p>
+<div class="webex-radiogroup" id="webex-60296207d73e9853da899385c845dafe" data-answer="bQEeCRoCHAdIB24="><label><input type="radio" autocomplete="off" name="60296207d73e9853da899385c845dafe"><span>Die Achsentitel sind Variablennamen statt verständlicher Bezeichnungen.</span></label><label><input type="radio" autocomplete="off" name="60296207d73e9853da899385c845dafe"><span>Die Datenpunkte heben sich nur schwach vom weißen Hintergrund ab.</span></label><label><input type="radio" autocomplete="off" name="60296207d73e9853da899385c845dafe"><span>Die Werte an der X-Achse sind schräg gestellt statt waagerecht.</span></label><label><input type="radio" autocomplete="off" name="60296207d73e9853da899385c845dafe"><span>Die Achsenlinien sind so dick, dass sie von den Daten ablenken.</span></label><label><input type="radio" autocomplete="off" name="60296207d73e9853da899385c845dafe"><span>Die Gitterlinien sind so kräftig, dass sie stärker auffallen als die Daten.</span></label></div>
 </div>
 <div class="webex-solution">
-<p>Uneinheitliche Kodierung zeigt sich daran, dass mehr Kategorien auftauchen als erwartet, oft mit sehr kleinen Häufigkeiten. <code>count(cond)</code> zeigt das sofort; ebenso <code>n = n()</code> in der gruppierten Zusammenfassung, das darum in fast jede Zusammenfassung gehört.</p>
+<p>In Diagramm B stehen an den Achsen weiterhin “flipper_length_mm” und “body_mass_g”, also die Variablennamen aus dem Datensatz. Besser wären “Flossenlänge (mm)” und “Körpergewicht (g)”. Alle anderen genannten Mängel sind behoben.</p>
+<p>Aufgabenname: <code>diagramm-verbessern-restmangel</code></p>
 <ul>
-<li><em>Läuft ohne Fehlermeldung:</em> Gerade die gefährlichen Fehler bei der Datenaufbereitung erzeugen keine Fehlermeldung.</li>
-<li><em>Gesamtmittelwert:</em> Er hängt nicht von <code>cond</code> ab und verrät daher nichts über die Kodierung.</li>
-<li><em>Nach Preis sortieren:</em> Das hilft, Extremwerte zu finden, nicht aber Schreibvarianten in einer anderen Spalte.</li>
-<li><em>Die KI fragen:</em> Die KI kennt Ihre Daten oft nicht; ihre Antwort ersetzt keine Prüfung am Ergebnis.</li>
-</ul>
-<p>Aufgabenname: <code>ki_code_pruefen</code></p>
-<ul>
-<li>Richtig</li>
-<li>Falsch</li>
-<li>Falsch</li>
-<li>Falsch</li>
-<li>Falsch</li>
+<li>Richtig. Die Achsentitel wurden nicht geändert.</li>
+<li>Falsch. Die Punkte sind in B dunkelgrau und gut zu sehen.</li>
+<li>Falsch. Die Werte stehen in B waagerecht, weil es weniger sind.</li>
+<li>Falsch. Die Achsenlinien sind in B dünn.</li>
+<li>Falsch. Diagramm B hat keine Gitterlinien.</li>
 </ul>
 </div>
 </div>
@@ -1348,49 +297,41 @@ map_dfr(names(sauber)[-1], \(v) tibble(
 
 
  ]]></description>
-  <category>datawrangling</category>
+  <category>vis</category>
   <category>schoice</category>
   <category>quiz</category>
   <category>paper</category>
-  <guid>https://sebastiansauer.github.io/datenwerk/posts/ki_code_pruefen/ki_code_pruefen.html</guid>
-  <pubDate>Thu, 26 Nov 2026 23:00:00 GMT</pubDate>
+  <category>trivial</category>
+  <guid>https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-restmangel/diagramm-verbessern-restmangel.html</guid>
+  <pubDate>Mon, 21 Dec 2026 23:00:00 GMT</pubDate>
 </item>
 <item>
-  <title>ki_filter_reihenfolge</title>
-  <link>https://sebastiansauer.github.io/datenwerk/posts/ki_filter_reihenfolge/ki_filter_reihenfolge.html</link>
+  <title>Diagramm verbessern: schräge Achsenbeschriftung</title>
+  <link>https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-schraege-labels/diagramm-verbessern-schraege-labels.html</link>
   <description><![CDATA[ 
 
 
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _ki_filter_reihenfolge.rmd | stand: 0142ffa64ac5a72b611c21964cb0b5fe-bd75cad5163f -->
-<div class="cell" data-cache.extra="0142ffa64ac5a72b611c21964cb0b5fe-bd75cad5163f">
+<!-- quelle: _diagramm-verbessern-schraege-labels.rmd | stand: dd5e4daa906ee0a1114d942e8739f93c-bd75cad5163f -->
+<div class="cell" data-cache.extra="dd5e4daa906ee0a1114d942e8739f93c-bd75cad5163f">
 <div class="webex-question">
 <div class="webex-check webex-box">
-<p>Sie wollen den mittleren Preis neuer und gebrauchter Spiele berechnen und dabei alle <em>Auktionen</em> ab 100 Dollar ausschließen. Eine KI liefert folgenden Code:</p>
-<pre><code>mariokart |&gt;
-  group_by(cond) |&gt;
-  summarise(preis_mw = mean(total_pr)) |&gt;
-  filter(preis_mw &lt; 100)</code></pre>
-<p>Beide Gruppenmittelwerte liegen unter 100 Dollar. Was tut der Code tatsächlich?</p>
-<div class="webex-radiogroup" id="webex-8d078a6c909bf2b3427695f77f52c74c" data-answer="Y1QcBxRRGlIVAGQ="><label><input type="radio" autocomplete="off" name="8d078a6c909bf2b3427695f77f52c74c"><span>Er entfernt nur die gebrauchten Spiele, weil diese im Schnitt teurer sind.</span></label><label><input type="radio" autocomplete="off" name="8d078a6c909bf2b3427695f77f52c74c"><span>Er bricht mit einer Fehlermeldung ab, weil <code>filter</code> nach <code>summarise</code> nicht erlaubt ist.</span></label><label><input type="radio" autocomplete="off" name="8d078a6c909bf2b3427695f77f52c74c"><span>Er schließt zuerst die Auktionen ab 100 Dollar aus und berechnet dann die Mittelwerte, also genau das Gewünschte.</span></label><label><input type="radio" autocomplete="off" name="8d078a6c909bf2b3427695f77f52c74c"><span>Er filtert die Gruppenmittelwerte statt der Auktionen; die teuren Auktionen gehen weiterhin in die Mittelwerte ein.</span></label><label><input type="radio" autocomplete="off" name="8d078a6c909bf2b3427695f77f52c74c"><span>Er liefert eine leere Tabelle, weil nach <code>summarise</code> keine Spalte <code>total_pr</code> mehr existiert.</span></label></div>
+<p>Im folgenden Diagramm (fiktive Daten) steht die Beschriftung der X-Achse im 45-Grad-Winkel und ist daher mühsam zu lesen.</p>
+<p><img src="https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-schraege-labels/vorschau-ef707063.png" alt="" width="100%"></p>
+<p>Welche Änderung behebt das Problem am besten, ohne die Lesbarkeit an anderer Stelle zu verschlechtern?</p>
+<div class="webex-radiogroup" id="webex-c697da73240a727177577d23c9e63ea7" data-answer="OAYVB0hRGwMeBW0="><label><input type="radio" autocomplete="off" name="c697da73240a727177577d23c9e63ea7"><span>Die Schrift so weit verkleinern, dass alle Namen waagerecht nebeneinander passen.</span></label><label><input type="radio" autocomplete="off" name="c697da73240a727177577d23c9e63ea7"><span>Die Balken mit Nummern versehen und die Namen dazu in einer Legende auflisten.</span></label><label><input type="radio" autocomplete="off" name="c697da73240a727177577d23c9e63ea7"><span>Jedem Balken eine eigene Farbe geben und die Namen in einer Legende auflisten.</span></label><label><input type="radio" autocomplete="off" name="c697da73240a727177577d23c9e63ea7"><span>Die Namen um 90 Grad drehen, so dass sie senkrecht unter ihrem Balken stehen.</span></label><label><input type="radio" autocomplete="off" name="c697da73240a727177577d23c9e63ea7"><span>Die Achsen tauschen, so dass die Balken liegen und die Namen links daneben stehen.</span></label></div>
 </div>
 <div class="webex-solution">
-<p>Liest man die Pfeife als “und dann”, wird erst je Gruppe der Mittelwert berechnet, <em>und dann</em> gefiltert. Zu diesem Zeitpunkt besteht die Tabelle nur noch aus den Mittelwerten, also wird nach <code>preis_mw</code> gefiltert. Da beide Mittelwerte unter 100 liegen, wird nichts entfernt; die teuren Auktionen stecken weiter in den Mittelwerten. Richtig wäre, <code>filter(total_pr &lt; 100)</code> <em>vor</em> <code>group_by</code> zu setzen.</p>
+<p>Bei liegenden Balken stehen die Namen waagerecht in normaler Schriftgröße direkt neben ihrem Balken. Die Information bleibt vollständig erhalten.</p>
+<p>Aufgabenname: <code>diagramm-verbessern-schraege-labels</code></p>
 <ul>
-<li><em>Genau das Gewünschte:</em> Verwechselt die Reihenfolge; die Pfeife arbeitet von oben nach unten.</li>
-<li><em>Fehlermeldung:</em> <code>filter</code> nach <code>summarise</code> ist erlaubt und manchmal genau richtig (z. B. um kleine Gruppen auszuschließen). Gerade deshalb fällt der Fehler nicht auf.</li>
-<li><em>Leere Tabelle:</em> Es wird nach <code>preis_mw</code> gefiltert, nicht nach <code>total_pr</code>; diese Spalte existiert.</li>
-<li><em>Nur gebrauchte Spiele entfernt:</em> Keine Gruppe hat einen Mittelwert ab 100 Dollar, also wird keine Gruppe entfernt.</li>
-</ul>
-<p>Aufgabenname: <code>ki_filter_reihenfolge</code></p>
-<ul>
-<li>Falsch</li>
-<li>Falsch</li>
-<li>Falsch</li>
-<li>Richtig</li>
-<li>Falsch</li>
+<li>Falsch. Bei so langen Namen wäre die Schrift winzig.</li>
+<li>Falsch. Das Auge muss zwischen Balken und Legende hin- und herspringen.</li>
+<li>Falsch. Auch hier pendelt das Auge zur Legende; zudem sind sieben Farben schwer zu unterscheiden.</li>
+<li>Falsch. Senkrechte Schrift ist noch schwerer zu lesen als schräge.</li>
+<li>Richtig. Die Namen sind waagerecht, groß genug und stehen direkt am Balken.</li>
 </ul>
 </div>
 </div>
@@ -1401,45 +342,72 @@ map_dfr(names(sauber)[-1], \(v) tibble(
 
 
  ]]></description>
-  <category>datawrangling</category>
+  <category>vis</category>
   <category>schoice</category>
   <category>quiz</category>
   <category>paper</category>
-  <guid>https://sebastiansauer.github.io/datenwerk/posts/ki_filter_reihenfolge/ki_filter_reihenfolge.html</guid>
-  <pubDate>Thu, 26 Nov 2026 23:00:00 GMT</pubDate>
+  <category>trivial</category>
+  <guid>https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-schraege-labels/diagramm-verbessern-schraege-labels.html</guid>
+  <pubDate>Mon, 21 Dec 2026 23:00:00 GMT</pubDate>
 </item>
 <item>
-  <title>rohdaten_drop_na</title>
-  <link>https://sebastiansauer.github.io/datenwerk/posts/rohdaten_drop_na/rohdaten_drop_na.html</link>
+  <title>Diagramm verbessern: Streudiagramm</title>
+  <link>https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-streu/diagramm-verbessern-streu.html</link>
   <description><![CDATA[ 
 
 
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _rohdaten_drop_na.rmd | stand: 9fc8fce57ecc7cdd2e3b6f8124a846cd-bd75cad5163f -->
-<div class="cell" data-cache.extra="9fc8fce57ecc7cdd2e3b6f8124a846cd-bd75cad5163f">
+<!-- quelle: _diagramm-verbessern-streu.rmd | stand: a39896151e2ac8d14ef7e64dd74c4d93-bd75cad5163f -->
+<div class="cell" data-cache.extra="a39896151e2ac8d14ef7e64dd74c4d93-bd75cad5163f">
 <div class="webex-question">
-<div class="webex-check webex-box">
-<p>Sie möchten den mittleren Verkaufspreis berechnen. Im Datensatz fehlen bei 2 Auktionen der Preis und bei 7 weiteren Auktionen nur die Bewertung des Verkäufers. Eine KI schlägt vor, zuerst <code>drop_na()</code> ohne weitere Angaben auf den ganzen Datensatz anzuwenden. Was ist das Problem daran?</p>
-<div class="webex-radiogroup" id="webex-4e5ff39a89a5a251cda7272389b878f6" data-answer="b1UZV0oDFVEUCTw="><label><input type="radio" autocomplete="off" name="4e5ff39a89a5a251cda7272389b878f6"><span>Es gibt kein Problem, weil <code>mean()</code> fehlende Werte ohnehin automatisch ignoriert.</span></label><label><input type="radio" autocomplete="off" name="4e5ff39a89a5a251cda7272389b878f6"><span>Es werden auch die 7 Auktionen gelöscht, deren Preis vollständig vorliegt.</span></label><label><input type="radio" autocomplete="off" name="4e5ff39a89a5a251cda7272389b878f6"><span><code>drop_na()</code> löscht ganze Spalten, in denen mindestens ein Wert fehlt.</span></label><label><input type="radio" autocomplete="off" name="4e5ff39a89a5a251cda7272389b878f6"><span><code>drop_na()</code> ersetzt fehlende Werte durch 0 und verzerrt so den Mittelwert nach unten.</span></label><label><input type="radio" autocomplete="off" name="4e5ff39a89a5a251cda7272389b878f6"><span>Es werden nur die 2 Auktionen ohne Preis gelöscht, das ist genau richtig.</span></label></div>
+<p>Das folgende Diagramm zeigt Messwerte von Pinguinen dreier Arten (Datensatz <code>penguins</code>). Es soll die Frage beantworten: <em>Hängt das Körpergewicht mit der Flossenlänge zusammen, und wie unterscheiden sich die Arten?</em></p>
+<p><img src="https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-streu/vorschau-c6684fa9.png" alt="" width="100%"></p>
+<ol type="a">
+<li>Nennen Sie <em>fünf</em> Mängel der Gestaltung dieses Diagramms.</li>
+<li>Schlagen Sie zu jedem Mangel eine konkrete Verbesserung vor.</li>
+<li>Welchen der Mängel würden Sie <em>zuerst</em> beheben, wenn Sie nur einen einzigen beheben dürften? Begründen Sie kurz.</li>
+</ol>
+<p><br> <br> <br> <br> <br> <br> <br> <br> <br> <br></p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
 </div>
-<div class="webex-solution">
-<p><code>drop_na()</code> ohne Angabe von Spalten löscht jede Zeile, in der <em>irgendein</em> Wert fehlt. Damit fallen hier 9 Auktionen weg, obwohl für die Frage nach dem Preis nur 2 davon unbrauchbar sind. Besser ist <code>mean(total_pr, na.rm = TRUE)</code> oder <code>drop_na(total_pr)</code>.</p>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Lösung
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>a) und b) Mängel und Verbesserungen</strong></p>
+<ol type="1">
+<li><em>Schwacher Kontrast</em>: Die blassen, kleinen Punkte sind auf Weiß kaum zu sehen. <strong>Besser</strong>: kräftige Farben und etwas größere Punkte.</li>
+<li><em>Arten kaum unterscheidbar</em>: Die drei Pastelltöne ähneln sich, und die Arten unterscheiden sich <em>nur</em> durch die Farbe. <strong>Besser</strong>: klar verschiedene, farbenblind-sichere Farben und zusätzlich verschiedene Symbole (Kreis, Dreieck, Quadrat).</li>
+<li><em>Zu dicke Achsen</em>: Sie dominieren das Bild. <strong>Besser</strong>: dünne Linien.</li>
+<li><em>Zu dichtes, dunkles Gitter</em>: Es überdeckt optisch die Daten. <strong>Besser</strong>: weglassen oder dünn und hellgrau zeichnen.</li>
+<li><em>Schräge Beschriftung der X-Achse</em>: Sie ist nur nötig, weil zu viele Werte an der Achse stehen. <strong>Besser</strong>: weniger Werte (z. B. alle 10 oder 20 mm), dann passen sie waagerecht.</li>
+<li><em>Unklare Achsentitel</em>: “flipper_length_mm” und “body_mass_g” sind Variablennamen. <strong>Besser</strong>: “Flossenlänge (mm)” und “Körpergewicht (g)”.</li>
+<li><em>Legende am Rand</em>: Das Auge springt zwischen Punkten und Legende hin und her. <strong>Besser</strong>: die Arten direkt neben den Punktwolken beschriften.</li>
+</ol>
+<p>Fünf dieser Punkte genügen.</p>
+<p><strong>c) Der wichtigste Mangel</strong></p>
+<p>Am besten beginnt man mit dem Kontrast der Punkte (Mangel 1): Die Punkte <em>sind</em> die Daten. Solange man sie nicht sieht, lässt sich die Frage nicht beantworten, egal wie schön Achsen und Gitter sind. Gut vertretbar ist auch Mangel 2, denn ohne unterscheidbare Arten bleibt der zweite Teil der Frage offen. Dicke Achsen und schräge Schrift stören dagegen “nur” beim Lesen.</p>
+<p><strong>Verbesserte Version</strong></p>
+<p><img src="https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-streu/vorschau-b28ce33d.png" alt="" width="100%"></p>
+<p>Jetzt erkennt man: Der Zusammenhang ist positiv, und Gentoo-Pinguine sind im Schnitt schwerer und haben längere Flossen als die beiden anderen Arten.</p>
+<p>Aufgabenname: <code>diagramm-verbessern-streu</code></p>
+<hr>
+<p>Categories:</p>
 <ul>
-<li><em>Nur die 2 Auktionen:</em> Das wäre <code>drop_na(total_pr)</code>, also mit Angabe der Spalte.</li>
-<li><em>Ersetzen durch 0:</em> <code>drop_na()</code> ersetzt nichts, es löscht Zeilen.</li>
-<li><em>Löscht Spalten:</em> <code>drop_na()</code> arbeitet zeilenweise, nicht spaltenweise.</li>
-<li><em><code>mean()</code> ignoriert NA automatisch:</em> Falsch, ohne <code>na.rm = TRUE</code> liefert <code>mean()</code> bei fehlenden Werten <code>NA</code>.</li>
+<li>vis</li>
+<li>string</li>
+<li>paper</li>
 </ul>
-<p>Aufgabenname: <code>rohdaten_drop_na</code></p>
-<ul>
-<li>Falsch</li>
-<li>Richtig</li>
-<li>Falsch</li>
-<li>Falsch</li>
-<li>Falsch</li>
-</ul>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -1449,45 +417,75 @@ map_dfr(names(sauber)[-1], \(v) tibble(
 
 
  ]]></description>
-  <category>datawrangling</category>
-  <category>schoice</category>
-  <category>quiz</category>
+  <category>vis</category>
+  <category>string</category>
   <category>paper</category>
-  <guid>https://sebastiansauer.github.io/datenwerk/posts/rohdaten_drop_na/rohdaten_drop_na.html</guid>
-  <pubDate>Thu, 26 Nov 2026 23:00:00 GMT</pubDate>
+  <guid>https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-streu/diagramm-verbessern-streu.html</guid>
+  <pubDate>Mon, 21 Dec 2026 23:00:00 GMT</pubDate>
 </item>
 <item>
-  <title>rohdaten_dublette</title>
-  <link>https://sebastiansauer.github.io/datenwerk/posts/rohdaten_dublette/rohdaten_dublette.html</link>
+  <title>Diagramm verbessern: hässlich oder irreführend?</title>
+  <link>https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-taeuschung/diagramm-verbessern-taeuschung.html</link>
   <description><![CDATA[ 
 
 
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _rohdaten_dublette.rmd | stand: 7ac7ac1f87138919ca46ed16517419c2-bd75cad5163f -->
-<div class="cell" data-cache.extra="7ac7ac1f87138919ca46ed16517419c2-bd75cad5163f">
+<!-- quelle: _diagramm-verbessern-taeuschung.rmd | stand: 23699d747cfa1de1136256b849cd3af6-bd75cad5163f -->
+<div class="cell" data-cache.extra="23699d747cfa1de1136256b849cd3af6-bd75cad5163f">
 <div class="webex-question">
-<div class="webex-check webex-box">
-<p>Woran erkennt man in einem Datensatz von eBay-Auktionen am sichersten eine <em>Dublette</em>?</p>
-<div class="webex-radiogroup" id="webex-ff8417af67525685307d56cccd66ff74" data-answer="PVYUBR0HTVYaB2g="><label><input type="radio" autocomplete="off" name="ff8417af67525685307d56cccd66ff74"><span>Eine Zeile hat einen Verkaufspreis, der weit über allen anderen liegt.</span></label><label><input type="radio" autocomplete="off" name="ff8417af67525685307d56cccd66ff74"><span>Dieselbe Auktionsnummer (<code>id</code>) kommt in mehreren Zeilen vor.</span></label><label><input type="radio" autocomplete="off" name="ff8417af67525685307d56cccd66ff74"><span>Zwei Auktionen haben in den Spalten Zustand, Preis und Versandkosten dieselben Werte.</span></label><label><input type="radio" autocomplete="off" name="ff8417af67525685307d56cccd66ff74"><span>Zwei Auktionen haben denselben Verkaufspreis.</span></label><label><input type="radio" autocomplete="off" name="ff8417af67525685307d56cccd66ff74"><span>In einer Zeile fehlt ein Wert (<code>NA</code>).</span></label></div>
+<p>Eine Firma hat an drei Standorten die Zufriedenheit der Kundschaft erhoben (fiktive Daten). In der Pressemitteilung steht dazu: “Standort Süd lässt die Konkurrenz weit hinter sich!”</p>
+<p><img src="https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-taeuschung/vorschau-e17476d1.png" alt="" width="100%"></p>
+<ol type="a">
+<li>Einer der Mängel dieses Diagramms führt <em>inhaltlich in die Irre</em>. Welcher ist es?</li>
+<li>Wie viel Mal so hoch wie der Balken von Nord ist der Balken von Süd <em>gezeichnet</em>? Wie groß ist das Verhältnis der <em>tatsächlichen</em> Werte?</li>
+<li>Nennen Sie drei weitere Mängel, die das Diagramm nur schlechter lesbar machen, und je eine Verbesserung.</li>
+<li>Ein Kollege hat nur die Mängel aus c) behoben. Warum ist das womöglich sogar schlimmer als das ursprüngliche Diagramm?</li>
+</ol>
+<p><br> <br> <br> <br> <br> <br> <br> <br> <br> <br></p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
 </div>
-<div class="webex-solution">
-<p>Eine Dublette ist ein Fall, der versehentlich mehrfach im Datensatz steht. Am sichersten erkennt man sie an einer Spalte, die jeden Fall eindeutig kennzeichnen soll, etwa einer Auktions-, Kunden- oder Matrikelnummer. Kommt dieselbe Nummer mehrfach vor, stimmt etwas nicht, z. B. mit <code>count(id)</code> und <code>filter(n &gt; 1)</code>.</p>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Lösung
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>a) Der irreführende Mangel</strong></p>
+<p>Die Y-Achse beginnt bei 81 statt bei 0. Bei Balken liest man den Wert an der <em>Länge</em> ab; diese Länge stimmt nur, wenn der Balken bei 0 beginnt.</p>
+<p><strong>b) Gezeichnetes und tatsächliches Verhältnis</strong></p>
 <ul>
-<li><em>Gleicher Preis:</em> Viele verschiedene Auktionen können zufällig denselben Preis erzielen.</li>
-<li><em>Gleiche Werte in einigen Spalten:</em> Auch zwei echte, verschiedene Fälle können sich in einigen Spalten gleichen. Ohne eindeutige Kennung lässt sich das nicht unterscheiden.</li>
-<li><em>Fehlender Wert:</em> Das ist ein anderes Problem (fehlende Werte), keine Dublette.</li>
-<li><em>Sehr hoher Preis:</em> Das ist ein möglicher Extremwert, keine Dublette.</li>
+<li>Gezeichnet: <img src="https://latex.codecogs.com/png.latex?(87%20-%2081)%20/%20(82%20-%2081)%20=%206%20/%201%20=%206">. Der Balken von Süd ist 6-mal so hoch wie der von Nord.</li>
+<li>Tatsächlich: <img src="https://latex.codecogs.com/png.latex?87%20/%2082%20%5Capprox%201.06">. Der Wert von Süd ist nur rund 6 % höher (5 Prozentpunkte).</li>
 </ul>
-<p>Aufgabenname: <code>rohdaten_dublette</code></p>
+<p><strong>c) Mängel der Lesbarkeit</strong> (drei genügen)</p>
+<ol type="1">
+<li><em>Schräge Beschriftung</em>: Die Namen sind kurz genug, um waagerecht zu stehen.</li>
+<li><em>Schwacher Kontrast</em>: Die hellgrauen Balken dunkler füllen.</li>
+<li><em>Zu dicke Achsen</em>: Dünne Linien verwenden oder die Linien weglassen.</li>
+<li><em>Unklarer Achsentitel</em>: “standort” ist ein Variablenname und überflüssig, weil die Namen der Standorte für sich sprechen.</li>
+<li><em>Werte nur an der Achse ablesbar</em>: Die Prozentwerte direkt an die Balken schreiben.</li>
+</ol>
+<p><strong>d) Schöner, aber weiterhin falsch</strong></p>
+<p>Das Diagramm sähe nun professionell aus und ließe sich mühelos lesen. Der falsche Eindruck (“weit hinter sich”) bliebe aber und würde schneller und glaubwürdiger vermittelt. Gute Gestaltung ersetzt also nicht die ehrliche Darstellung.</p>
+<p><strong>Verbesserte Version</strong></p>
+<p><img src="https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-taeuschung/vorschau-6f14bb65.png" alt="" width="100%"></p>
+<p>Möchte man die kleinen Unterschiede genauer zeigen, eignet sich ein Punktdiagramm: Punkte liest man an ihrer <em>Lage</em> ab, daher muss die Achse dort nicht bei 0 beginnen.</p>
+<p>Aufgabenname: <code>diagramm-verbessern-taeuschung</code></p>
+<hr>
+<p>Categories:</p>
 <ul>
-<li>Falsch</li>
-<li>Richtig</li>
-<li>Falsch</li>
-<li>Falsch</li>
-<li>Falsch</li>
+<li>vis</li>
+<li>string</li>
+<li>paper</li>
 </ul>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -1497,344 +495,95 @@ map_dfr(names(sauber)[-1], \(v) tibble(
 
 
  ]]></description>
-  <category>datawrangling</category>
-  <category>schoice</category>
-  <category>quiz</category>
+  <category>vis</category>
+  <category>string</category>
   <category>paper</category>
-  <guid>https://sebastiansauer.github.io/datenwerk/posts/rohdaten_dublette/rohdaten_dublette.html</guid>
-  <pubDate>Thu, 26 Nov 2026 23:00:00 GMT</pubDate>
+  <guid>https://sebastiansauer.github.io/datenwerk/posts/diagramm-verbessern-taeuschung/diagramm-verbessern-taeuschung.html</guid>
+  <pubDate>Mon, 21 Dec 2026 23:00:00 GMT</pubDate>
 </item>
 <item>
-  <title>rohdaten_einlesen_skip</title>
-  <link>https://sebastiansauer.github.io/datenwerk/posts/rohdaten_einlesen_skip/rohdaten_einlesen_skip.html</link>
+  <title>breite-priori-logit-skala-schoice</title>
+  <link>https://sebastiansauer.github.io/datenwerk/posts/breite-priori-logit-skala-schoice/breite-priori-logit-skala-schoice.html</link>
   <description><![CDATA[ 
 
 
 
 
 <!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _rohdaten_einlesen_skip.rmd | stand: af68e70b94a5ff0357d47125582e0c4a-bd75cad5163f -->
-<div class="cell" data-cache.extra="af68e70b94a5ff0357d47125582e0c4a-bd75cad5163f">
+<!-- quelle: _breite-priori-logit-skala-schoice.rmd | stand: b3aebd1e6639b986ed157fd5b0c143b8-bd75cad5163f -->
+<div class="cell" data-cache.extra="b3aebd1e6639b986ed157fd5b0c143b8-bd75cad5163f">
 <div class="webex-question">
 <div class="webex-check webex-box">
-<p>Sie lesen eine CSV-Datei mit <code>read_csv()</code> ein. Der Datensatz hat danach 129 Zeilen, aber nur <em>eine</em> Spalte, und deren Name lautet <code>Umfrage Studierende WS 2026; Export aus Excel; Stand 12.10.2026</code>. Was ist die wahrscheinlichste Ursache, und was hilft?</p>
-<div class="webex-radiogroup" id="webex-1b6521d5bb8ff3e9e86e95d567ed7a10" data-answer="alIaBB4BSAVOUmU="><label><input type="radio" autocomplete="off" name="1b6521d5bb8ff3e9e86e95d567ed7a10"><span>Die Datei ist kaputt und lässt sich in R nicht einlesen; man muss sie in Excel neu erstellen.</span></label><label><input type="radio" autocomplete="off" name="1b6521d5bb8ff3e9e86e95d567ed7a10"><span>Über der Kopfzeile steht eine Notizzeile; beim Einlesen <code>skip = 1</code> angeben.</span></label><label><input type="radio" autocomplete="off" name="1b6521d5bb8ff3e9e86e95d567ed7a10"><span>Die Spaltennamen enthalten Umlaute; man muss sie mit <code>rename()</code> umbenennen.</span></label><label><input type="radio" autocomplete="off" name="1b6521d5bb8ff3e9e86e95d567ed7a10"><span>In der Datei fehlen Werte; man muss <code>na = c("", "NA")</code> angeben.</span></label><label><input type="radio" autocomplete="off" name="1b6521d5bb8ff3e9e86e95d567ed7a10"><span>Die Datei hat doppelte Zeilen; man muss danach <code>distinct()</code> anwenden.</span></label></div>
-</div>
-<div class="webex-solution">
-<p><code>read_csv()</code> hält die erste Zeile der Datei für die Kopfzeile. Steht dort eine Notiz ohne Kommas, entsteht genau eine Spalte mit der Notiz als Namen. Mit <code>skip = 1</code> überspringt <code>read_csv()</code> die erste Zeile und liest die echte Kopfzeile.</p>
-<ul>
-<li><em>Datei kaputt:</em> Die Datei lässt sich einlesen, nur die erste Zeile stört.</li>
-<li><em>Fehlende Werte:</em> führen nicht dazu, dass Spalten fehlen.</li>
-<li><em>Dubletten:</em> ändern die Zahl der Zeilen, nicht die der Spalten.</li>
-<li><em>Umlaute:</em> sind lästig, aber R liest die Spalten trotzdem richtig ein.</li>
-</ul>
-<p>Aufgabenname: <code>rohdaten_einlesen_skip</code></p>
-<ul>
-<li>Falsch</li>
-<li>Richtig</li>
-<li>Falsch</li>
-<li>Falsch</li>
-<li>Falsch</li>
-</ul>
-</div>
-</div>
-</div>
-
-
-<!-- -->
-
-
- ]]></description>
-  <category>datawrangling</category>
-  <category>schoice</category>
-  <category>quiz</category>
-  <category>paper</category>
-  <guid>https://sebastiansauer.github.io/datenwerk/posts/rohdaten_einlesen_skip/rohdaten_einlesen_skip.html</guid>
-  <pubDate>Thu, 26 Nov 2026 23:00:00 GMT</pubDate>
-</item>
-<item>
-  <title>rohdaten_extremwert_entscheidung</title>
-  <link>https://sebastiansauer.github.io/datenwerk/posts/rohdaten_extremwert_entscheidung/rohdaten_extremwert_entscheidung.html</link>
-  <description><![CDATA[ 
-
-
-
-
-<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _rohdaten_extremwert_entscheidung.rmd | stand: 8cbed1a5357fb607dddf5b56a2dd9fe4-bd75cad5163f -->
-<div class="cell" data-cache.extra="8cbed1a5357fb607dddf5b56a2dd9fe4-bd75cad5163f">
-<div class="webex-question">
-<div class="webex-check webex-box">
-<p>Im Mariokart-Datensatz kostet eine Auktion 327 Dollar, alle anderen (bis auf eine) liegen unter 80 Dollar. Ein Blick in den Titel zeigt: Verkauft wurde eine Wii-Konsole samt mehrerer Spiele. Ihre Forschungsfrage lautet: “Wie hoch ist der typische Preis <em>eines</em> Mariokart-Spiels?” Welches Vorgehen ist am besten begründet?</p>
-<div class="webex-radiogroup" id="webex-b45f959ddaf32d707e64b949cd79a11a" data-answer="OQQZVxUFFVRIUTs="><label><input type="radio" autocomplete="off" name="b45f959ddaf32d707e64b949cd79a11a"><span>Den Preis auf <code>NA</code> setzen, weil der Wert unplausibel ist.</span></label><label><input type="radio" autocomplete="off" name="b45f959ddaf32d707e64b949cd79a11a"><span>Die Auktion ausschließen, weil sie nicht zur Forschungsfrage gehört, und den Ausschluss im Skript dokumentieren.</span></label><label><input type="radio" autocomplete="off" name="b45f959ddaf32d707e64b949cd79a11a"><span>Die Auktion behalten, weil man echte Daten grundsätzlich nie verändern darf.</span></label><label><input type="radio" autocomplete="off" name="b45f959ddaf32d707e64b949cd79a11a"><span>Alle Auktionen ausschließen, die mehr als 1.5 Interquartilsabstände über dem dritten Quartil liegen.</span></label><label><input type="radio" autocomplete="off" name="b45f959ddaf32d707e64b949cd79a11a"><span>Die Auktion ausschließen, weil Extremwerte die Ergebnisse immer verfälschen.</span></label></div>
-</div>
-<div class="webex-solution">
-<p>Die Leitfrage bei Extremwerten lautet: Gehört dieser Fall zu dem, worüber ich eine Aussage treffen will? Ein Bündel aus Konsole und mehreren Spielen ist ein anderes Produkt als ein einzelnes Spiel. Der Fall gehört also nicht zur Forschungsfrage und wird begründet und nachvollziehbar ausgeschlossen.</p>
-<ul>
-<li><em>Extremwerte verfälschen immer:</em> Ein Extremwert kann ein völlig korrekter, wichtiger Fall sein. Ihn nur zu entfernen, weil er stört, ist keine Begründung.</li>
-<li><em>Nie verändern:</em> Die Rohdaten-Datei bleibt zwar unangetastet, aber für eine bestimmte Analyse darf (und muss) man begründet Fälle ausschließen.</li>
-<li><em>Auf <code>NA</code> setzen:</em> Der Preis ist nicht unplausibel (er ist tatsächlich so gezahlt worden), sondern nur extrem. <code>NA</code> passt für unmögliche Werte, deren wahrer Wert unbekannt ist.</li>
-<li><em>1.5-IQR-Faustregel:</em> Die Regel kennt die Forschungsfrage nicht. Im Mariokart-Datensatz würde sie auch ein ganz normales neues Spiel für 75 Dollar entfernen.</li>
-</ul>
-<p>Aufgabenname: <code>rohdaten_extremwert_entscheidung</code></p>
-<ul>
-<li>Falsch</li>
-<li>Richtig</li>
-<li>Falsch</li>
-<li>Falsch</li>
-<li>Falsch</li>
-</ul>
-</div>
-</div>
-</div>
-
-
-<!-- -->
-
-
- ]]></description>
-  <category>datawrangling</category>
-  <category>schoice</category>
-  <category>quiz</category>
-  <category>paper</category>
-  <guid>https://sebastiansauer.github.io/datenwerk/posts/rohdaten_extremwert_entscheidung/rohdaten_extremwert_entscheidung.html</guid>
-  <pubDate>Thu, 26 Nov 2026 23:00:00 GMT</pubDate>
-</item>
-<item>
-  <title>rohdaten_fehlcode</title>
-  <link>https://sebastiansauer.github.io/datenwerk/posts/rohdaten_fehlcode/rohdaten_fehlcode.html</link>
-  <description><![CDATA[ 
-
-
-
-
-<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _rohdaten_fehlcode.rmd | stand: 4176d1263ac5efbed33b32956609ad2f-bd75cad5163f -->
-<div class="cell" data-cache.extra="4176d1263ac5efbed33b32956609ad2f-bd75cad5163f">
-<div class="webex-question">
-<div class="webex-check webex-box">
-<p>In einer Umfrage ist die Spalte <code>schlaf_std</code> (Schlafdauer in Stunden) numerisch. Laut Data-Dictionary steht der Wert <code>-99</code> für “keine Angabe”. Sie lesen die Datei mit <code>read_csv()</code> ohne weitere Argumente ein und berechnen <code>mean(schlaf_std, na.rm = TRUE)</code>. Was passiert?</p>
-<div class="webex-radiogroup" id="webex-1dbe1dbb99d4e68ea627cba4c4cda5dc" data-answer="alROVB1UTlIVCTk="><label><input type="radio" autocomplete="off" name="1dbe1dbb99d4e68ea627cba4c4cda5dc"><span><code>read_csv()</code> erkennt <code>-99</code> automatisch als fehlenden Wert, der Mittelwert ist korrekt.</span></label><label><input type="radio" autocomplete="off" name="1dbe1dbb99d4e68ea627cba4c4cda5dc"><span>R rechnet <code>-99</code> als echte Schlafdauer mit, der Mittelwert ist zu klein, und es gibt keine Warnung.</span></label><label><input type="radio" autocomplete="off" name="1dbe1dbb99d4e68ea627cba4c4cda5dc"><span>Die Spalte wird als Text eingelesen, <code>mean()</code> liefert deshalb <code>NA</code>.</span></label><label><input type="radio" autocomplete="off" name="1dbe1dbb99d4e68ea627cba4c4cda5dc"><span>R bricht mit einer Fehlermeldung ab, weil eine Schlafdauer nicht negativ sein kann.</span></label><label><input type="radio" autocomplete="off" name="1dbe1dbb99d4e68ea627cba4c4cda5dc"><span><code>na.rm = TRUE</code> entfernt auch den Wert <code>-99</code>, der Mittelwert ist korrekt.</span></label></div>
-</div>
-<div class="webex-solution">
-<p><code>-99</code> ist für R eine ganz normale Zahl. Die Spalte bleibt numerisch, und der Fehlcode geht still in den Mittelwert ein. Abhilfe: beim Einlesen alle Fehlcodes angeben, z.<img src="https://latex.codecogs.com/png.latex?%5C,">B. <code>read_csv(..., na = c("", "NA", "-99"))</code>.</p>
-<ul>
-<li><em>Automatisch erkannt:</em> <code>read_csv()</code> erkennt von sich aus nur leere Zellen und <code>NA</code>.</li>
-<li><em><code>na.rm = TRUE</code>:</em> entfernt nur Werte, die R bereits als <code>NA</code> kennt.</li>
-<li><em>Fehlermeldung:</em> R weiß nicht, was eine Schlafdauer ist, und prüft keine Plausibilität.</li>
-<li><em>Als Text eingelesen:</em> Das passiert bei <code>k.A.</code>, nicht bei <code>-99</code>.</li>
-</ul>
-<p>Aufgabenname: <code>rohdaten_fehlcode</code></p>
-<ul>
-<li>Falsch</li>
-<li>Richtig</li>
-<li>Falsch</li>
-<li>Falsch</li>
-<li>Falsch</li>
-</ul>
-</div>
-</div>
-</div>
-
-
-<!-- -->
-
-
- ]]></description>
-  <category>datawrangling</category>
-  <category>schoice</category>
-  <category>quiz</category>
-  <category>paper</category>
-  <guid>https://sebastiansauer.github.io/datenwerk/posts/rohdaten_fehlcode/rohdaten_fehlcode.html</guid>
-  <pubDate>Thu, 26 Nov 2026 23:00:00 GMT</pubDate>
-</item>
-<item>
-  <title>rohdaten_unplausibel_extrem</title>
-  <link>https://sebastiansauer.github.io/datenwerk/posts/rohdaten_unplausibel_extrem/rohdaten_unplausibel_extrem.html</link>
-  <description><![CDATA[ 
-
-
-
-
-<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _rohdaten_unplausibel_extrem.rmd | stand: 560ba50ddd932275f6c0373b968e7ec5-bd75cad5163f -->
-<div class="cell" data-cache.extra="560ba50ddd932275f6c0373b968e7ec5-bd75cad5163f">
-<div class="webex-question">
-<div class="webex-check webex-box">
-<p>In einem Export von eBay-Auktionen finden Sie zwei auffällige Werte: (A) Eine Auktion soll 70 Tage gedauert haben (bei eBay sind höchstens 10 Tage möglich). (B) Eine Auktion erzielte 118 Dollar, während fast alle anderen unter 80 Dollar liegen. Welche Einordnung ist korrekt?</p>
-<div class="webex-radiogroup" id="webex-1d4b8271e17342794062b985a76f0f61" data-answer="alQYUhQDGwFJAWo="><label><input type="radio" autocomplete="off" name="1d4b8271e17342794062b985a76f0f61"><span>A ist ein Extremwert, B ist ein unplausibler Wert.</span></label><label><input type="radio" autocomplete="off" name="1d4b8271e17342794062b985a76f0f61"><span>Beide sind unplausible Werte und sollten auf <code>NA</code> gesetzt werden.</span></label><label><input type="radio" autocomplete="off" name="1d4b8271e17342794062b985a76f0f61"><span>A ist ein unplausibler Wert, B ist ein Extremwert.</span></label><label><input type="radio" autocomplete="off" name="1d4b8271e17342794062b985a76f0f61"><span>Beide sind Extremwerte und sollten entfernt werden.</span></label><label><input type="radio" autocomplete="off" name="1d4b8271e17342794062b985a76f0f61"><span>Beide sind Dubletten, weil sie vom Rest der Daten abweichen.</span></label></div>
-</div>
-<div class="webex-solution">
-<p>Ein <em>unplausibler</em> Wert kann nicht stimmen: Eine Auktion von 70 Tagen ist bei eBay unmöglich, vermutlich ein Tippfehler. Ein <em>Extremwert</em> weicht stark ab, ist aber möglich: 118 Dollar können tatsächlich gezahlt worden sein (hier für ein Paket aus zehn Spielen).</p>
-<ul>
-<li><em>Vertauschte Einordnung:</em> verwechselt “unmöglich” mit “ungewöhnlich”.</li>
-<li><em>Beide unplausibel:</em> Der Preis von 118 Dollar ist möglich; ihn auf <code>NA</code> zu setzen, würde einen echten Wert vernichten.</li>
-<li><em>Beide entfernen:</em> Die Dauer von 70 Tagen ist kein echter Wert, sondern ein Fehler. Ob man B ausschließt, hängt von der Forschungsfrage ab, nicht allein davon, dass der Wert extrem ist.</li>
-<li><em>Dubletten:</em> Eine Dublette ist ein mehrfach erfasster Fall, kein abweichender Wert.</li>
-</ul>
-<p>Aufgabenname: <code>rohdaten_unplausibel_extrem</code></p>
-<ul>
-<li>Falsch</li>
-<li>Falsch</li>
-<li>Richtig</li>
-<li>Falsch</li>
-<li>Falsch</li>
-</ul>
-</div>
-</div>
-</div>
-
-
-<!-- -->
-
-
- ]]></description>
-  <category>datawrangling</category>
-  <category>schoice</category>
-  <category>quiz</category>
-  <category>paper</category>
-  <guid>https://sebastiansauer.github.io/datenwerk/posts/rohdaten_unplausibel_extrem/rohdaten_unplausibel_extrem.html</guid>
-  <pubDate>Thu, 26 Nov 2026 23:00:00 GMT</pubDate>
-</item>
-<item>
-  <title>quantil-90-interpretation2-schoice</title>
-  <link>https://sebastiansauer.github.io/datenwerk/posts/quantil-90-interpretation2-schoice/quantil-90-interpretation2-schoice.html</link>
-  <description><![CDATA[ 
-
-
-
-
-<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _quantil-90-interpretation2-schoice.rmd | stand: 8da4702f4ee570fdf8623cb10c9f2e93-bd75cad5163f -->
-<div class="cell" data-cache.extra="8da4702f4ee570fdf8623cb10c9f2e93-bd75cad5163f">
-<div class="webex-question">
-<div class="webex-check webex-box">
-<p>Aus der Post-Verteilung eines Globusversuchs (Parameter: Wasseranteil <img src="https://latex.codecogs.com/png.latex?%5Cpi">) wurden Stichproben gezogen und im Vektor <code>samples</code> gespeichert. Der Befehl <code>quantile(samples, probs = 0.9)</code> liefert den Wert 0,78. Welche Interpretation dieses Ergebnisses ist korrekt?</p>
-<div class="webex-radiogroup" id="webex-49171e29bec4958f52dbf98ae3150cb9" data-answer="bwkdBx1VHglOVD4="><label><input type="radio" autocomplete="off" name="49171e29bec4958f52dbf98ae3150cb9"><span>Laut Modell liegt der Wasseranteil mit 90 % Wahrscheinlichkeit bei mindestens 0,78.</span></label><label><input type="radio" autocomplete="off" name="49171e29bec4958f52dbf98ae3150cb9"><span>In 90 % aller Versuchswiederholungen läge der Anteil Wasser bei höchstens 0,78.</span></label><label><input type="radio" autocomplete="off" name="49171e29bec4958f52dbf98ae3150cb9"><span>Laut Modell liegt der Wasseranteil mit 78 % Wahrscheinlichkeit bei höchstens 0,90.</span></label><label><input type="radio" autocomplete="off" name="49171e29bec4958f52dbf98ae3150cb9"><span>Laut Modell beträgt der Wasseranteil mit 90 % Wahrscheinlichkeit genau 0,78.</span></label><label><input type="radio" autocomplete="off" name="49171e29bec4958f52dbf98ae3150cb9"><span>Laut Modell liegt der Wasseranteil mit 90 % Wahrscheinlichkeit bei höchstens 0,78.</span></label></div>
-</div>
-<div class="webex-solution">
-<p>Das 90 %-Quantil ist der Wert, unterhalb dessen 90 % der Wahrscheinlichkeitsmasse liegen. Für die Post-Verteilung heißt das: Laut Modell gilt <img src="https://latex.codecogs.com/png.latex?Pr(%5Cpi%20%5Cle%200%7B,%7D78)%20=%200%7B,%7D90">. Richtig ist also: Laut Modell liegt der Wasseranteil mit 90 % Wahrscheinlichkeit bei höchstens 0,78.</p>
-<p>Warum die Distraktoren falsch sind:</p>
-<ul>
-<li>“mit 90 % Wahrscheinlichkeit bei mindestens 0,78” dreht die Richtung um. Oberhalb von 0,78 liegen nur 10 % der Post-Masse, also <img src="https://latex.codecogs.com/png.latex?Pr(%5Cpi%20%5Cge%200%7B,%7D78)%20=%200%7B,%7D10">.</li>
-<li>“mit 78 % Wahrscheinlichkeit bei höchstens 0,90” vertauscht Wahrscheinlichkeit und Parameterwert. 0,9 ist die kumulierte Wahrscheinlichkeit, 0,78 der Parameterwert; über <img src="https://latex.codecogs.com/png.latex?Pr(%5Cpi%20%5Cle%200%7B,%7D90)"> sagt das Ergebnis nichts.</li>
-<li>“mit 90 % Wahrscheinlichkeit genau 0,78” verwechselt die kumulierte Wahrscheinlichkeit mit der Wahrscheinlichkeit eines einzelnen Werts. Bei einem stetigen Parameter hat ein einzelner Wert wie 0,78 praktisch keine Wahrscheinlichkeitsmasse.</li>
-<li>“In 90 % aller Versuchswiederholungen läge der Anteil Wasser bei höchstens 0,78” spricht über die beobachteten Anteile in neuen Versuchen (Post-Prädiktiv-Verteilung), nicht über den Parameter <img src="https://latex.codecogs.com/png.latex?%5Cpi">. Die Post-Prädiktiv-Verteilung ist breiter, ihr 90 %-Quantil ist in der Regel nicht 0,78.</li>
-</ul>
-<p>Aufgabenname: <code>quantil-90-interpretation2-schoice</code></p>
-<ul>
-<li>Falsch</li>
-<li>Falsch</li>
-<li>Falsch</li>
-<li>Falsch</li>
-<li>Wahr</li>
-</ul>
-</div>
-</div>
-</div>
-
-
-<!-- -->
-
-
- ]]></description>
-  <category>bayes</category>
-  <category>paper</category>
-  <guid>https://sebastiansauer.github.io/datenwerk/posts/quantil-90-interpretation2-schoice/quantil-90-interpretation2-schoice.html</guid>
-  <pubDate>Tue, 24 Nov 2026 23:00:00 GMT</pubDate>
-</item>
-<item>
-  <title>bayesbox-zeilenzahl-num</title>
-  <link>https://sebastiansauer.github.io/datenwerk/posts/bayesbox-zeilenzahl-num/bayesbox-zeilenzahl-num.html</link>
-  <description><![CDATA[ 
-
-
-
-
-<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _bayesbox-zeilenzahl-num.rmd | stand: faa28dc893535f357137efdafbd11bd3-bd75cad5163f -->
-<div class="cell" data-cache.extra="faa28dc893535f357137efdafbd11bd3-bd75cad5163f">
-<div class="webex-question">
-<div class="webex-check webex-box">
-<p>Ein lineares Modell mit normalverteiltem Fehler soll nach der Gittermethode (Bayesbox) geschätzt werden:</p>
-<p><img src="https://latex.codecogs.com/png.latex?y%20%5Csim%20x_1%20+%20x_2"></p>
-<p>Für <em>jeden</em> Parameter des Modells werden 101 Gitterwerte verwendet.</p>
-<p>Wie viele Zeilen hat die vollständige Bayesbox?</p>
-<p>Hinweise:</p>
-<ul>
-<li>Geben Sie die Anzahl als ganze Zahl an (ohne Tausendertrennzeichen).</li>
-<li>Beachten Sie die üblichen <a href="https://sebastiansauer.github.io/datenwerk/Hinweise.html">Hinweise</a> des Datenwerks.</li>
-</ul>
-<p><input class="webex-solveme nospaces" id="webex-d65dcd24936bc4d11f47846214b91155" data-tol="0" size="20" data-answer="PxQEVFdUBAQNAwdAPg=="></p>
-</div>
-<div class="webex-solution">
-<p>Das Modell hat vier Parameter:</p>
-<ul>
-<li><img src="https://latex.codecogs.com/png.latex?%5Cbeta_0"> (Achsenabschnitt),</li>
-<li><img src="https://latex.codecogs.com/png.latex?%5Cbeta_1"> (Gewicht von <img src="https://latex.codecogs.com/png.latex?x_1">),</li>
-<li><img src="https://latex.codecogs.com/png.latex?%5Cbeta_2"> (Gewicht von <img src="https://latex.codecogs.com/png.latex?x_2">),</li>
-<li><img src="https://latex.codecogs.com/png.latex?%5Csigma"> (Streuung der Residuen bzw. des Fehlers) – auch <img src="https://latex.codecogs.com/png.latex?%5Csigma"> wird geschätzt und braucht daher ein eigenes Gitter.</li>
-</ul>
-<p>Die Bayesbox braucht für <em>jede Kombination</em> von Gitterwerten eine Zeile. Die Anzahl der Zeilen ist daher das Produkt der Anzahl der Gitterwerte:</p>
-<p><img src="https://latex.codecogs.com/png.latex?101%20%5Ccdot%20101%20%5Ccdot%20101%20%5Ccdot%20101%20=%20101%5E4%20=%20104%5C,060%5C,401"></p>
-<pre><code>## [1] 104060401</code></pre>
-<p>Gut 100 Millionen Zeilen für ein Modell mit nur zwei Prädiktoren: Die Zeilenzahl wächst exponentiell mit der Zahl der Parameter (“Fluch der Dimensionalität”). Darum ist die Bayesbox für Regressionsmodelle unpraktikabel, und man nutzt stattdessen MCMC-Verfahren wie in <code>stan_glm()</code>.</p>
-<p>Typische Fehler:</p>
-<ul>
-<li><img src="https://latex.codecogs.com/png.latex?101%5E3%20=%201%5C,030%5C,301">: <img src="https://latex.codecogs.com/png.latex?%5Csigma"> vergessen.</li>
-<li><img src="https://latex.codecogs.com/png.latex?101%20%5Ccdot%204%20=%20404">: Gitterwerte addiert statt kombiniert.</li>
-</ul>
-<p>Aufgabenname: <code>bayesbox-zeilenzahl-num</code></p>
-</div>
-</div>
-</div>
-
-
-<!-- -->
-
-
- ]]></description>
-  <category>bayes</category>
-  <category>bayesbox</category>
-  <category>regression</category>
-  <category>num</category>
-  <guid>https://sebastiansauer.github.io/datenwerk/posts/bayesbox-zeilenzahl-num/bayesbox-zeilenzahl-num.html</guid>
-  <pubDate>Wed, 18 Nov 2026 23:00:00 GMT</pubDate>
-</item>
-<item>
-  <title>bed-wskt-symmetrie-aussagen-schoice</title>
-  <link>https://sebastiansauer.github.io/datenwerk/posts/bed-wskt-symmetrie-aussagen-schoice/bed-wskt-symmetrie-aussagen-schoice.html</link>
-  <description><![CDATA[ 
-
-
-
-
-<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
-<!-- quelle: _bed-wskt-symmetrie-aussagen-schoice.rmd | stand: cf72d01a745d0b536aab2d00bccf6c02-bd75cad5163f -->
-<div class="cell" data-cache.extra="cf72d01a745d0b536aab2d00bccf6c02-bd75cad5163f">
-<div class="webex-question">
-<div class="webex-check webex-box">
-<p>Gegeben sind zwei Ereignisse <img src="https://latex.codecogs.com/png.latex?A"> und <img src="https://latex.codecogs.com/png.latex?B"> mit <img src="https://latex.codecogs.com/png.latex?Pr(A)%20%3E%200"> und <img src="https://latex.codecogs.com/png.latex?Pr(B)%20%3E%200">. Welche Aussage zu bedingten und gemeinsamen Wahrscheinlichkeiten trifft zu?</p>
+<p>Für den Achsenabschnitt <img src="https://latex.codecogs.com/png.latex?%5Cbeta_0"> einer logistischen Regression schlägt jemand die Priori-Verteilung <img src="https://latex.codecogs.com/png.latex?%5Coperatorname%7BNormal%7D(0,%2010)"> vor, “weil eine breite Priori-Verteilung bescheiden ist und wenig Vorwissen behauptet”. Was spricht dagegen?</p>
 <p><span style="display:none"><img src="https://latex.codecogs.com/png.latex?x"></span></p>
-<div class="webex-radiogroup" id="webex-23b47ded2a84a3d980852decee674657" data-answer="aQNOBBtVSVQeUWU="><label><input type="radio" autocomplete="off" name="23b47ded2a84a3d980852decee674657"><span>Stets gilt sowohl \(Pr(A|B) = Pr(B|A)\) als auch \(Pr(AB) = Pr(BA)\).</span></label><label><input type="radio" autocomplete="off" name="23b47ded2a84a3d980852decee674657"><span>Stets gilt \(Pr(A|B) = Pr(B|A)\), aber im Allgemeinen gilt \(Pr(AB) \ne Pr(BA)\).</span></label><label><input type="radio" autocomplete="off" name="23b47ded2a84a3d980852decee674657"><span>Im Allgemeinen gilt \(Pr(A|B) \ne Pr(B|A)\), aber stets gilt \(Pr(AB) = Pr(BA)\).</span></label><label><input type="radio" autocomplete="off" name="23b47ded2a84a3d980852decee674657"><span>Im Allgemeinen gilt sowohl \(Pr(A|B) \ne Pr(B|A)\) als auch \(Pr(AB) \ne Pr(BA)\).</span></label><label><input type="radio" autocomplete="off" name="23b47ded2a84a3d980852decee674657"><span>\(Pr(A|B) = Pr(B|A)\) gilt genau dann, wenn \(A\) und \(B\) unabhängig sind.</span></label></div>
+<div class="webex-radiogroup" id="webex-9a55c52cdf2691b8070451bae54385e7" data-answer="YlEZBU8FHlJIVm8="><label><input type="radio" autocomplete="off" name="9a55c52cdf2691b8070451bae54385e7"><span>Gar nichts: Eine auf der Logit-Skala breite Priori-Verteilung ist auch auf der Skala der Wahrscheinlichkeit ungefähr gleichverteilt zwischen 0 und 1.</span></label><label><input type="radio" autocomplete="off" name="9a55c52cdf2691b8070451bae54385e7"><span>Mit \(\operatorname{Normal}(0, 10)\) häufen sich die Wahrscheinlichkeiten um 0.5; die Priori-Verteilung ist also viel zu eng.</span></label><label><input type="radio" autocomplete="off" name="9a55c52cdf2691b8070451bae54385e7"><span>Breite Priori-Verteilungen sind in logistischen Regressionen nicht erlaubt, weil <code>stan_glm()</code> mit <code>family = binomial()</code> nur Standardabweichungen bis 2.5 akzeptiert.</span></label><label><input type="radio" autocomplete="off" name="9a55c52cdf2691b8070451bae54385e7"><span>Die Wahrscheinlichkeiten häufen sich nahe 0 und nahe 1; das Ereignis gilt vorab also als fast sicher oder fast unmöglich.</span></label><label><input type="radio" autocomplete="off" name="9a55c52cdf2691b8070451bae54385e7"><span>Eine Standardabweichung von 10 erlaubt negative Werte für \(\beta_0\); diese würden zu negativen Wahrscheinlichkeiten führen.</span></label></div>
 </div>
 <div class="webex-solution">
-<p><img src="https://latex.codecogs.com/png.latex?Pr(AB)"> ist die Wahrscheinlichkeit, dass <img src="https://latex.codecogs.com/png.latex?A"> <em>und</em> <img src="https://latex.codecogs.com/png.latex?B"> gemeinsam eintreten. Ob man “A und B” oder “B und A” sagt, ist dasselbe Ereignis; daher gilt stets <img src="https://latex.codecogs.com/png.latex?Pr(AB)%20=%20Pr(BA)"> (Symmetrie der gemeinsamen Wahrscheinlichkeit).</p>
-<p>Für die bedingten Wahrscheinlichkeiten gilt dagegen</p>
-<p><img src="https://latex.codecogs.com/png.latex?Pr(A%7CB)%20=%20%5Cfrac%7BPr(AB)%7D%7BPr(B)%7D,%20%5Cqquad%20Pr(B%7CA)%20=%20%5Cfrac%7BPr(AB)%7D%7BPr(A)%7D."></p>
-<p>Der Zähler ist gleich, der Nenner aber verschieden. Die beiden bedingten Wahrscheinlichkeiten sind daher nur gleich, wenn <img src="https://latex.codecogs.com/png.latex?Pr(A)%20=%20Pr(B)"> (oder <img src="https://latex.codecogs.com/png.latex?Pr(AB)%20=%200">). Im Allgemeinen gilt <img src="https://latex.codecogs.com/png.latex?Pr(A%7CB)%20%5Cne%20Pr(B%7CA)">. Beispiel: Die Wahrscheinlichkeit für Wolken, gegeben Regen, ist fast 1; die Wahrscheinlichkeit für Regen, gegeben Wolken, ist deutlich kleiner.</p>
+<p>Die Logit-Skala ist nicht die Skala, auf der wir denken. Bei <img src="https://latex.codecogs.com/png.latex?%5Coperatorname%7BNormal%7D(0,%2010)"> liegen viele Werte jenseits von <img src="https://latex.codecogs.com/png.latex?%5Cpm%204">; schon ein Logit von 4 entspricht <img src="https://latex.codecogs.com/png.latex?p%20%5Capprox%200.98">, ein Logit von <img src="https://latex.codecogs.com/png.latex?-4"> entspricht <img src="https://latex.codecogs.com/png.latex?p%20%5Capprox%200.02">. Zieht man Werte aus dieser Verteilung und rechnet sie mit <code>plogis()</code> um, landet der Großteil ganz am Rand bei 0 oder 1. Die angeblich bescheidene Priori-Verteilung behauptet also extremes Vorwissen. <img src="https://latex.codecogs.com/png.latex?%5Coperatorname%7BNormal%7D(0,%201.5)"> verteilt die Wahrscheinlichkeiten dagegen breit über den ganzen Bereich. Faustregel: Prioris auf der Skala prüfen, auf der man denkt. Die erste Option ist korrekt.</p>
 <p>Warum die Distraktoren falsch sind:</p>
 <ul>
-<li>“Stets gilt <img src="https://latex.codecogs.com/png.latex?Pr(A%7CB)%20=%20Pr(B%7CA)">, aber im Allgemeinen gilt <img src="https://latex.codecogs.com/png.latex?Pr(AB)%20%5Cne%20Pr(BA)">” vertauscht die beiden Eigenschaften: Symmetrisch ist die gemeinsame, nicht die bedingte Wahrscheinlichkeit.</li>
-<li>“Stets gilt sowohl <img src="https://latex.codecogs.com/png.latex?Pr(A%7CB)%20=%20Pr(B%7CA)"> als auch <img src="https://latex.codecogs.com/png.latex?Pr(AB)%20=%20Pr(BA)">” hält auch die bedingte Wahrscheinlichkeit für symmetrisch. Das ist der klassische Fehler, <img src="https://latex.codecogs.com/png.latex?Pr(A%7CB)"> mit <img src="https://latex.codecogs.com/png.latex?Pr(B%7CA)"> zu verwechseln.</li>
-<li>“Im Allgemeinen gilt sowohl <img src="https://latex.codecogs.com/png.latex?Pr(A%7CB)%20%5Cne%20Pr(B%7CA)"> als auch <img src="https://latex.codecogs.com/png.latex?Pr(AB)%20%5Cne%20Pr(BA)">” bestreitet die Symmetrie der gemeinsamen Wahrscheinlichkeit; <img src="https://latex.codecogs.com/png.latex?AB"> und <img src="https://latex.codecogs.com/png.latex?BA"> sind aber dasselbe Ereignis.</li>
-<li>“<img src="https://latex.codecogs.com/png.latex?Pr(A%7CB)%20=%20Pr(B%7CA)"> gilt genau dann, wenn <img src="https://latex.codecogs.com/png.latex?A"> und <img src="https://latex.codecogs.com/png.latex?B"> unabhängig sind”: Bei Unabhängigkeit gilt <img src="https://latex.codecogs.com/png.latex?Pr(A%7CB)%20=%20Pr(A)"> und <img src="https://latex.codecogs.com/png.latex?Pr(B%7CA)%20=%20Pr(B)">. Diese sind nur gleich, wenn <img src="https://latex.codecogs.com/png.latex?Pr(A)%20=%20Pr(B)">. Unabhängigkeit ist also weder nötig noch ausreichend; entscheidend ist <img src="https://latex.codecogs.com/png.latex?Pr(A)%20=%20Pr(B)">.</li>
+<li>Die zweite Option ist genau der Denkfehler, den die Aufgabe prüft: Flach auf der Logit-Skala heißt <em>nicht</em> flach auf der Skala der Wahrscheinlichkeit, weil die logistische Funktion nicht linear ist.</li>
+<li>Die dritte Option verwechselt Logit und Wahrscheinlichkeit. Negative Logits sind erlaubt und bedeuten <img src="https://latex.codecogs.com/png.latex?p%20%3C%200.5">; die logistische Funktion liefert für jeden Logit eine Wahrscheinlichkeit zwischen 0 und 1.</li>
+<li>Die vierte Option dreht den Befund um. Um 0.5 häufen sich die Werte bei einer <em>engen</em> Priori-Verteilung wie <img src="https://latex.codecogs.com/png.latex?%5Coperatorname%7BNormal%7D(0,%200.5)">; bei <img src="https://latex.codecogs.com/png.latex?%5Coperatorname%7BNormal%7D(0,%2010)"> ist es umgekehrt.</li>
+<li>Die fünfte Option erfindet eine technische Grenze. Man kann in <code>stan_glm()</code> beliebige Standardabweichungen angeben; das Problem ist inhaltlich, nicht technisch.</li>
 </ul>
-<p>Aufgabenname: <code>bed-wskt-symmetrie-aussagen-schoice</code></p>
+<p>Aufgabenname: <code>breite-priori-logit-skala-schoice</code></p>
 <ul>
+<li>Falsch</li>
 <li>Falsch</li>
 <li>Falsch</li>
 <li>Wahr</li>
+<li>Falsch</li>
+</ul>
+</div>
+</div>
+</div>
+
+
+<!-- -->
+
+
+ ]]></description>
+  <category>regression</category>
+  <category>bayes</category>
+  <category>paper</category>
+  <category>schwer</category>
+  <guid>https://sebastiansauer.github.io/datenwerk/posts/breite-priori-logit-skala-schoice/breite-priori-logit-skala-schoice.html</guid>
+  <pubDate>Sat, 19 Dec 2026 23:00:00 GMT</pubDate>
+</item>
+<item>
+  <title>post-proportional-priori-schoice</title>
+  <link>https://sebastiansauer.github.io/datenwerk/posts/post-proportional-priori-schoice/post-proportional-priori-schoice.html</link>
+  <description><![CDATA[ 
+
+
+
+
+<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
+<!-- quelle: _post-proportional-priori-schoice.rmd | stand: 4ff8a3df915b82f1f9ab88623cab4ce2-bd75cad5163f -->
+<div class="cell" data-cache.extra="4ff8a3df915b82f1f9ab88623cab4ce2-bd75cad5163f">
+<div class="webex-question">
+<div class="webex-check webex-box">
+<p>Im Globusversuch wird der Wasseranteil <img src="https://latex.codecogs.com/png.latex?p"> auf einem Gitter von Parameterwerten geschätzt. Für jeden Parameterwert gilt</p>
+<p><img src="https://latex.codecogs.com/png.latex?%5Ctext%7BPosteriori%7D%20%5Cpropto%20%5Ctext%7BLikelihood%7D%20%5Ctimes%20%5Ctext%7BPriori%7D."></p>
+<p>Unter welcher Bedingung ist die Post-Verteilung <em>proportional zur Priori-Verteilung</em>, hat also (bis auf einen konstanten Faktor) dieselbe Form wie die Priori-Verteilung?</p>
+<div class="webex-radiogroup" id="webex-8c74f617120e0f1272ccf85985cb142a" data-answer="Y1MbBEoHHQcdAm0="><label><input type="radio" autocomplete="off" name="8c74f617120e0f1272ccf85985cb142a"><span>Immer; das folgt direkt aus Post ∝ Likelihood × Priori.</span></label><label><input type="radio" autocomplete="off" name="8c74f617120e0f1272ccf85985cb142a"><span>Die Stichprobe ist so groß, dass die Daten die Priori überwiegen.</span></label><label><input type="radio" autocomplete="off" name="8c74f617120e0f1272ccf85985cb142a"><span>Die Likelihood ist für alle Parameterwerte gleich groß.</span></label><label><input type="radio" autocomplete="off" name="8c74f617120e0f1272ccf85985cb142a"><span>Die Priori ist für alle Parameterwerte gleich groß.</span></label><label><input type="radio" autocomplete="off" name="8c74f617120e0f1272ccf85985cb142a"><span>Die Evidenz (Summe der unstandardisierten Post-Werte) ist gleich 1.</span></label></div>
+</div>
+<div class="webex-solution">
+<p>Die unstandardisierte Post ist das Produkt <img src="https://latex.codecogs.com/png.latex?L(p)%20%5Ccdot%20%5Ctext%7BPriori%7D(p)">. Ist die Likelihood für alle Parameterwerte gleich, <img src="https://latex.codecogs.com/png.latex?L(p)%20=%20c">, so gilt <img src="https://latex.codecogs.com/png.latex?%5Ctext%7BPost%7D(p)%20%5Cpropto%20c%20%5Ccdot%20%5Ctext%7BPriori%7D(p)%20%5Cpropto%20%5Ctext%7BPriori%7D(p)">: Jeder Priori-Wert wird mit demselben Faktor multipliziert, die Form bleibt erhalten. Nach dem Standardisieren (Division durch die Evidenz) ist die Post-Verteilung sogar <em>gleich</em> der (standardisierten) Priori-Verteilung.</p>
+<p>Inhaltlich heißt das: Die Daten unterscheiden nicht zwischen den Parameterwerten, sie liefern also keine Information über <img src="https://latex.codecogs.com/png.latex?p">. Der einfachste Fall: Vor dem ersten Globuswurf liegen noch gar keine Daten vor (Likelihood überall 1), die Post-Verteilung ist dann die Priori-Verteilung. Erst wenn die Likelihood für verschiedene Parameterwerte verschieden groß ist, verschieben die Daten die Post-Verteilung weg von der Priori.</p>
+<p>Warum die Distraktoren falsch sind:</p>
+<ul>
+<li><em>Priori überall gleich groß</em>: Das ist der umgekehrte Fall. Bei flacher Priori ist die Post proportional zur <em>Likelihood</em>, nicht zur Priori; ihre Form wird dann ganz von den Daten bestimmt.</li>
+<li><em>Evidenz gleich 1</em>: Die Evidenz ist für alle Parameterwerte derselbe Faktor; ihr Wert entscheidet nur darüber, ob unstandardisierte und standardisierte Post zahlenmäßig übereinstimmen, nicht über die Form der Post-Verteilung.</li>
+<li><em>Große Stichprobe</em>: Je mehr Daten, desto stärker prägt die Likelihood die Post. Die Post wird dann der Likelihood ähnlicher und der Priori unähnlicher, also gerade das Gegenteil.</li>
+<li><em>Immer</em>: Die Formel sagt, dass die Post proportional zum <em>Produkt</em> aus Likelihood und Priori ist. Proportional zur Priori allein ist sie nur, wenn der zweite Faktor, die Likelihood, konstant ist.</li>
+</ul>
+<p>Aufgabenname: <code>post-proportional-priori-schoice</code></p>
+<ul>
+<li>Falsch</li>
+<li>Falsch</li>
+<li>Richtig</li>
 <li>Falsch</li>
 <li>Falsch</li>
 </ul>
@@ -1847,10 +596,691 @@ map_dfr(names(sauber)[-1], \(v) tibble(
 
 
  ]]></description>
-  <category>probability</category>
+  <category>bayes</category>
   <category>paper</category>
-  <guid>https://sebastiansauer.github.io/datenwerk/posts/bed-wskt-symmetrie-aussagen-schoice/bed-wskt-symmetrie-aussagen-schoice.html</guid>
-  <pubDate>Wed, 18 Nov 2026 23:00:00 GMT</pubDate>
+  <guid>https://sebastiansauer.github.io/datenwerk/posts/post-proportional-priori-schoice/post-proportional-priori-schoice.html</guid>
+  <pubDate>Sat, 19 Dec 2026 23:00:00 GMT</pubDate>
+</item>
+<item>
+  <title>logist-regr-art-wskt-num</title>
+  <link>https://sebastiansauer.github.io/datenwerk/posts/logist-regr-art-wskt-num/logist-regr-art-wskt-num.html</link>
+  <description><![CDATA[ 
+
+
+
+
+<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
+<!-- quelle: _logist-regr-art-wskt-num.rmd | stand: ac750dbb6359e1c57777e57e4b505bc0-bd75cad5163f -->
+<div class="cell" data-cache.extra="ac750dbb6359e1c57777e57e4b505bc0-bd75cad5163f">
+<div class="webex-question">
+<div class="webex-check webex-box">
+<p>Eine logistische Regression (<code>m_sex_art</code>, berechnet mit <code>stan_glm()</code>) sagt für Pinguine aller drei Arten aus Gewicht und Art vorher, ob ein Pinguin ein Männchen (<code>maennlich = 1</code>) oder ein Weibchen (<code>maennlich = 0</code>) ist. Die Tabelle zeigt die Punktschätzer (Median der Post-Verteilung) auf der Logit-Skala; Referenzgruppe der Art ist Adelie.</p>
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: right;">Median</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(Intercept)</td>
+<td style="text-align: right;">0.15</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">body_mass_kg_c</td>
+<td style="text-align: right;">7.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">speciesChinstrap</td>
+<td style="text-align: right;">-0.22</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">speciesGentoo</td>
+<td style="text-align: right;">-9.59</td>
+</tr>
+</tbody>
+</table>
+<p>Die UV <code>body_mass_kg_c</code> ist das Gewicht in Kilogramm, zentriert am mittleren Gewicht der Adelie-Pinguine (3.71 kg), und zwar für alle drei Arten.</p>
+<p>Wie groß ist laut Modell die <em>Wahrscheinlichkeit</em>, dass ein <em>Chinstrap</em>-Pinguin mit einem Gewicht von 3.50 kg ein Männchen ist?</p>
+<p><em>Hinweise</em>:</p>
+<ul>
+<li>Geben Sie die Wahrscheinlichkeit als Dezimalzahl an, nicht in Prozent. Verwenden Sie den Dezimalpunkt (nicht das Komma), z. B. <code>0.42</code>.</li>
+<li>Runden Sie erst das Endergebnis auf zwei Dezimalstellen.</li>
+</ul>
+<p><input class="webex-solveme nospaces" id="webex-45a80e94a6e14df52b2545489ae1f5a1" data-tol="0.02" size="20" data-answer="bxdRFgFdG2k="></p>
+</div>
+<div class="webex-solution">
+<p>Erst das Gewicht zentrieren und den Logit berechnen, dann mit der logistischen Funktion in eine Wahrscheinlichkeit umrechnen. Für Chinstrap kommt der Koeffizient der Art hinzu.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cbegin%7Baligned%7D%0A%5Ctext%7Bmass-c%7D%20&amp;=%203.50%20-%203.71%20=%20-0.21%20%5C%5C%0A%5Coperatorname%7Blogit%7D(p)%20&amp;=%20%5Cbeta_0%20+%20%5Cbeta_%7B%5Ctext%7BChinstrap%7D%7D%20+%20%5Cbeta_1%20%5Ccdot%20%5Ctext%7Bmass-c%7D%20%5C%5C%0A&amp;=%200.15%20+%20(-0.22)%20+%207.00%20%5Ccdot%20(-0.21)%20%5Capprox%20-1.540%20%5C%5C%0Ap%20&amp;=%20%5Cfrac%7B1%7D%7B1%20+%20e%5E%7B-%5Coperatorname%7Blogit%7D(p)%7D%7D%20=%20%5Cfrac%7B1%7D%7B1%20+%20e%5E%7B1.540%7D%7D%20%5Capprox%200.18%0A%5Cend%7Baligned%7D%0A"></p>
+<p>In R:</p>
+<pre><code>plogis(0.15 - 0.22 + 7.00 * (3.50 - 3.71))
+#&gt; 0.1765</code></pre>
+<p>Ein Chinstrap-Pinguin mit 3.50 kg ist laut Modell mit einer Wahrscheinlichkeit von etwa 18 % ein Männchen.</p>
+<p>Die gesuchte Zahl lautet 0.18.</p>
+<p>Aufgabenname: <code>logist-regr-art-wskt-num</code></p>
+</div>
+</div>
+</div>
+
+
+<!-- -->
+
+
+ ]]></description>
+  <category>regression</category>
+  <category>logistic-regression</category>
+  <category>bayes</category>
+  <category>penguins</category>
+  <category>num</category>
+  <category>dyn</category>
+  <category>schwer</category>
+  <guid>https://sebastiansauer.github.io/datenwerk/posts/logist-regr-art-wskt-num/logist-regr-art-wskt-num.html</guid>
+  <pubDate>Fri, 18 Dec 2026 23:00:00 GMT</pubDate>
+</item>
+<item>
+  <title>logist-regr-grenzgewicht-num</title>
+  <link>https://sebastiansauer.github.io/datenwerk/posts/logist-regr-grenzgewicht-num/logist-regr-grenzgewicht-num.html</link>
+  <description><![CDATA[ 
+
+
+
+
+<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
+<!-- quelle: _logist-regr-grenzgewicht-num.rmd | stand: 38da7f2ba3091b3ed0abe9a970d039ef-bd75cad5163f -->
+<div class="cell" data-cache.extra="38da7f2ba3091b3ed0abe9a970d039ef-bd75cad5163f">
+<div class="webex-question">
+<div class="webex-check webex-box">
+<p>Eine logistische Regression (<code>m_sex_art</code>, berechnet mit <code>stan_glm()</code>) sagt für Pinguine aller drei Arten aus Gewicht und Art vorher, ob ein Pinguin ein Männchen (<code>maennlich = 1</code>) oder ein Weibchen (<code>maennlich = 0</code>) ist. Die Tabelle zeigt die Punktschätzer (Median der Post-Verteilung) auf der Logit-Skala; Referenzgruppe der Art ist Adelie.</p>
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: right;">Median</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(Intercept)</td>
+<td style="text-align: right;">0.15</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">body_mass_kg_c</td>
+<td style="text-align: right;">7.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">speciesChinstrap</td>
+<td style="text-align: right;">-0.22</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">speciesGentoo</td>
+<td style="text-align: right;">-9.59</td>
+</tr>
+</tbody>
+</table>
+<p>Die UV <code>body_mass_kg_c</code> ist das Gewicht in Kilogramm, zentriert am mittleren Gewicht der Adelie-Pinguine (3.71 kg), und zwar für alle drei Arten.</p>
+<p>Ab welchem Gewicht ist ein <em>Chinstrap</em>-Pinguin laut Modell eher ein Männchen als ein Weibchen? Geben Sie das Gewicht in Kilogramm an.</p>
+<p><em>Hinweise</em>:</p>
+<ul>
+<li>Geben Sie nur eine Zahl ein. Verwenden Sie den Dezimalpunkt (nicht das Komma), z. B. <code>4.25</code>.</li>
+<li>Runden Sie erst das Endergebnis auf zwei Dezimalstellen.</li>
+</ul>
+<p><input class="webex-solveme nospaces" id="webex-6b96dedb68c71fa20edfd67f90bbb351" data-tol="0.02" size="20" data-answer="bUAKGFNXRj8="></p>
+</div>
+<div class="webex-solution">
+<p>„Eher ein Männchen“ heißt <img src="https://latex.codecogs.com/png.latex?p%20%3E%200.5">. Die Grenze liegt bei <img src="https://latex.codecogs.com/png.latex?p%20=%200.5">, also bei einem Logit von 0. Für Chinstrap kommt der Koeffizient der Art zum Achsenabschnitt hinzu.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cbegin%7Baligned%7D%0A0%20&amp;=%20%5Cbeta_0%20+%20%5Cbeta_%7B%5Ctext%7BChinstrap%7D%7D%20+%20%5Cbeta_1%20%5Ccdot%20%5Ctext%7Bmass-c%7D%5C%5C%0A%5Ctext%7Bmass-c%7D%20&amp;=%20-%5Cfrac%7B%5Cbeta_0%20+%20%5Cbeta_%7B%5Ctext%7BChinstrap%7D%7D%7D%7B%5Cbeta_1%7D%20%5C%5C%0A&amp;=%20-%5Cfrac%7B0.15%20+%20(-0.22)%7D%7B7.00%7D%20%5Capprox%200.010%20%5C%5C%0A%5Ctext%7BGewicht%7D%20&amp;=%203.71%20+%20(0.010)%20%5Capprox%203.72%20%5Ctext%7B%20kg%7D%0A%5Cend%7Baligned%7D%0A"></p>
+<p>In R:</p>
+<pre><code>3.71 - (0.15 - 0.22) / 7.00
+#&gt; 3.72</code></pre>
+<p>Ein Chinstrap-Pinguin, der mehr als etwa 3.72 kg wiegt, ist laut Modell eher ein Männchen. Vergessen Sie nicht, das zentrierte Gewicht wieder in Kilogramm umzurechnen (3.71 addieren).</p>
+<p>Die gesuchte Zahl lautet 3.72.</p>
+<p>Aufgabenname: <code>logist-regr-grenzgewicht-num</code></p>
+</div>
+</div>
+</div>
+
+
+<!-- -->
+
+
+ ]]></description>
+  <category>regression</category>
+  <category>logistic-regression</category>
+  <category>bayes</category>
+  <category>penguins</category>
+  <category>num</category>
+  <category>dyn</category>
+  <category>schwer</category>
+  <guid>https://sebastiansauer.github.io/datenwerk/posts/logist-regr-grenzgewicht-num/logist-regr-grenzgewicht-num.html</guid>
+  <pubDate>Fri, 18 Dec 2026 23:00:00 GMT</pubDate>
+</item>
+<item>
+  <title>logist-regr-logit-vorhersage-num</title>
+  <link>https://sebastiansauer.github.io/datenwerk/posts/logist-regr-logit-vorhersage-num/logist-regr-logit-vorhersage-num.html</link>
+  <description><![CDATA[ 
+
+
+
+
+<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
+<!-- quelle: _logist-regr-logit-vorhersage-num.rmd | stand: e4c88401f1def6a45988d74a97b79955-bd75cad5163f -->
+<div class="cell" data-cache.extra="e4c88401f1def6a45988d74a97b79955-bd75cad5163f">
+<div class="webex-question">
+<div class="webex-check webex-box">
+<p>Eine logistische Regression (<code>m_sex_masse</code>, berechnet mit <code>stan_glm()</code>) sagt aus dem Gewicht eines Adelie-Pinguins vorher, ob er ein Männchen (<code>maennlich = 1</code>) oder ein Weibchen (<code>maennlich = 0</code>) ist. Die Tabelle zeigt die Punktschätzer (Median der Post-Verteilung) auf der Logit-Skala.</p>
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: right;">Median</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(Intercept)</td>
+<td style="text-align: right;">0.19</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">body_mass_kg_c</td>
+<td style="text-align: right;">7.55</td>
+</tr>
+</tbody>
+</table>
+<p>Die UV <code>body_mass_kg_c</code> ist das Gewicht in Kilogramm, zentriert am mittleren Gewicht der Adelie-Pinguine (3.71 kg).</p>
+<p>Welchen <em>Logit</em> für „Männchen“ sagt das Modell für einen Adelie-Pinguin mit einem Gewicht von 4.40 kg vorher?</p>
+<p><em>Hinweise</em>:</p>
+<ul>
+<li>Geben Sie nur eine Zahl ein. Verwenden Sie den Dezimalpunkt (nicht das Komma), z. B. <code>-1.25</code>.</li>
+<li>Runden Sie erst das Endergebnis auf zwei Dezimalstellen.</li>
+</ul>
+<p><input class="webex-solveme nospaces" id="webex-d2a5cd641e40f0329ed34db81bf766ce" data-tol="0.27" size="20" data-answer="PxBUG1dGaw=="></p>
+</div>
+<div class="webex-solution">
+<p>Erst das Gewicht zentrieren, dann in den linearen Prädiktor einsetzen:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cbegin%7Baligned%7D%0A%5Ctext%7Bmass-c%7D%20&amp;=%204.40%20-%203.71%20=%200.69%20%5C%5C%0A%5Coperatorname%7Blogit%7D(p)%20&amp;=%20%5Cbeta_0%20+%20%5Cbeta_1%20%5Ccdot%20%5Ctext%7Bmass-c%7D%20=%200.19%20+%207.55%20%5Ccdot%20(0.69)%20%5Capprox%205.40%0A%5Cend%7Baligned%7D%0A"></p>
+<p>In R:</p>
+<pre><code>0.19 + 7.55 * (4.40 - 3.71)
+#&gt; 5.3995</code></pre>
+<p>Der Logit ist positiv: Das Modell hält den Pinguin eher für ein Männchen. Wer das Zentrieren vergisst, erhält <img src="https://latex.codecogs.com/png.latex?0.19%20+%207.55%20%5Ccdot%204.40%20%5Capprox%2033.41">, einen unsinnig großen Logit.</p>
+<p>Die gesuchte Zahl lautet 5.40.</p>
+<p>Aufgabenname: <code>logist-regr-logit-vorhersage-num</code></p>
+</div>
+</div>
+</div>
+
+
+<!-- -->
+
+
+ ]]></description>
+  <category>regression</category>
+  <category>logistic-regression</category>
+  <category>bayes</category>
+  <category>penguins</category>
+  <category>num</category>
+  <category>dyn</category>
+  <guid>https://sebastiansauer.github.io/datenwerk/posts/logist-regr-logit-vorhersage-num/logist-regr-logit-vorhersage-num.html</guid>
+  <pubDate>Fri, 18 Dec 2026 23:00:00 GMT</pubDate>
+</item>
+<item>
+  <title>logist-regr-wskt-vorhersage-num</title>
+  <link>https://sebastiansauer.github.io/datenwerk/posts/logist-regr-wskt-vorhersage-num/logist-regr-wskt-vorhersage-num.html</link>
+  <description><![CDATA[ 
+
+
+
+
+<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
+<!-- quelle: _logist-regr-wskt-vorhersage-num.rmd | stand: 53f9c2c494a667fe20fbe725c1d41751-bd75cad5163f -->
+<div class="cell" data-cache.extra="53f9c2c494a667fe20fbe725c1d41751-bd75cad5163f">
+<div class="webex-question">
+<div class="webex-check webex-box">
+<p>Eine logistische Regression (<code>m_sex_masse</code>, berechnet mit <code>stan_glm()</code>) sagt aus dem Gewicht eines Adelie-Pinguins vorher, ob er ein Männchen (<code>maennlich = 1</code>) oder ein Weibchen (<code>maennlich = 0</code>) ist. Die Tabelle zeigt die Punktschätzer (Median der Post-Verteilung) auf der Logit-Skala.</p>
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: right;">Median</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(Intercept)</td>
+<td style="text-align: right;">0.19</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">body_mass_kg_c</td>
+<td style="text-align: right;">7.55</td>
+</tr>
+</tbody>
+</table>
+<p>Die UV <code>body_mass_kg_c</code> ist das Gewicht in Kilogramm, zentriert am mittleren Gewicht der Adelie-Pinguine (3.71 kg).</p>
+<p>Wie groß ist laut Modell die <em>Wahrscheinlichkeit</em>, dass ein Adelie-Pinguin mit einem Gewicht von 3.60 kg ein Männchen ist?</p>
+<p><em>Hinweise</em>:</p>
+<ul>
+<li>Geben Sie die Wahrscheinlichkeit als Dezimalzahl an, nicht in Prozent. Verwenden Sie den Dezimalpunkt (nicht das Komma), z. B. <code>0.42</code>.</li>
+<li>Runden Sie erst das Endergebnis auf zwei Dezimalstellen.</li>
+</ul>
+<p><input class="webex-solveme nospaces" id="webex-a33eab9a6da584e19a5ccd1c41e2014d" data-tol="0.02" size="20" data-answer="OhEDS1JXGzw="></p>
+</div>
+<div class="webex-solution">
+<p>Erst den Logit berechnen (Gewicht zentrieren!), dann mit der logistischen Funktion in eine Wahrscheinlichkeit umrechnen:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cbegin%7Baligned%7D%0A%5Coperatorname%7Blogit%7D(p)%20&amp;=%200.19%20+%207.55%20%5Ccdot%20(3.60%20-%203.71)%20%5C%5C%0A&amp;=%200.19%20+%207.55%20%5Ccdot%20(-0.11)%20%5Capprox%20-0.640%20%5C%5C%0Ap%20&amp;=%20%5Cfrac%7B1%7D%7B1%20+%20e%5E%7B-%5Coperatorname%7Blogit%7D(p)%7D%7D%20=%20%5Cfrac%7B1%7D%7B1%20+%20e%5E%7B0.640%7D%7D%20%5Capprox%200.35%0A%5Cend%7Baligned%7D%0A"></p>
+<p>In R:</p>
+<pre><code>plogis(0.19 + 7.55 * (3.60 - 3.71))
+#&gt; 0.3451</code></pre>
+<p>Ein Adelie-Pinguin mit 3.60 kg ist laut Modell mit einer Wahrscheinlichkeit von etwa 35 % ein Männchen.</p>
+<p>Die gesuchte Zahl lautet 0.35.</p>
+<p>Aufgabenname: <code>logist-regr-wskt-vorhersage-num</code></p>
+</div>
+</div>
+</div>
+
+
+<!-- -->
+
+
+ ]]></description>
+  <category>regression</category>
+  <category>logistic-regression</category>
+  <category>bayes</category>
+  <category>penguins</category>
+  <category>num</category>
+  <category>dyn</category>
+  <category>schwer</category>
+  <guid>https://sebastiansauer.github.io/datenwerk/posts/logist-regr-wskt-vorhersage-num/logist-regr-wskt-vorhersage-num.html</guid>
+  <pubDate>Fri, 18 Dec 2026 23:00:00 GMT</pubDate>
+</item>
+<item>
+  <title>logit-aus-wskt-num</title>
+  <link>https://sebastiansauer.github.io/datenwerk/posts/logit-aus-wskt-num/logit-aus-wskt-num.html</link>
+  <description><![CDATA[ 
+
+
+
+
+<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
+<!-- quelle: _logit-aus-wskt-num.rmd | stand: 6bde4ad6d719ca47e38f888ae81d4985-bd75cad5163f -->
+<div class="cell" data-cache.extra="6bde4ad6d719ca47e38f888ae81d4985-bd75cad5163f">
+<div class="webex-question">
+<div class="webex-check webex-box">
+<p>Die Wahrscheinlichkeit, dass eine Person die Statistik-Klausur besteht, beträgt <img src="https://latex.codecogs.com/png.latex?p%20=%200.09">.</p>
+<p>Berechnen Sie den <em>Logit</em> (die logarithmierten Odds) für dieses Ereignis.</p>
+<p><em>Hinweise</em>:</p>
+<ul>
+<li>Geben Sie nur eine Zahl ein. Verwenden Sie den Dezimalpunkt (nicht das Komma), z. B. <code>-0.85</code>.</li>
+<li>Verwenden Sie den natürlichen Logarithmus.</li>
+<li>Runden Sie erst das Endergebnis auf zwei Dezimalstellen.</li>
+</ul>
+<p><input class="webex-solveme nospaces" id="webex-0ced1c3113c81e109c129582bd7be3c0" data-tol="0.116" size="20" data-answer="a0FIVh9QAhNs"></p>
+</div>
+<div class="webex-solution">
+<p>Erst die Odds berechnen, dann logarithmieren:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%5Coperatorname%7Blogit%7D(p)%20=%20%5Cln%5Cleft(%5Cfrac%7Bp%7D%7B1%20-%20p%7D%5Cright)%20=%20%5Cln%5Cleft(%5Cfrac%7B0.09%7D%7B0.91%7D%5Cright)%20=%20%5Cln(0.099)%20%5Capprox%20-2.31"></p>
+<p>In R erledigt das <code>qlogis()</code> in einem Schritt:</p>
+<pre><code>qlogis(0.09)
+#&gt; -2.3136</code></pre>
+<p>Ausgeschrieben geht es mit <code>log(p / (1 - p))</code>; <code>log()</code> ist in R der natürliche Logarithmus.</p>
+<p>Da p unter 0.5 liegt, ist der Logit negativ. Die gesuchte Zahl lautet -2.31.</p>
+<p>Aufgabenname: <code>logit-aus-wskt-num</code></p>
+</div>
+</div>
+</div>
+
+
+<!-- -->
+
+
+ ]]></description>
+  <category>regression</category>
+  <category>logistic-regression</category>
+  <category>bayes</category>
+  <category>num</category>
+  <category>dyn</category>
+  <category>schwer</category>
+  <guid>https://sebastiansauer.github.io/datenwerk/posts/logit-aus-wskt-num/logit-aus-wskt-num.html</guid>
+  <pubDate>Fri, 18 Dec 2026 23:00:00 GMT</pubDate>
+</item>
+<item>
+  <title>odds-aus-wskt-num</title>
+  <link>https://sebastiansauer.github.io/datenwerk/posts/odds-aus-wskt-num/odds-aus-wskt-num.html</link>
+  <description><![CDATA[ 
+
+
+
+
+<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
+<!-- quelle: _odds-aus-wskt-num.rmd | stand: deb4d7f5b8169bf368f95b712713ffcc-bd75cad5163f -->
+<div class="cell" data-cache.extra="deb4d7f5b8169bf368f95b712713ffcc-bd75cad5163f">
+<div class="webex-question">
+<div class="webex-check webex-box">
+<p>Die Wahrscheinlichkeit, dass eine Person die Statistik-Klausur besteht, beträgt <img src="https://latex.codecogs.com/png.latex?p%20=%200.26">.</p>
+<p>Berechnen Sie die <em>Odds</em> (Chance) für dieses Ereignis.</p>
+<p><em>Hinweise</em>:</p>
+<ul>
+<li>Geben Sie nur eine Zahl ein. Verwenden Sie den Dezimalpunkt (nicht das Komma), z. B. <code>1.50</code>.</li>
+<li>Runden Sie erst das Endergebnis auf zwei Dezimalstellen.</li>
+</ul>
+<p><input class="webex-solveme nospaces" id="webex-83edf34aa02010c737aa51a8a02cfbc1" data-tol="0.05" size="20" data-answer="YxFVSlUGFjw="></p>
+</div>
+<div class="webex-solution">
+<p>Die Odds sind das Verhältnis der Wahrscheinlichkeit zur Gegenwahrscheinlichkeit:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%5Ctext%7BOdds%7D%20=%20%5Cfrac%7Bp%7D%7B1%20-%20p%7D%20=%20%5Cfrac%7B0.26%7D%7B0.74%7D%20%5Capprox%200.35"></p>
+<p>In R:</p>
+<pre><code>0.26 / (1 - 0.26)
+#&gt; 0.3514</code></pre>
+<p>Das Ereignis ist also 0.35-mal so wahrscheinlich wie sein Gegenteil. Odds unter 1 bedeuten: Das Gegenteil ist wahrscheinlicher als das Ereignis.</p>
+<p>Die gesuchte Zahl lautet 0.35.</p>
+<p>Aufgabenname: <code>odds-aus-wskt-num</code></p>
+</div>
+</div>
+</div>
+
+
+<!-- -->
+
+
+ ]]></description>
+  <category>regression</category>
+  <category>logistic-regression</category>
+  <category>bayes</category>
+  <category>num</category>
+  <category>dyn</category>
+  <guid>https://sebastiansauer.github.io/datenwerk/posts/odds-aus-wskt-num/odds-aus-wskt-num.html</guid>
+  <pubDate>Fri, 18 Dec 2026 23:00:00 GMT</pubDate>
+</item>
+<item>
+  <title>odds-ratio-gramm-num</title>
+  <link>https://sebastiansauer.github.io/datenwerk/posts/odds-ratio-gramm-num/odds-ratio-gramm-num.html</link>
+  <description><![CDATA[ 
+
+
+
+
+<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
+<!-- quelle: _odds-ratio-gramm-num.rmd | stand: 209c499376b6e4edbeed880f8e2cc80f-bd75cad5163f -->
+<div class="cell" data-cache.extra="209c499376b6e4edbeed880f8e2cc80f-bd75cad5163f">
+<div class="webex-question">
+<div class="webex-check webex-box">
+<p>Eine logistische Regression (<code>m_sex_masse</code>, berechnet mit <code>stan_glm()</code>) sagt aus dem Gewicht eines Adelie-Pinguins vorher, ob er ein Männchen (<code>maennlich = 1</code>) oder ein Weibchen (<code>maennlich = 0</code>) ist. Die Tabelle zeigt die Punktschätzer (Median der Post-Verteilung) auf der Logit-Skala.</p>
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: right;">Median</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(Intercept)</td>
+<td style="text-align: right;">0.19</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">body_mass_kg_c</td>
+<td style="text-align: right;">7.55</td>
+</tr>
+</tbody>
+</table>
+<p>Die UV <code>body_mass_kg_c</code> ist das Gewicht in Kilogramm, zentriert am mittleren Gewicht der Adelie-Pinguine (3.71 kg).</p>
+<p>Zwei Adelie-Pinguine unterscheiden sich um 300 Gramm im Gewicht. Um welchen <em>Faktor</em> sind laut Modell die Odds für „Männchen“ beim schwereren Pinguin größer als beim leichteren? Geben Sie dieses Odds Ratio an.</p>
+<p><em>Hinweise</em>:</p>
+<ul>
+<li>Geben Sie nur eine Zahl ein. Verwenden Sie den Dezimalpunkt (nicht das Komma), z. B. <code>1.75</code>.</li>
+<li>Runden Sie erst das Endergebnis auf zwei Dezimalstellen.</li>
+</ul>
+<p><input class="webex-solveme nospaces" id="webex-fecf3075dadca43a3a87c95797196011" data-tol="0.482" size="20" data-answer="PUdaSAUDBwVUUVRTUQQDUQNRCRU+"></p>
+</div>
+<div class="webex-solution">
+<p><img src="https://latex.codecogs.com/png.latex?%5Cbeta_1"> bezieht sich auf ein ganzes Kilogramm; 300 g sind 0.30 kg. Auf der Logit-Skala ist der Zusammenhang linear, der Logit steigt also um</p>
+<p><img src="https://latex.codecogs.com/png.latex?%5Cbeta_1%20%5Ccdot%200.30%20=%207.55%20%5Ccdot%200.30%20%5Capprox%202.265."></p>
+<p>Eine Addition auf der Logit-Skala ist eine Multiplikation der Odds. Das Odds Ratio ist deshalb</p>
+<p><img src="https://latex.codecogs.com/png.latex?%5Ctext%7BOR%7D%20=%20e%5E%7B2.265%7D%20%5Capprox%209.63."></p>
+<p>In R:</p>
+<pre><code>exp(7.55 * 0.30)
+#&gt; 9.6311</code></pre>
+<p>Die Odds für „Männchen“ sind beim schwereren Pinguin etwa 9.63-mal so groß. Das gilt unabhängig davon, wie schwer die beiden Pinguine sind; der Achsenabschnitt spielt keine Rolle. Für die <em>Wahrscheinlichkeit</em> gilt das nicht: Wie stark sie sich ändert, hängt vom Ausgangsgewicht ab.</p>
+<p>Die gesuchte Zahl lautet 9.63.</p>
+<p>Aufgabenname: <code>odds-ratio-gramm-num</code></p>
+</div>
+</div>
+</div>
+
+
+<!-- -->
+
+
+ ]]></description>
+  <category>regression</category>
+  <category>logistic-regression</category>
+  <category>bayes</category>
+  <category>penguins</category>
+  <category>num</category>
+  <category>dyn</category>
+  <category>schwer</category>
+  <guid>https://sebastiansauer.github.io/datenwerk/posts/odds-ratio-gramm-num/odds-ratio-gramm-num.html</guid>
+  <pubDate>Fri, 18 Dec 2026 23:00:00 GMT</pubDate>
+</item>
+<item>
+  <title>odds-ratio-wskt-aenderung-num</title>
+  <link>https://sebastiansauer.github.io/datenwerk/posts/odds-ratio-wskt-aenderung-num/odds-ratio-wskt-aenderung-num.html</link>
+  <description><![CDATA[ 
+
+
+
+
+<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
+<!-- quelle: _odds-ratio-wskt-aenderung-num.rmd | stand: 52417f25964da1e145b464a505876183-bd75cad5163f -->
+<div class="cell" data-cache.extra="52417f25964da1e145b464a505876183-bd75cad5163f">
+<div class="webex-question">
+<div class="webex-check webex-box">
+<p>Eine Studie untersucht mit einer logistischen Regression, ob ein Medikament die Nebenwirkung <em>Müdigkeit</em> auslöst. Ohne das Medikament tritt Müdigkeit mit einer Wahrscheinlichkeit von <img src="https://latex.codecogs.com/png.latex?p_0%20=%200.26"> auf. Laut Modell erhöht das Medikament die <em>Odds</em> für Müdigkeit um den Faktor <img src="https://latex.codecogs.com/png.latex?%5Ctext%7BOR%7D%20=%202.6"> (Odds Ratio).</p>
+<p>Wie groß ist laut Modell die <em>Wahrscheinlichkeit</em> für Müdigkeit mit dem Medikament?</p>
+<p><em>Hinweise</em>:</p>
+<ul>
+<li>Geben Sie die Wahrscheinlichkeit als Dezimalzahl an, nicht in Prozent. Verwenden Sie den Dezimalpunkt (nicht das Komma), z. B. <code>0.42</code>.</li>
+<li>Runden Sie erst das Endergebnis auf zwei Dezimalstellen.</li>
+</ul>
+<p><input class="webex-solveme nospaces" id="webex-9349a0774b235bb27c7516f2bb38a851" data-tol="0.02" size="20" data-answer="YhEEF1UIFWo="></p>
+</div>
+<div class="webex-solution">
+<p>Das Odds Ratio multipliziert die <em>Odds</em>, nicht die Wahrscheinlichkeit. Wir rechnen deshalb in drei Schritten: Wahrscheinlichkeit in Odds umrechnen, mit dem OR multiplizieren, zurück in eine Wahrscheinlichkeit umrechnen.</p>
+<p><img src="https://latex.codecogs.com/png.latex?%0A%5Cbegin%7Baligned%7D%0A%5Ctext%7BOdds%7D_0%20&amp;=%20%5Cfrac%7Bp_0%7D%7B1%20-%20p_0%7D%20=%20%5Cfrac%7B0.26%7D%7B0.74%7D%20%5Capprox%200.3514%20%5C%5C%0A%5Ctext%7BOdds%7D_1%20&amp;=%20%5Ctext%7BOR%7D%20%5Ccdot%20%5Ctext%7BOdds%7D_0%20=%202.6%20%5Ccdot%200.3514%20%5Capprox%200.9135%20%5C%5C%0Ap_1%20&amp;=%20%5Cfrac%7B%5Ctext%7BOdds%7D_1%7D%7B1%20+%20%5Ctext%7BOdds%7D_1%7D%20=%20%5Cfrac%7B0.9135%7D%7B1.9135%7D%20%5Capprox%200.48%0A%5Cend%7Baligned%7D%0A"></p>
+<p>In R:</p>
+<pre><code>odds_1 &lt;- 2.6 * 0.26 / (1 - 0.26)
+odds_1 / (1 + odds_1)
+#&gt; 0.4774</code></pre>
+<p>Mit dem Medikament liegt die Wahrscheinlichkeit für Müdigkeit bei etwa 0.48, statt 0.26 ohne Medikament.</p>
+<p>Wer stattdessen einfach <img src="https://latex.codecogs.com/png.latex?p_0%20%5Ccdot%20%5Ctext%7BOR%7D"> rechnet, erhält 0.68 und überschätzt die Wahrscheinlichkeit deutlich. Ein Odds Ratio ist kein relatives Risiko; nur bei seltenen Ereignissen sind beide fast gleich.</p>
+<p>Die gesuchte Zahl lautet 0.48.</p>
+<p>Aufgabenname: <code>odds-ratio-wskt-aenderung-num</code></p>
+</div>
+</div>
+</div>
+
+
+<!-- -->
+
+
+ ]]></description>
+  <category>regression</category>
+  <category>logistic-regression</category>
+  <category>bayes</category>
+  <category>num</category>
+  <category>dyn</category>
+  <category>schwer</category>
+  <guid>https://sebastiansauer.github.io/datenwerk/posts/odds-ratio-wskt-aenderung-num/odds-ratio-wskt-aenderung-num.html</guid>
+  <pubDate>Fri, 18 Dec 2026 23:00:00 GMT</pubDate>
+</item>
+<item>
+  <title>trefferquote-vs-nullmodell-num</title>
+  <link>https://sebastiansauer.github.io/datenwerk/posts/trefferquote-vs-nullmodell-num/trefferquote-vs-nullmodell-num.html</link>
+  <description><![CDATA[ 
+
+
+
+
+<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
+<!-- quelle: _trefferquote-vs-nullmodell-num.rmd | stand: 14ca71279e19a79a1a279cc204f339c2-bd75cad5163f -->
+<div class="cell" data-cache.extra="14ca71279e19a79a1a279cc204f339c2-bd75cad5163f">
+<div class="webex-question">
+<div class="webex-check webex-box">
+<p>Prof.&nbsp;Zartbitter sagt mit einer logistischen Regression aus der Lernzeit vorher, ob Studierende die Statistik-Klausur bestehen. Das Modell sagt „bestanden“ vorher, wenn die geschätzte Wahrscheinlichkeit über 0.5 liegt. Für 100 Studierende ergibt sich diese Tabelle:</p>
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">tatsächlich bestanden</th>
+<th style="text-align: right;">tatsächlich durchgefallen</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">vorhergesagt: bestanden</td>
+<td style="text-align: right;">51</td>
+<td style="text-align: right;">14</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">vorhergesagt: durchgefallen</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">16</td>
+</tr>
+</tbody>
+</table>
+<p>Als Vergleich dient das Nullmodell: Es sagt für alle Studierenden die häufigere Kategorie vorher.</p>
+<p>Um wie viel ist die <em>Trefferquote</em> des Modells höher als die des Nullmodells? Geben Sie die Differenz (Trefferquote Modell minus Trefferquote Nullmodell) als Dezimalzahl an. Ist das Modell schlechter als das Nullmodell, ist die Differenz negativ.</p>
+<p><em>Hinweise</em>:</p>
+<ul>
+<li>Geben Sie nur eine Zahl ein, nicht in Prozent. Verwenden Sie den Dezimalpunkt (nicht das Komma), z. B. <code>0.07</code> oder <code>-0.03</code>.</li>
+<li>Runden Sie erst das Endergebnis auf zwei Dezimalstellen.</li>
+</ul>
+<p><input class="webex-solveme nospaces" id="webex-d3789d9522e8be815eb7296a93f68a51" data-tol="0.01" size="20" data-answer="PxEaCBdUChdv"></p>
+</div>
+<div class="webex-solution">
+<p>Die Trefferquote ist der Anteil der richtigen Vorhersagen. Richtig sind die beiden Felder auf der Diagonale:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%5Ctext%7BTrefferquote%7D_%7B%5Ctext%7BModell%7D%7D%20=%20%5Cfrac%7B51%20+%2016%7D%7B100%7D%20=%200.67"></p>
+<p>Tatsächlich bestanden haben 51 + 19 = 70 Studierende, durchgefallen sind 14 + 16 = 30. Das Nullmodell sagt deshalb immer „bestanden“ vorher und liegt bei allen richtig, die tatsächlich bestanden haben:</p>
+<p><img src="https://latex.codecogs.com/png.latex?%5Ctext%7BTrefferquote%7D_%7B%5Ctext%7BNull%7D%7D%20=%20%5Cfrac%7B70%7D%7B100%7D%20=%200.70"></p>
+<p>Der Vorsprung des Modells beträgt</p>
+<p><img src="https://latex.codecogs.com/png.latex?0.67%20-%200.70%20=%20-0.03."></p>
+<p>In R:</p>
+<pre><code>(51 + 16) / 100 - 70 / 100
+#&gt; -0.03</code></pre>
+<p>Das Modell ist sogar um 3 Prozentpunkte schlechter als das Nullmodell, obwohl seine Trefferquote von 67 % auf den ersten Blick gut klingt. Eine Trefferquote ohne Vergleichswert ist wertlos: Wenn die meisten bestehen, erreicht schon das Raten der häufigeren Kategorie eine hohe Trefferquote.</p>
+<p>Die gesuchte Zahl lautet -0.03.</p>
+<p>Aufgabenname: <code>trefferquote-vs-nullmodell-num</code></p>
+</div>
+</div>
+</div>
+
+
+<!-- -->
+
+
+ ]]></description>
+  <category>regression</category>
+  <category>logistic-regression</category>
+  <category>bayes</category>
+  <category>num</category>
+  <category>dyn</category>
+  <guid>https://sebastiansauer.github.io/datenwerk/posts/trefferquote-vs-nullmodell-num/trefferquote-vs-nullmodell-num.html</guid>
+  <pubDate>Fri, 18 Dec 2026 23:00:00 GMT</pubDate>
+</item>
+<item>
+  <title>wskt-aus-logit-num</title>
+  <link>https://sebastiansauer.github.io/datenwerk/posts/wskt-aus-logit-num/wskt-aus-logit-num.html</link>
+  <description><![CDATA[ 
+
+
+
+
+<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
+<!-- quelle: _wskt-aus-logit-num.rmd | stand: f00588076d3a5a7139d78c34187fbb2e-bd75cad5163f -->
+<div class="cell" data-cache.extra="f00588076d3a5a7139d78c34187fbb2e-bd75cad5163f">
+<div class="webex-question">
+<div class="webex-check webex-box">
+<p>Ein logistisches Regressionsmodell sagt für das Ereignis, dass eine Person die Statistik-Klausur besteht, einen Logit von <img src="https://latex.codecogs.com/png.latex?0.4"> vorher.</p>
+<p>Wie groß ist die vorhergesagte <em>Wahrscheinlichkeit</em> für dieses Ereignis?</p>
+<p><em>Hinweise</em>:</p>
+<ul>
+<li>Geben Sie die Wahrscheinlichkeit als Dezimalzahl an, nicht in Prozent. Verwenden Sie den Dezimalpunkt (nicht das Komma), z. B. <code>0.42</code>.</li>
+<li>Runden Sie erst das Endergebnis auf zwei Dezimalstellen.</li>
+</ul>
+<p><input class="webex-solveme nospaces" id="webex-62be07367dc49f5cae3966750292bc45" data-tol="0.02" size="20" data-answer="bRBSSwYVbg=="></p>
+</div>
+<div class="webex-solution">
+<p>Die logistische Funktion übersetzt einen Logit zurück in eine Wahrscheinlichkeit:</p>
+<p><img src="https://latex.codecogs.com/png.latex?p%20=%20%5Cfrac%7B1%7D%7B1%20+%20e%5E%7B-%5Ctext%7Blogit%7D%7D%7D%20=%20%5Cfrac%7B1%7D%7B1%20+%20e%5E%7B-0.4%7D%7D%20=%20%5Cfrac%7B1%7D%7B1%20+%200.670%7D%20%5Capprox%200.60"></p>
+<p>Gleichwertig ist der Weg über die Odds: <img src="https://latex.codecogs.com/png.latex?%5Ctext%7BOdds%7D%20=%20e%5E%7B0.4%7D%20%5Capprox%201.492">, dann <img src="https://latex.codecogs.com/png.latex?p%20=%20%5Ctext%7BOdds%7D%20/%20(1%20+%20%5Ctext%7BOdds%7D)">.</p>
+<p>In R erledigt das <code>plogis()</code>:</p>
+<pre><code>plogis(0.4)
+#&gt; 0.5987</code></pre>
+<p>Ein positiver Logit gehört zu einer Wahrscheinlichkeit über 0.5. Die gesuchte Zahl lautet 0.60.</p>
+<p>Aufgabenname: <code>wskt-aus-logit-num</code></p>
+</div>
+</div>
+</div>
+
+
+<!-- -->
+
+
+ ]]></description>
+  <category>regression</category>
+  <category>logistic-regression</category>
+  <category>bayes</category>
+  <category>num</category>
+  <category>dyn</category>
+  <category>schwer</category>
+  <guid>https://sebastiansauer.github.io/datenwerk/posts/wskt-aus-logit-num/wskt-aus-logit-num.html</guid>
+  <pubDate>Fri, 18 Dec 2026 23:00:00 GMT</pubDate>
+</item>
+<item>
+  <title>allgemeines-vs-verallgemeinertes-lm-schoice</title>
+  <link>https://sebastiansauer.github.io/datenwerk/posts/allgemeines-vs-verallgemeinertes-lm-schoice/allgemeines-vs-verallgemeinertes-lm-schoice.html</link>
+  <description><![CDATA[ 
+
+
+
+
+<!-- ERZEUGT von scripts/make-quiz-posts.R, nicht von Hand aendern. -->
+<!-- quelle: _allgemeines-vs-verallgemeinertes-lm-schoice.rmd | stand: 36c5c479d27a98ff3d62d2dc15f292c7-bd75cad5163f -->
+<div class="cell" data-cache.extra="36c5c479d27a98ff3d62d2dc15f292c7-bd75cad5163f">
+<div class="webex-question">
+<div class="webex-check webex-box">
+<p>Die Begriffe <em>allgemeines lineares Modell</em> (engl. <em>general linear model</em>) und <em>verallgemeinertes lineares Modell</em> (engl. <em>generalized linear model</em>, GLM) klingen fast gleich. Welche Aussage über ihr Verhältnis ist korrekt?</p>
+<div class="webex-radiogroup" id="webex-1b459298fff144a03204efe8ccf454a9" data-answer="alIYBRUCFQhKVzs="><label><input type="radio" autocomplete="off" name="1b459298fff144a03204efe8ccf454a9"><span>Das allgemeine lineare Modell erlaubt nur metrische UV; das GLM erlaubt zusätzlich nominale UV wie Gruppen.</span></label><label><input type="radio" autocomplete="off" name="1b459298fff144a03204efe8ccf454a9"><span>Das GLM ist ein Spezialfall des allgemeinen linearen Modells, nämlich derjenige mit binärer AV.</span></label><label><input type="radio" autocomplete="off" name="1b459298fff144a03204efe8ccf454a9"><span>Beide Begriffe bezeichnen dasselbe Modell; "verallgemeinert" ist nur die modernere Bezeichnung.</span></label><label><input type="radio" autocomplete="off" name="1b459298fff144a03204efe8ccf454a9"><span>Das GLM verzichtet auf den linearen Prädiktor und ersetzt ihn durch eine S-förmige Kurve.</span></label><label><input type="radio" autocomplete="off" name="1b459298fff144a03204efe8ccf454a9"><span>Das allgemeine lineare Modell ist der Spezialfall des GLM mit normalverteilter AV und Identität als Link.</span></label></div>
+</div>
+<div class="webex-solution">
+<p>Das <em>allgemeine</em> lineare Modell hat eine normalverteilte AV, <img src="https://latex.codecogs.com/png.latex?y_i%20%5Csim%20%5Coperatorname%7BNormal%7D(%5Cmu_i,%20%5Csigma)">, und setzt den Mittelwert direkt mit dem linearen Prädiktor gleich, <img src="https://latex.codecogs.com/png.latex?%5Cmu_i%20=%20%5Cbeta_0%20+%20%5Cbeta_1%20x_%7B1i%7D%20+%20%5Cldots"> (Linkfunktion: Identität). Das <em>verallgemeinerte</em> lineare Modell erlaubt, Verteilung und Linkfunktion auszutauschen, z. B. Binomialverteilung mit Logit (logistische Regression) oder Poisson-Verteilung mit Log. Das allgemeine lineare Modell ist darin der Spezialfall mit Normalverteilung und Identität. Richtig ist also: Das allgemeine lineare Modell ist ein Spezialfall des GLM, nämlich derjenige mit normalverteilter AV und der Identität als Linkfunktion.</p>
+<p>Warum die Distraktoren falsch sind:</p>
+<ul>
+<li>„Das GLM ist ein Spezialfall des allgemeinen linearen Modells, nämlich derjenige mit binärer AV“ dreht die Beziehung um: Das GLM ist der Oberbegriff, nicht der Spezialfall. Die logistische Regression ist ein (anderer) Spezialfall des GLM, aber kein Spezialfall des allgemeinen linearen Modells, denn dieses setzt eine Normalverteilung voraus.</li>
+<li>„Beide Begriffe bezeichnen dasselbe Modell; “verallgemeinert” ist nur die modernere Bezeichnung“ nimmt die Namensähnlichkeit für Gleichheit. Das GLM umfasst deutlich mehr Modelle.</li>
+<li>„Das allgemeine lineare Modell erlaubt nur metrische UV; das GLM erlaubt zusätzlich nominale UV wie Gruppen“ verortet den Unterschied bei den UV. Schon das allgemeine lineare Modell erlaubt metrische <em>und</em> nominale UV (darum umfasst es t-Test, Varianzanalyse und Regression). Der Unterschied liegt bei der <em>AV</em>.</li>
+<li>„Das GLM verzichtet auf den linearen Prädiktor und ersetzt ihn durch eine S-förmige Kurve“ verwechselt den linearen Prädiktor mit der Kurve auf der Skala der Wahrscheinlichkeit. Der lineare Prädiktor bleibt im GLM erhalten; S-förmig wird der Zusammenhang erst, wenn man ihn mit der Umkehrfunktion der Linkfunktion in eine Wahrscheinlichkeit zurückrechnet.</li>
+</ul>
+<p>Aufgabenname: <code>allgemeines-vs-verallgemeinertes-lm-schoice</code></p>
+<ul>
+<li>Falsch</li>
+<li>Falsch</li>
+<li>Falsch</li>
+<li>Falsch</li>
+<li>Wahr</li>
+</ul>
+</div>
+</div>
+</div>
+
+
+<!-- -->
+
+
+ ]]></description>
+  <category>regression</category>
+  <category>paper</category>
+  <guid>https://sebastiansauer.github.io/datenwerk/posts/allgemeines-vs-verallgemeinertes-lm-schoice/allgemeines-vs-verallgemeinertes-lm-schoice.html</guid>
+  <pubDate>Thu, 17 Dec 2026 23:00:00 GMT</pubDate>
 </item>
 </channel>
 </rss>
